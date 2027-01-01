@@ -733,20 +733,14 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                 onAttemptCompleted={onAttemptCompleted}
               />
             ) : (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.25 }}
-                className="rounded-xl bg-surface border border-line-strong p-10 sm:p-12 text-center space-y-4 shadow-sm"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-elevated border border-line flex items-center justify-center text-accent-gold mx-auto">
-                  <Layers className="w-7 h-7" />
-                </div>
-                <h3 className="text-xl font-black text-ink font-military">{t('iq.nonVerbalEmptyTitle')}</h3>
-                <p className="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
-                  {t('iq.nonVerbalEmptyBody')}
-                </p>
-              </motion.div>
+              <PracticeCenter
+                trackFilter="NON_VERBAL"
+                hideHeader
+                initialReviewAttemptId={initialReviewAttemptId}
+                onClearInitialReview={onClearInitialReview}
+                user={user}
+                onAttemptCompleted={onAttemptCompleted}
+              />
             )}
           </motion.div>
         )}

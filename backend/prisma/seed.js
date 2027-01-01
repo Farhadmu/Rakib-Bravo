@@ -370,6 +370,52 @@ async function main() {
     console.log(`✅ Successfully seeded ${level2Sets.length} Level 2 banks (${l2QuestionRows.length} verified questions).`);
   }
 
+  // 5C. Seed Non-Verbal IQ Practice Set 1 (50 Visual Matrix & Spatial Questions)
+  const nvSeedPath = path.join(__dirname, 'nonverbal-set1-seed.json');
+  if (fs.existsSync(nvSeedPath)) {
+    const nvSet = JSON.parse(fs.readFileSync(nvSeedPath, 'utf8'));
+    const nvCat = await prisma.examCategory.create({
+      data: {
+        name: nvSet.title,
+        slug: nvSet.slug,
+        description: nvSet.description,
+        quizType: 'IQ_NONVERBAL',
+        level: nvSet.level || 1,
+        durationMinutes: nvSet.durationMinutes || 25,
+        isFree: nvSet.isFree !== undefined ? Boolean(nvSet.isFree) : true,
+        isRestricted: false,
+        order: 1
+      }
+    });
+    for (const q of nvSet.questions || []) {
+      const qCreated = await prisma.question.create({
+        data: {
+          questionText: q.questionText,
+          categoryId: nvCat.id,
+          iqSection: 'NON_VERBAL',
+          subcategory: q.subcategory || 'Non-Verbal Visual',
+          difficulty: q.difficulty || 'MEDIUM',
+          questionType: 'IMAGE_MCQ',
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation || '',
+          imageUrl: q.imageUrl,
+          timeLimitSec: 30,
+          sourceInfo: 'BRAVO_NONVERBAL_SET1',
+          isPublished: true,
+          order: q.order
+        }
+      });
+      await prisma.questionOption.createMany({
+        data: (q.options || []).map((opt) => ({
+          questionId: qCreated.id,
+          key: opt.key,
+          text: String(opt.text)
+        }))
+      });
+    }
+    console.log(`✅ Successfully seeded ${nvSet.title} (${(nvSet.questions || []).length} visual questions).`);
+  }
+
   // 6. Create Standard Mock Exams
   const mockExams = [
     {

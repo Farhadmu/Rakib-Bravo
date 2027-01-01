@@ -630,6 +630,7 @@ export default function StudentDashboardPage() {
                               <Layers className="w-3.5 h-3.5" />
                               <span>{t('dashboard.nav.nonVerbal')}</span>
                             </span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/15">1</span>
                           </button>
                         </motion.div>
                       )}

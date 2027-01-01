@@ -610,7 +610,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                   <img
                     src={currentQ.imageUrl}
                     alt="Question diagram"
-                    className="max-h-40 rounded-lg border border-line object-contain bg-canvas"
+                    className="max-h-60 sm:max-h-64 w-full max-w-2xl rounded-lg border border-line-strong object-contain bg-[#F8F7F3] p-1"
                   />
                 )}
               </div>
@@ -1004,6 +1004,15 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                   </span>
                 )}
               </div>
+
+              {item.imageUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={item.imageUrl}
+                  alt={`Question ${item.number} diagram`}
+                  className="max-h-56 w-full max-w-xl rounded-lg border border-line-strong object-contain bg-[#F8F7F3] p-1"
+                />
+              )}
 
               <div className="space-y-2">
                 {(item.options || []).map((opt: any) => {
