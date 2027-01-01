@@ -35,13 +35,17 @@ import {
   Layers,
   Shield,
   Compass,
+  Camera,
+  GraduationCap,
+  Save,
+  Trash2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IssbCourseHub, IssbCourseView } from '@/components/IssbCourseHub';
 import { ThemeLangControls } from '@/components/ThemeLangControls';
 import { useI18n } from '@/lib/i18n';
 
-type TabKey = 'overview' | 'issb' | 'doubts' | 'notifications';
+type TabKey = 'overview' | 'issb' | 'profile' | 'doubts' | 'notifications';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -84,6 +88,35 @@ export default function StudentDashboardPage() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [notifLoading, setNotifLoading] = useState(false);
 
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    phone: '',
+    targetForce: 'ARMY',
+    collegeOrUniversity: '',
+    studentRoll: '',
+    batchNumber: '',
+    preparationGoal: '',
+    bio: '',
+    avatarUrl: '' as string | null,
+  });
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileNotice, setProfileNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const syncProfileForm = useCallback((u: any) => {
+    if (!u) return;
+    setProfileForm({
+      name: u.name || '',
+      phone: u.phone || '',
+      targetForce: u.targetForce || 'ARMY',
+      collegeOrUniversity: u.studentProfile?.collegeOrUniversity || '',
+      studentRoll: u.studentProfile?.studentRoll || '',
+      batchNumber: u.studentProfile?.batchNumber || '',
+      preparationGoal: u.studentProfile?.preparationGoal || '',
+      bio: u.studentProfile?.bio || '',
+      avatarUrl: u.avatarUrl || '',
+    });
+  }, []);
+
   const fetchDashboard = useCallback(async () => {
     try {
       const res = await fetch('/api/student/dashboard', { credentials: 'include' });
@@ -95,6 +128,7 @@ export default function StudentDashboardPage() {
       const data = await res.json();
       if (data.success) {
         setUser(data.user);
+        syncProfileForm(data.user);
         setStats(data.stats);
         setCourses(data.courses || []);
         setAttempts(data.attempts || []);
@@ -207,6 +241,71 @@ export default function StudentDashboardPage() {
     setActiveTab('issb');
   };
 
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+      setProfileNotice({ type: 'error', text: t('dashboard.profile.photoInvalidError') });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onload = () => {
+        const size = 320;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const compactDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        setProfileForm((prev) => ({ ...prev, avatarUrl: compactDataUrl }));
+        setProfileNotice(null);
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileSaving(true);
+    setProfileNotice(null);
+    try {
+      const res = await fetch('/api/student/profile', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profileForm),
+      });
+      const data = await res.json();
+      if (data.success && data.user) {
+        setUser((prev: any) => ({ ...(prev || {}), ...data.user }));
+        syncProfileForm(data.user);
+        try {
+          const existingRaw = localStorage.getItem('bravo_user');
+          const existing = existingRaw ? JSON.parse(existingRaw) : {};
+          localStorage.setItem('bravo_user', JSON.stringify({ ...existing, ...data.user }));
+          window.dispatchEvent(new Event('bravo-user-updated'));
+        } catch {}
+        setProfileNotice({ type: 'success', text: t('dashboard.profile.saveSuccess') });
+      } else {
+        setProfileNotice({ type: 'error', text: data.error || t('dashboard.profile.saveError') });
+      }
+    } catch {
+      setProfileNotice({ type: 'error', text: t('dashboard.profile.saveError') });
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
   const openIssbSection = (view: IssbCourseView) => {
     if (view !== 'iq-verbal') setReviewAttemptId(null);
     setIssbView(view);
@@ -284,6 +383,7 @@ export default function StudentDashboardPage() {
 
   const navItems: { key: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
     { key: 'overview', label: t('dashboard.nav.overview'), icon: <LayoutDashboard className="w-4 h-4" /> },
+    { key: 'profile', label: t('dashboard.nav.profile'), icon: <UserIcon className="w-4 h-4" /> },
     {
       key: 'doubts',
       label: t('dashboard.nav.doubts'),
@@ -372,15 +472,32 @@ export default function StudentDashboardPage() {
           </div>
 
           {/* Profile Card */}
-          <div className="p-3 rounded-xl bg-elevated/60 border border-line flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-forest text-white flex items-center justify-center font-bold text-sm shrink-0">
-              {(user.name || user.email || 'S').charAt(0).toUpperCase()}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('profile');
+              setMobileMenuOpen(false);
+            }}
+            className="w-full text-left p-3 rounded-xl bg-elevated/60 hover:bg-elevated border border-line hover:border-line-strong flex items-center gap-3 transition group"
+          >
+            <div className="w-10 h-10 rounded-full bg-forest text-white flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden border border-line-strong">
+              {user.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.avatarUrl} alt={user.name || 'Candidate'} className="w-full h-full object-cover" />
+              ) : (
+                (user.name || user.email || 'S').charAt(0).toUpperCase()
+              )}
             </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink truncate">{user.name || 'Candidate'}</p>
-              <p className="text-xs text-ink-muted truncate">{user.email}</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink truncate group-hover:text-accent-gold transition-colors">
+                {user.name || 'Candidate'}
+              </p>
+              <p className="text-[11px] text-ink-muted truncate">
+                {user.studentProfile?.collegeOrUniversity || user.email}
+              </p>
             </div>
-          </div>
+            <Camera className="w-3.5 h-3.5 text-ink-muted group-hover:text-accent-gold shrink-0" />
+          </button>
 
           {/* Theme & Language Controls */}
           <div className="px-1">
@@ -674,35 +791,60 @@ export default function StudentDashboardPage() {
           >
             {/* Welcome Command Bar */}
             <div className="bg-surface border border-line-strong rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-ink font-military">
-                  {t('dashboard.welcome', { name: user.name || 'Cadet' })}
-                </h2>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs text-ink-muted">
-                  <span className="flex items-center gap-1">
-                    <UserIcon className="w-3.5 h-3.5" />
-                    {user.email}
-                  </span>
-                  {user.phone && <span>{user.phone}</span>}
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" />
-                    {t('dashboard.joined', { date: formatDate(user.createdAt) })}
-                  </span>
-                  {lastActive && (
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
-                      {t('dashboard.lastActive', { date: formatDateTime(lastActive) })}
-                    </span>
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-forest text-white flex items-center justify-center font-bold text-lg shrink-0 overflow-hidden border-2 border-accent-gold/40">
+                  {user.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={user.avatarUrl} alt={user.name || 'Cadet'} className="w-full h-full object-cover" />
+                  ) : (
+                    (user.name || user.email || 'S').charAt(0).toUpperCase()
                   )}
                 </div>
+                <div className="min-w-0">
+                  <h2 className="text-xl sm:text-2xl font-black text-ink font-military truncate">
+                    {t('dashboard.welcome', { name: user.name || 'Cadet' })}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs text-ink-muted">
+                    <span className="flex items-center gap-1">
+                      <UserIcon className="w-3.5 h-3.5" />
+                      {user.email}
+                    </span>
+                    {user.studentProfile?.collegeOrUniversity && (
+                      <span className="flex items-center gap-1 text-accent-gold font-medium">
+                        <GraduationCap className="w-3.5 h-3.5" />
+                        {user.studentProfile.collegeOrUniversity}
+                      </span>
+                    )}
+                    {user.phone && <span>{user.phone}</span>}
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {t('dashboard.joined', { date: formatDate(user.createdAt) })}
+                    </span>
+                    {lastActive && (
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" />
+                        {t('dashboard.lastActive', { date: formatDateTime(lastActive) })}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-              <button
-                onClick={() => openIssbSection('iq-verbal')}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-sm font-semibold transition shrink-0"
-              >
-                <PlayCircle className="w-4 h-4 text-gold-400" />
-                <span>{t('dashboard.openCourseCta')}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  onClick={() => setActiveTab('profile')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-elevated hover:border-line-strong border border-line text-ink text-xs font-semibold transition"
+                >
+                  <GraduationCap className="w-4 h-4 text-accent-gold" />
+                  <span>{t('dashboard.profile.editBtn')}</span>
+                </button>
+                <button
+                  onClick={() => openIssbSection('iq-verbal')}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-sm font-semibold transition shrink-0"
+                >
+                  <PlayCircle className="w-4 h-4 text-gold-400" />
+                  <span>{t('dashboard.openCourseCta')}</span>
+                </button>
+              </div>
             </div>
 
             {/* 4 Stat Tiles */}
@@ -1090,6 +1232,221 @@ export default function StudentDashboardPage() {
               onClearInitialReview={() => setReviewAttemptId(null)}
               onAttemptCompleted={fetchDashboard}
             />
+          </motion.div>
+        )}
+
+        {activeTab === 'profile' && (
+          <motion.div
+            key="tab-profile"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-6"
+          >
+            <div className="bg-surface border border-line-strong rounded-xl p-5 sm:p-6">
+              <h2 className="text-xl font-bold text-ink font-military">{t('dashboard.profile.title')}</h2>
+              <p className="text-sm text-ink-muted mt-1">{t('dashboard.profile.subtitle')}</p>
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left Column: Avatar Upload */}
+              <div className="lg:col-span-4 bg-surface border border-line rounded-xl p-6 flex flex-col items-center text-center space-y-4 h-fit">
+                <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent-gold font-bold">
+                  {t('dashboard.profile.photoLabel')}
+                </div>
+                <div className="relative w-32 h-32 rounded-full bg-forest text-white flex items-center justify-center text-4xl font-bold overflow-hidden border-2 border-accent-gold/50 shadow-md">
+                  {profileForm.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={profileForm.avatarUrl}
+                      alt={profileForm.name || 'Candidate Portrait'}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    (profileForm.name || user.email || 'C').charAt(0).toUpperCase()
+                  )}
+                </div>
+
+                <div className="w-full space-y-2">
+                  <label className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition">
+                    <Camera className="w-4 h-4" />
+                    <span>{t('dashboard.profile.uploadPhoto')}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleAvatarFileChange}
+                      className="sr-only"
+                    />
+                  </label>
+                  {profileForm.avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setProfileForm((prev) => ({ ...prev, avatarUrl: '' }))}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-elevated hover:bg-accent-crimson/10 hover:text-accent-crimson border border-line text-xs font-semibold text-ink-muted transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{t('dashboard.profile.removePhoto')}</span>
+                    </button>
+                  )}
+                  <p className="text-[11px] text-ink-muted leading-relaxed pt-1">
+                    {t('dashboard.profile.photoHint')}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Column: Academic & Personal Fields */}
+              <div className="lg:col-span-8 bg-surface border border-line rounded-xl p-6 space-y-5">
+                {profileNotice && (
+                  <div
+                    role="alert"
+                    className={`p-3.5 rounded-lg border text-xs font-medium flex items-center gap-2 ${
+                      profileNotice.type === 'success'
+                        ? 'bg-forest-soft border-accent-emerald/40 text-accent-emerald'
+                        : 'bg-accent-crimson/10 border-accent-crimson/40 text-accent-crimson'
+                    }`}
+                  >
+                    {profileNotice.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>{profileNotice.text}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      {t('dashboard.profile.fullNameLabel')}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={profileForm.name}
+                      onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink focus:outline-none focus:border-accent-gold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      {t('dashboard.profile.emailLabel')}
+                    </label>
+                    <input
+                      type="email"
+                      readOnly
+                      value={user.email || ''}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-elevated/70 border border-line text-sm text-ink-muted cursor-not-allowed"
+                    />
+                    <p className="text-[10px] text-ink-muted mt-1">{t('dashboard.profile.emailLockedHint')}</p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                    {t('dashboard.profile.collegeLabel')}
+                  </label>
+                  <input
+                    type="text"
+                    value={profileForm.collegeOrUniversity}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, collegeOrUniversity: e.target.value }))}
+                    placeholder={t('dashboard.profile.collegePlaceholder')}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink placeholder-ink-muted/60 focus:outline-none focus:border-accent-gold"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      {t('dashboard.profile.phoneLabel')}
+                    </label>
+                    <input
+                      type="tel"
+                      value={profileForm.phone}
+                      onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="01812345678"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink focus:outline-none focus:border-accent-gold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      {t('dashboard.profile.targetForceLabel')}
+                    </label>
+                    <select
+                      value={profileForm.targetForce}
+                      onChange={(e) => setProfileForm((p) => ({ ...p, targetForce: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink focus:outline-none focus:border-accent-gold"
+                    >
+                      <option value="ARMY">{t('auth.branchArmy')}</option>
+                      <option value="NAVY">{t('auth.branchNavy')}</option>
+                      <option value="AIR_FORCE">{t('auth.branchAirForce')}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      {t('dashboard.profile.rollLabel')}
+                    </label>
+                    <input
+                      type="text"
+                      value={profileForm.studentRoll}
+                      onChange={(e) => setProfileForm((p) => ({ ...p, studentRoll: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink focus:outline-none focus:border-accent-gold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      {t('dashboard.profile.batchLabel')}
+                    </label>
+                    <input
+                      type="text"
+                      value={profileForm.batchNumber}
+                      onChange={(e) => setProfileForm((p) => ({ ...p, batchNumber: e.target.value }))}
+                      placeholder={t('dashboard.profile.batchPlaceholder')}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink placeholder-ink-muted/60 focus:outline-none focus:border-accent-gold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                    {t('dashboard.profile.goalLabel')}
+                  </label>
+                  <input
+                    type="text"
+                    value={profileForm.preparationGoal}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, preparationGoal: e.target.value }))}
+                    placeholder={t('dashboard.profile.goalPlaceholder')}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink placeholder-ink-muted/60 focus:outline-none focus:border-accent-gold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                    {t('dashboard.profile.bioLabel')}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={profileForm.bio}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, bio: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink focus:outline-none focus:border-accent-gold resize-none"
+                  />
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={profileSaving}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition disabled:opacity-50"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{profileSaving ? t('dashboard.profile.savingBtn') : t('dashboard.profile.saveBtn')}</span>
+                  </button>
+                </div>
+              </div>
+            </form>
           </motion.div>
         )}
 

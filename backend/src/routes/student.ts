@@ -228,7 +228,20 @@ router.get('/dashboard', async (req: Request, res: Response) => {
           isActive: true,
           createdAt: true,
           lastLoginAt: true,
-          targetForce: true
+          targetForce: true,
+          avatarUrl: true,
+          studentProfile: {
+            select: {
+              collegeOrUniversity: true,
+              studentRoll: true,
+              studentPhotoUrl: true,
+              batchNumber: true,
+              hscResult: true,
+              sscResult: true,
+              preparationGoal: true,
+              bio: true
+            }
+          }
         }
       }),
       prisma.enrollment.findMany({
@@ -1191,6 +1204,181 @@ router.post('/practice-sessions', async (req: Request, res: Response) => {
     });
 
     return res.status(201).json({ success: true, session });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// GET /api/student/profile
+router.get('/profile', async (req: Request, res: Response) => {
+  try {
+    const auth = extractAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, error: 'Authentication required.' });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: auth.userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        targetForce: true,
+        avatarUrl: true,
+        studentProfile: {
+          select: {
+            collegeOrUniversity: true,
+            studentRoll: true,
+            studentPhotoUrl: true,
+            batchNumber: true,
+            hscResult: true,
+            sscResult: true,
+            preparationGoal: true,
+            bio: true
+          }
+        }
+      }
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found.' });
+    }
+
+    return res.json({ success: true, user });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// PUT /api/student/profile (Update candidate name, phone, targetForce, college/university & avatar photo)
+router.put('/profile', async (req: Request, res: Response) => {
+  try {
+    const auth = extractAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, error: 'Authentication required.' });
+    }
+
+    const {
+      name,
+      phone,
+      targetForce,
+      collegeOrUniversity,
+      studentRoll,
+      batchNumber,
+      hscResult,
+      sscResult,
+      preparationGoal,
+      bio,
+      avatarUrl
+    } = req.body || {};
+
+    const validForces = ['ARMY', 'NAVY', 'AIR_FORCE'];
+    const safeForce =
+      targetForce && validForces.includes(String(targetForce).toUpperCase())
+        ? String(targetForce).toUpperCase()
+        : undefined;
+
+    let validatedAvatar: string | null | undefined = undefined;
+    if (avatarUrl !== undefined) {
+      if (avatarUrl === null || avatarUrl === '') {
+        validatedAvatar = null;
+      } else {
+        const raw = String(avatarUrl).trim();
+        const isValidDataUrl = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw);
+        const isSafePathOrUrl = raw.startsWith('/api/') || raw.startsWith('/images/') || /^https?:\/\//.test(raw);
+        if (!isValidDataUrl && !isSafePathOrUrl) {
+          return res.status(400).json({
+            success: false,
+            error: 'Invalid profile picture format. Please upload a JPG, PNG, or WebP image.'
+          });
+        }
+        // Keep payload lightweight (max ~2MB string)
+        if (raw.length > 2_000_000) {
+          return res.status(400).json({
+            success: false,
+            error: 'Profile picture is too large. Please upload an image under 1.5 MB.'
+          });
+        }
+        validatedAvatar = raw;
+      }
+    }
+
+    if (name !== undefined && !String(name).trim()) {
+      return res.status(400).json({ success: false, error: 'Full name cannot be empty.' });
+    }
+
+    const cleanCollege =
+      collegeOrUniversity !== undefined ? String(collegeOrUniversity).trim() || null : undefined;
+
+    const updatedUser = await prisma.user.update({
+      where: { id: auth.userId },
+      data: {
+        ...(name !== undefined ? { name: String(name).trim() } : {}),
+        ...(phone !== undefined ? { phone: String(phone).trim() || null } : {}),
+        ...(safeForce !== undefined ? { targetForce: safeForce } : {}),
+        ...(validatedAvatar !== undefined ? { avatarUrl: validatedAvatar } : {}),
+        studentProfile: {
+          upsert: {
+            create: {
+              collegeOrUniversity: cleanCollege ?? null,
+              studentRoll: studentRoll !== undefined ? String(studentRoll).trim() || null : null,
+              batchNumber: batchNumber !== undefined ? String(batchNumber).trim() || null : null,
+              hscResult: hscResult !== undefined ? String(hscResult).trim() || null : null,
+              sscResult: sscResult !== undefined ? String(sscResult).trim() || null : null,
+              preparationGoal:
+                preparationGoal !== undefined ? String(preparationGoal).trim() || null : null,
+              bio: bio !== undefined ? String(bio).trim() || null : null,
+              studentPhotoUrl: validatedAvatar ?? null
+            },
+            update: {
+              ...(cleanCollege !== undefined ? { collegeOrUniversity: cleanCollege } : {}),
+              ...(studentRoll !== undefined
+                ? { studentRoll: String(studentRoll).trim() || null }
+                : {}),
+              ...(batchNumber !== undefined
+                ? { batchNumber: String(batchNumber).trim() || null }
+                : {}),
+              ...(hscResult !== undefined ? { hscResult: String(hscResult).trim() || null } : {}),
+              ...(sscResult !== undefined ? { sscResult: String(sscResult).trim() || null } : {}),
+              ...(preparationGoal !== undefined
+                ? { preparationGoal: String(preparationGoal).trim() || null }
+                : {}),
+              ...(bio !== undefined ? { bio: String(bio).trim() || null } : {}),
+              ...(validatedAvatar !== undefined ? { studentPhotoUrl: validatedAvatar } : {})
+            }
+          }
+        }
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        targetForce: true,
+        avatarUrl: true,
+        studentProfile: {
+          select: {
+            collegeOrUniversity: true,
+            studentRoll: true,
+            studentPhotoUrl: true,
+            batchNumber: true,
+            hscResult: true,
+            sscResult: true,
+            preparationGoal: true,
+            bio: true
+          }
+        }
+      }
+    });
+
+    return res.json({
+      success: true,
+      message: 'Profile updated successfully.',
+      user: updatedUser
+    });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }

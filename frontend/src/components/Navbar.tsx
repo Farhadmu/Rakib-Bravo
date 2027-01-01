@@ -15,7 +15,12 @@ export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [user, setUser] = useState<{ name: string; role: string; email?: string } | null>(null);
+  const [user, setUser] = useState<{
+    name: string;
+    role: string;
+    email?: string;
+    avatarUrl?: string | null;
+  } | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -27,11 +32,19 @@ export const Navbar: React.FC = () => {
         setUserMenuOpen(false);
       }
     };
+    const syncLocalUser = () => {
+      try {
+        const stored = localStorage.getItem('bravo_user');
+        if (stored) setUser(JSON.parse(stored));
+      } catch {}
+    };
     document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('bravo-user-updated', syncLocalUser);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('bravo-user-updated', syncLocalUser);
     };
   }, []);
 
@@ -148,10 +161,17 @@ export const Navbar: React.FC = () => {
                       tacticalAudio.playInterfaceClick();
                       setUserMenuOpen(!userMenuOpen);
                     }}
-                    className="relative flex items-center justify-center w-9 h-9 rounded-full bg-accent-goldBg text-accent-goldInk font-bold text-xs uppercase border border-line-strong hover:opacity-95 transition"
+                    className="relative flex items-center justify-center w-9 h-9 rounded-full bg-accent-goldBg text-accent-goldInk font-bold text-xs uppercase border border-line-strong hover:opacity-95 transition overflow-hidden"
                     aria-label="User profile menu"
                   >
-                    {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                    {user.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={user.avatarUrl} alt={user.name || 'Candidate'} className="w-full h-full object-cover" />
+                    ) : user.name ? (
+                      user.name.charAt(0).toUpperCase()
+                    ) : (
+                      'U'
+                    )}
                     <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-accent-emerald border-2 border-canvas" />
                   </button>
 

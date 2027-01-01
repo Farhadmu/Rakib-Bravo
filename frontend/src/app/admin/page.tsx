@@ -29,7 +29,10 @@ import {
   FileText,
   Sparkles,
   UserPlus,
-  Clock
+  Clock,
+  GraduationCap,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 type AdminTab =
@@ -75,10 +78,15 @@ export default function AdminDashboardPage() {
     email: '',
     password: '',
     phone: '',
+    collegeOrUniversity: '',
     role: 'CANDIDATE',
     targetForce: 'ARMY',
     isActive: true
   });
+  const [resetPwdUser, setResetPwdUser] = useState<any | null>(null);
+  const [resetPwdValue, setResetPwdValue] = useState('');
+  const [resetPwdShow, setResetPwdShow] = useState(false);
+  const [resetPwdSaving, setResetPwdSaving] = useState(false);
   const [grantCourseModalUser, setGrantCourseModalUser] = useState<any | null>(null);
   const [grantCourseId, setGrantCourseId] = useState('');
   const [grantValidityDays, setGrantValidityDays] = useState('');
@@ -506,6 +514,37 @@ export default function AdminDashboardPage() {
       loadStats();
     } else {
       showToast('error', data.error || 'Action failed.');
+    }
+  };
+
+  const handleResetUserPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetPwdUser) return;
+    const clean = resetPwdValue.trim();
+    if (clean.length < 6) {
+      showToast('error', 'New password must be at least 6 characters.');
+      return;
+    }
+    setResetPwdSaving(true);
+    try {
+      const res = await fetch(`/api/admin/students/${resetPwdUser.id}/reset-password`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newPassword: clean })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('success', data.message || `Password updated for ${resetPwdUser.name}.`);
+        setResetPwdUser(null);
+        setResetPwdValue('');
+      } else {
+        showToast('error', data.error || 'Failed to update password.');
+      }
+    } catch {
+      showToast('error', 'Connection error updating password.');
+    } finally {
+      setResetPwdSaving(false);
     }
   };
 
@@ -1423,6 +1462,7 @@ export default function AdminDashboardPage() {
                         email: '',
                         password: '',
                         phone: '',
+                        collegeOrUniversity: '',
                         role: 'CANDIDATE',
                         targetForce: 'ARMY',
                         isActive: true
@@ -1451,16 +1491,36 @@ export default function AdminDashboardPage() {
                       {students.map((u) => (
                         <tr key={u.id} className="hover:bg-slate-800/40">
                           <td className="px-4 py-3">
-                            <p className="font-semibold text-white">
-                              {u.name}
-                              {u.role === 'ADMIN' && (
-                                <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[10px] font-bold">
-                                  ADMIN
-                                </span>
-                              )}
-                            </p>
-                            <p className="text-xs text-slate-400">{u.email}</p>
-                            {u.phone && <p className="text-[11px] text-slate-500">{u.phone}</p>}
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0 overflow-hidden">
+                                {u.avatarUrl ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img src={u.avatarUrl} alt={u.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  (u.name || u.email || 'U').charAt(0).toUpperCase()
+                                )}
+                              </div>
+                              <div>
+                                <p className="font-semibold text-white">
+                                  {u.name}
+                                  {u.role === 'ADMIN' && (
+                                    <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[10px] font-bold">
+                                      ADMIN
+                                    </span>
+                                  )}
+                                </p>
+                                <p className="text-xs text-slate-400">{u.email}</p>
+                                <div className="flex flex-wrap items-center gap-x-2.5 text-[11px] text-slate-500">
+                                  {u.phone && <span>{u.phone}</span>}
+                                  {u.studentProfile?.collegeOrUniversity && (
+                                    <span className="inline-flex items-center gap-1 text-emerald-400/90">
+                                      <GraduationCap className="w-3 h-3" />
+                                      {u.studentProfile.collegeOrUniversity}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
                           </td>
                           <td className="px-4 py-3">
                             <span
@@ -1489,6 +1549,7 @@ export default function AdminDashboardPage() {
                                     email: u.email || '',
                                     password: '',
                                     phone: u.phone || '',
+                                    collegeOrUniversity: u.studentProfile?.collegeOrUniversity || '',
                                     role: u.role || 'CANDIDATE',
                                     targetForce: u.targetForce || 'ARMY',
                                     isActive: Boolean(u.isActive)
@@ -1499,6 +1560,18 @@ export default function AdminDashboardPage() {
                                 title="Edit User"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setResetPwdUser(u);
+                                  setResetPwdValue('');
+                                  setResetPwdShow(false);
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold border border-amber-500/30"
+                                title="Update / Reset Candidate Password"
+                              >
+                                <KeyRound className="w-3 h-3" />
+                                <span>Password</span>
                               </button>
                               <button
                                 onClick={() => {
@@ -3570,6 +3643,12 @@ export default function AdminDashboardPage() {
               onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
               className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
             />
+            <input
+              placeholder="College / University"
+              value={userForm.collegeOrUniversity}
+              onChange={(e) => setUserForm({ ...userForm, collegeOrUniversity: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
+            />
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={userForm.role}
@@ -3599,6 +3678,77 @@ export default function AdminDashboardPage() {
               </button>
               <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-semibold text-white">
                 Save User
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Reset Candidate Password Modal */}
+      {resetPwdUser && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleResetUserPassword}
+            className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400 font-bold">
+                  Candidate Access Recovery
+                </p>
+                <h3 className="text-base font-bold text-white mt-0.5">
+                  Update Password — {resetPwdUser.name}
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">{resetPwdUser.email}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetPwdUser(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                New Password (min. 6 characters)
+              </label>
+              <div className="relative">
+                <input
+                  required
+                  minLength={6}
+                  type={resetPwdShow ? 'text' : 'password'}
+                  placeholder="Enter new candidate password"
+                  value={resetPwdValue}
+                  onChange={(e) => setResetPwdValue(e.target.value)}
+                  className="w-full pl-3 pr-10 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setResetPwdShow((v) => !v)}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
+                  aria-label={resetPwdShow ? 'Hide password' : 'Show password'}
+                >
+                  {resetPwdShow ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setResetPwdUser(null)}
+                className="px-4 py-2 rounded-lg bg-slate-800 text-xs text-slate-300 hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={resetPwdSaving}
+                className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold disabled:opacity-50"
+              >
+                {resetPwdSaving ? 'Updating...' : 'Update Password'}
               </button>
             </div>
           </form>

@@ -17,6 +17,9 @@ import {
   Clock,
   Award,
   Square,
+  Eye,
+  Zap,
+  Layers,
 } from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
 import { useI18n } from '@/lib/i18n';
@@ -94,7 +97,7 @@ const FALLBACK_TESTIMONIALS = [
     forceSelected: 'Bangladesh Air Force',
     rating: 5,
     reviewText:
-      'The 15-second WAT flashcard pace and model officer reactions sharpened my spontaneous thinking before board day.',
+      'The 10-second auto WAT pace and realistic blurred PPDT drills sharpened my spontaneous thinking before board day.',
   },
 ];
 
@@ -171,6 +174,8 @@ export default function HomePage() {
   const [data, setData] = useState<any>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [ppdtBlur, setPpdtBlur] = useState(5);
+  const [ppdtPreviewIdx, setPpdtPreviewIdx] = useState(0);
+  const [studioTab, setStudioTab] = useState<'ppdt' | 'wat' | 'psych'>('ppdt');
   const [watIdx, setWatIdx] = useState(0);
   const [activeWing, setActiveWing] = useState<'ARMY' | 'NAVY' | 'AIR_FORCE'>('ARMY');
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
@@ -838,87 +843,276 @@ export default function HomePage() {
             </div>
           </motion.div>
 
-          {/* Showcase B: Interactive PPDT Haze + WAT 15s Left, Air Force Sky Right */}
+          {/* Showcase B: Next-Level Interactive PPDT & Psychology Lab Left, Aviation Command Right */}
           <motion.div
             {...revealUp}
-            className="grid grid-cols-1 lg:grid-cols-12 rounded overflow-hidden border border-line-strong bg-surface shadow-xl"
+            className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-line-strong bg-surface shadow-xl"
           >
-            <div className="lg:col-span-6 p-6 sm:p-9 lg:p-10 flex flex-col justify-center space-y-6 bg-surface order-2 lg:order-1">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-accent-gold font-bold">
-                  <span>{t('home.workbench.ppdtTag')}</span>
-                  <span>BLUR {ppdtBlur}PX</span>
+            <div className="lg:col-span-7 p-5 sm:p-8 lg:p-9 flex flex-col justify-between space-y-5 bg-surface order-2 lg:order-1">
+              {/* Studio Telemetry Header + Tab Switcher */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-accent-gold font-bold">
+                    {t('home.workbench.studioKicker')}
+                  </span>
+                  <div className="text-xs font-mono text-ink-muted mt-0.5">
+                    {studioTab === 'ppdt'
+                      ? `${lang === 'bn' ? 'স্লাইড' : 'SLIDE'} #0${ppdtPreviewIdx + 1} / 25 · 30S`
+                      : studioTab === 'wat'
+                        ? t('home.workbench.watTag')
+                        : t('home.workbench.psychDeckTitle')}
+                  </div>
                 </div>
-                <div className="relative h-28 rounded overflow-hidden border border-line-strong bg-[#0B0D0F] flex items-center justify-center">
-                  <svg
-                    viewBox="0 0 320 140"
-                    className="w-full h-full object-cover transition-all duration-300"
-                    style={{ filter: `blur(${ppdtBlur}px)` }}
-                  >
-                    <rect width="320" height="140" fill="#172721" />
-                    <path d="M0 112 Q90 88 180 105 T320 96 L320 140 L0 140 Z" fill="#2A4236" />
-                    <circle cx="115" cy="64" r="10" fill="#CBD5D0" />
-                    <rect x="108" y="75" width="14" height="32" rx="3" fill="#9AAEA4" />
-                    <circle cx="195" cy="68" r="9" fill="#CBD5D0" />
-                    <rect x="188" y="78" width="14" height="28" rx="3" fill="#7D9489" />
-                  </svg>
-                </div>
-                <div className="flex items-center gap-3">
-                  <label className="text-xs font-semibold text-ink-secondary whitespace-nowrap">
-                    {t('home.workbench.ppdtHazeLabel')}
-                  </label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={9}
-                    value={ppdtBlur}
-                    onChange={(e) => setPpdtBlur(Number(e.target.value))}
-                    className="w-full accent-gold-500 cursor-pointer"
-                  />
+
+                <div className="inline-flex p-1 rounded-lg bg-elevated border border-line self-start sm:self-auto">
+                  {(
+                    [
+                      { id: 'ppdt', label: t('home.workbench.tabs.ppdt'), icon: Eye },
+                      { id: 'wat', label: t('home.workbench.tabs.wat'), icon: Zap },
+                      { id: 'psych', label: t('home.workbench.tabs.psych'), icon: Layers },
+                    ] as const
+                  ).map((item) => {
+                    const Icon = item.icon;
+                    const active = studioTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          handleSound();
+                          setStudioTab(item.id);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-forest text-white shadow-sm'
+                            : 'text-ink-muted hover:text-ink'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-line space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-accent-gold font-bold">
-                    {t('home.workbench.watTag')} · {watPreviewWords[watIdx].word}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleSound();
-                      setWatIdx((prev) => (prev + 1) % watPreviewWords.length);
-                    }}
-                    className="text-xs font-bold text-accent-gold hover:underline cursor-pointer"
+              {/* Interactive Tab Stage */}
+              <AnimatePresence mode="wait">
+                {studioTab === 'ppdt' && (
+                  <motion.div
+                    key="studio-ppdt"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
+                    className="space-y-4"
                   >
-                    {t('home.workbench.watNext')}
-                  </button>
-                </div>
-                <p className="text-xs sm:text-sm text-ink-secondary">
-                  <strong className="text-ink">{t('home.workbench.watSamplePrefix')} </strong>
-                  {watPreviewWords[watIdx].hint}
-                </p>
+                    <div className="relative h-52 sm:h-60 rounded-lg overflow-hidden border border-line-strong bg-[#090B0D]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/images/ppdt/ppdt-0${ppdtPreviewIdx + 1}.jpg`}
+                        alt={`ISSB PPDT Projection Slide #0${ppdtPreviewIdx + 1}`}
+                        className="w-full h-full object-cover transition-all duration-300 scale-[1.03]"
+                        style={{ filter: `blur(${ppdtBlur}px)` }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/35 pointer-events-none" />
+
+                      {/* Top Projection Telemetry */}
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-white">
+                        <span className="px-2 py-1 rounded bg-black/65 backdrop-blur-sm border border-white/15 text-[#F2BA1D] font-bold">
+                          SLIDE #0{ppdtPreviewIdx + 1} / 25
+                        </span>
+                        <span className="px-2 py-1 rounded bg-black/65 backdrop-blur-sm border border-white/15 text-gray-200 font-bold">
+                          BLUR {ppdtBlur}PX
+                        </span>
+                      </div>
+
+                      {/* Bottom Protagonist Box & Sample Switcher */}
+                      <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+                        <span className="px-2.5 py-1 rounded bg-black/75 backdrop-blur-sm border border-[#F2BA1D]/40 text-[11px] font-mono text-white">
+                          {t('home.workbench.protagonistLabel')}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {[0, 1, 2].map((sIdx) => (
+                            <button
+                              key={sIdx}
+                              type="button"
+                              onClick={() => {
+                                handleSound();
+                                setPpdtPreviewIdx(sIdx);
+                              }}
+                              className={`px-2 py-1 rounded text-[10px] font-mono font-bold border transition cursor-pointer ${
+                                ppdtPreviewIdx === sIdx
+                                  ? 'bg-[#F2BA1D] text-[#090B0D] border-[#F2BA1D]'
+                                  : 'bg-black/65 text-gray-200 border-white/20 hover:border-white/50'
+                              }`}
+                            >
+                              0{sIdx + 1}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-lg bg-elevated/70 border border-line flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="flex items-center justify-between sm:justify-start gap-2 min-w-fit">
+                        <label className="text-xs font-semibold text-ink">
+                          {t('home.workbench.ppdtHazeLabel')}
+                        </label>
+                        <span className="text-[11px] font-mono font-bold text-accent-gold px-2 py-0.5 rounded bg-surface border border-line">
+                          {ppdtBlur}px
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={9}
+                        value={ppdtBlur}
+                        onChange={(e) => setPpdtBlur(Number(e.target.value))}
+                        className="w-full accent-gold-500 cursor-pointer"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+
+                {studioTab === 'wat' && (
+                  <motion.div
+                    key="studio-wat"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
+                    className="space-y-4"
+                  >
+                    <div className="p-6 sm:p-8 rounded-lg bg-[#0B0D0F] border border-line-strong text-white flex flex-col items-center justify-center text-center min-h-[208px] space-y-3">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono uppercase tracking-[0.2em] text-[#F2BA1D] font-bold">
+                        <Clock className="w-3 h-3" />
+                        <span>10S AUTO FLASH · SET 01 / 10</span>
+                      </div>
+                      <div className="font-military text-4xl sm:text-5xl font-black tracking-[0.12em] text-white">
+                        {watPreviewWords[watIdx].word}
+                      </div>
+                      <p className="text-xs text-gray-300 max-w-md">
+                        <strong className="text-[#F2BA1D]">{t('home.workbench.watSamplePrefix')} </strong>
+                        {watPreviewWords[watIdx].hint}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 p-3.5 rounded-lg bg-elevated/70 border border-line">
+                      <span className="text-xs text-ink-secondary font-medium">
+                        {t('home.workbench.watTag')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSound();
+                          setWatIdx((prev) => (prev + 1) % watPreviewWords.length);
+                        }}
+                        className="px-3 py-1.5 rounded bg-forest text-white text-xs font-bold hover:opacity-90 transition cursor-pointer shrink-0"
+                      >
+                        {t('home.workbench.watNext')}
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {studioTab === 'psych' && (
+                  <motion.div
+                    key="studio-psych"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
+                    className="space-y-3"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="p-4 rounded-lg bg-elevated border border-line space-y-1.5">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-accent-gold">
+                          TAT
+                        </span>
+                        <div className="font-military text-lg font-bold text-ink">20 Plates</div>
+                        <p className="text-xs text-ink-muted">
+                          {lang === 'bn'
+                            ? '২০টি টিএটি প্লেট, ম্যানুয়াল নেভিগেশন ও ৪ মিনিটের স্টোরি টাইমার।'
+                            : '20 archival thematic plates with manual navigation & 4m timer.'}
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-elevated border border-line space-y-1.5">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-accent-emerald">
+                          SRT
+                        </span>
+                        <div className="font-military text-lg font-bold text-ink">60 Mixed</div>
+                        <p className="text-xs text-ink-muted">
+                          {lang === 'bn'
+                            ? '৩০টি বাংলা ও ৩০টি ইংরেজি আইএসএসবি মানদণ্ডের বাস্তব পরিস্থিতি।'
+                            : '30 Bangla + 30 English real-life command dilemmas with countdown.'}
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-elevated border border-line space-y-1.5">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-accent-gold">
+                          SCT
+                        </span>
+                        <div className="font-military text-lg font-bold text-ink">10 × 25</div>
+                        <p className="text-xs text-ink-muted">
+                          {lang === 'bn'
+                            ? '৫ সেট বাংলা ও ৫ সেট ইংরেজি (প্রতি সেটে ২৫টি অসম্পূর্ণ বাক্য)।'
+                            : '5 Bangla + 5 English sets with 25 stems per set & elapsed clock.'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-lg bg-forest-soft border border-accent-emerald/30 text-xs text-accent-emerald font-medium">
+                      {t('home.workbench.psychDeckSub')}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Quick Preview Strip + Direct Studio Links */}
+              <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  href="/practice/ppdt"
+                  onClick={handleSound}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-accent-goldBg text-accent-goldInk text-xs font-bold uppercase tracking-wider hover:brightness-105 transition"
+                >
+                  <span>{t('home.workbench.openPpdtBtn')}</span>
+                </Link>
+                <Link
+                  href="/practice/psychology"
+                  onClick={handleSound}
+                  className="text-xs font-mono font-bold text-accent-gold hover:underline uppercase tracking-wider"
+                >
+                  {t('home.workbench.openPsychBtn')}
+                </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[380px] bg-[#0B0D0F] order-1 lg:order-2">
+            <div className="lg:col-span-5 relative min-h-[280px] lg:min-h-[420px] bg-[#0B0D0F] order-1 lg:order-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/world/plates/air-force-sky.jpg"
                 alt="Air Force High-Altitude Aviation"
                 className="absolute inset-0 w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090B0D]/90 via-transparent to-transparent" />
-              <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-end text-white">
-                <span className="inline-block w-fit px-2 py-0.5 bg-[#F2BA1D] text-[#090B0D] text-[10px] font-mono font-bold uppercase tracking-wider">
-                  PPDT + PSYCHOLOGY
+              <div className="absolute inset-0 bg-gradient-to-t from-[#090B0D] via-[#090B0D]/70 to-[#090B0D]/25" />
+              <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-end text-white space-y-3">
+                <span className="inline-block w-fit px-2.5 py-0.5 rounded bg-[#F2BA1D] text-[#090B0D] text-[10px] font-mono font-bold uppercase tracking-wider">
+                  {t('home.workbench.studioKicker')}
                 </span>
-                <h3 className="font-military text-3xl sm:text-4xl font-bold uppercase mt-2">
-                  {t('home.featuresSection.title')}
+                <h3 className="font-military text-3xl sm:text-4xl font-bold uppercase leading-[1.05]">
+                  {t('home.workbench.studioTitle')}
                 </h3>
-                <p className="text-xs sm:text-sm text-gray-200 mt-1 max-w-md">
-                  {dict.home.featuresSection.items[1].desc}
+                <p className="text-xs sm:text-sm text-gray-200 leading-relaxed">
+                  {t('home.workbench.studioSubtitle')}
                 </p>
+                <div className="pt-2 space-y-1.5 text-[11px] font-mono text-gray-200 border-t border-white/15">
+                  <div className="flex items-center gap-2">
+                    <Check className="w-3.5 h-3.5 text-[#2FB673] shrink-0" />
+                    <span>{dict.home.featuresSection.items[1].title}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-3.5 h-3.5 text-[#2FB673] shrink-0" />
+                    <span>{dict.home.featuresSection.items[2].title}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </motion.div>

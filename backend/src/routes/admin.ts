@@ -133,6 +133,14 @@ router.get('/students', async (req: Request, res: Response) => {
         createdAt: true,
         lastLoginAt: true,
         targetForce: true,
+        avatarUrl: true,
+        studentProfile: {
+          select: {
+            collegeOrUniversity: true,
+            studentRoll: true,
+            batchNumber: true
+          }
+        },
         enrollments: {
           include: {
             course: { select: { id: true, title: true, slug: true } }
@@ -211,7 +219,7 @@ router.put('/students/:id', async (req: Request, res: Response) => {
     const auth = requireAdmin(req, res);
     if (!auth) return;
 
-    const { name, phone, role, targetForce, isActive, password } = req.body;
+    const { name, phone, role, targetForce, isActive, password, collegeOrUniversity } = req.body;
     const data: any = {
       name: name ? String(name).trim() : undefined,
       phone: phone !== undefined ? phone || null : undefined,
@@ -219,17 +227,77 @@ router.put('/students/:id', async (req: Request, res: Response) => {
       targetForce: targetForce || undefined,
       isActive: isActive !== undefined ? Boolean(isActive) : undefined
     };
-    if (password && String(password).trim().length >= 6) {
+    if (password !== undefined && String(password).trim() !== '') {
+      if (String(password).trim().length < 6) {
+        return res.status(400).json({ success: false, error: 'Password must be at least 6 characters.' });
+      }
       data.passwordHash = await hashPassword(String(password).trim());
+    }
+    if (collegeOrUniversity !== undefined) {
+      const cleanCollege = String(collegeOrUniversity).trim() || null;
+      data.studentProfile = {
+        upsert: {
+          create: { collegeOrUniversity: cleanCollege },
+          update: { collegeOrUniversity: cleanCollege }
+        }
+      };
     }
 
     const updated = await prisma.user.update({
       where: { id: req.params.id },
       data,
-      select: { id: true, name: true, email: true, phone: true, role: true, isActive: true }
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        isActive: true,
+        targetForce: true,
+        avatarUrl: true,
+        studentProfile: { select: { collegeOrUniversity: true } }
+      }
     });
 
     return res.json({ success: true, message: `Updated ${updated.name}.`, user: updated });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Reset candidate password directly from Admin Command Desk
+router.post('/students/:id/reset-password', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+
+    const { newPassword } = req.body || {};
+    const clean = typeof newPassword === 'string' ? newPassword.trim() : '';
+    if (clean.length < 6) {
+      return res.status(400).json({
+        success: false,
+        error: 'New password must be at least 6 characters.'
+      });
+    }
+
+    const existing = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, name: true, email: true }
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Candidate account not found.' });
+    }
+
+    const passwordHash = await hashPassword(clean);
+    await prisma.user.update({
+      where: { id: req.params.id },
+      data: { passwordHash }
+    });
+
+    return res.json({
+      success: true,
+      message: `Password updated for ${existing.name} (${existing.email}).`
+    });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }
@@ -402,8 +470,22 @@ router.delete('/students/:id', async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: 'You cannot delete your own account.' });
     }
 
+    const target = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, name: true, email: true }
+    });
+    if (!target) {
+      return res.status(404).json({ success: false, error: 'Candidate account not found.' });
+    }
+
+    // Clean up non-FK group memberships before deleting User (other relations cascade automatically)
+    await prisma.userGroupMember.deleteMany({ where: { userId: req.params.id } });
     await prisma.user.delete({ where: { id: req.params.id } });
-    return res.json({ success: true, message: 'User account deleted.' });
+
+    return res.json({
+      success: true,
+      message: `Deleted candidate account ${target.name} (${target.email}).`
+    });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }
