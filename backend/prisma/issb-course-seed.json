@@ -1,0 +1,827 @@
+{
+  "ppdtScenarios": [
+    {
+      "title": "Flooded Village Bamboo Bridge Rescue",
+      "imageUrl": "/images/ppdt/ppdt-01.svg",
+      "description": "Three young villagers and an officer-like leader work with ropes near a damaged bamboo bridge over rising floodwaters.",
+      "characterHints": "[{\"age\":23,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":21,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Helper\"},{\"age\":45,\"sex\":\"F\",\"mood\":\"0\",\"role\":\"Villager\"}]",
+      "modelStory": "Tariq, a 23-year-old university volunteer visiting Sunamganj, noticed flash floods weakening the village footbridge. He mobilized local youths, secured nylon ropes and bamboo poles, built a temporary support line, and safely guided elderly residents and children to higher ground.",
+      "tips": "Show decisive leadership, calm coordination under flood pressure, and practical use of available materials.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Highway Cyclist Accident Aid",
+      "imageUrl": "/images/ppdt/ppdt-02.svg",
+      "description": "A cyclist lies near an overturned bicycle on a misty road while two passersby rush toward him.",
+      "characterHints": "[{\"age\":25,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":28,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Injured\"}]",
+      "modelStory": "Nabil was returning from college when he saw a cyclist hit by a speeding van. He immediately halted traffic with warning branches, checked the rider for fractures, applied a clean cloth tourniquet, called the emergency ambulance, and accompanied him to the nearest clinic until family arrived.",
+      "tips": "Highlight first-aid sense, road safety control, and immediate medical evacuation.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Midnight Warehouse Smoke Alert",
+      "imageUrl": "/images/ppdt/ppdt-03.svg",
+      "description": "Thick smoke rises from a storage building as two figures point toward an upper window while another holds an extinguisher.",
+      "characterHints": "[{\"age\":26,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":24,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Guard\"}]",
+      "modelStory": "During a late shift at the depot, Ariful noticed smoke from an electrical panel. He cut the main breaker, instructed the guard to alert the fire brigade and clear workers, and contained the initial flame with CO2 extinguishers before any cargo was lost.",
+      "tips": "Emphasize presence of mind (cutting power first) and structured crisis delegation.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Mountain Trail Ankle Sprain",
+      "imageUrl": "/images/ppdt/ppdt-04.svg",
+      "description": "On a steep foggy ridge, one trekker sits holding an injured leg while two companions plan the descent.",
+      "characterHints": "[{\"age\":22,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":22,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Injured\"},{\"age\":23,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Teammate\"}]",
+      "modelStory": "While trekking in Bandarban, Rafi’s teammate slipped on wet rocks and sprained his ankle before dusk. Rafi stabilized the joint with a trekking pole splint, redistributed backpack weight across the team, radioed base camp, and led a steady descent before nightfall.",
+      "tips": "Never abandon a teammate; show terrain awareness and load sharing.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Stormy River Fishing Boat",
+      "imageUrl": "/images/ppdt/ppdt-05.svg",
+      "description": "Two figures struggle with oars on a turbulent river beneath dark storm clouds while a third signals from the bank.",
+      "characterHints": "[{\"age\":27,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":40,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Boatman\"}]",
+      "modelStory": "Seeing a fishing boat lose control in sudden river gusts, Farhan organized fishermen on the bank, launched a tethered rescue skiff with life jackets, towed the drifting boat to shore, and ensured the crew received warm shelter.",
+      "tips": "Show calculated risk rather than reckless jumping in; teamwork saves lives.",
+      "difficulty": "HARD"
+    },
+    {
+      "title": "Rural Night School Discussion",
+      "imageUrl": "/images/ppdt/ppdt-06.svg",
+      "description": "A young instructor points to a chalkboard under a lantern while four villagers sit attentively.",
+      "characterHints": "[{\"age\":24,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":35,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Learner\"}]",
+      "modelStory": "Sabina started an evening literacy and digital banking workshop in her union for farmers. By using simple visual charts and scheduling classes after harvest hours, she helped 30 families read contracts and avoid middleman fraud.",
+      "tips": "Great scenario for social responsibility, persuasion, and community uplift.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Railway Crossing Warning Crisis",
+      "imageUrl": "/images/ppdt/ppdt-07.svg",
+      "description": "Two figures wave near a rail track bend while an elderly person’s cart appears stuck on the sleepers.",
+      "characterHints": "[{\"age\":23,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":60,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Cart Owner\"}]",
+      "modelStory": "Walking near an unmanned crossing, Imran saw a loaded cart wheel wedged in the rails with a distant train horn sounding. He quickly unhitched the cart load with two bystanders, cleared the elderly man and wheel off the track, and signaled safety.",
+      "tips": "Speed of decision, prioritizing human life over cargo, and mobilizing bystanders.",
+      "difficulty": "HARD"
+    },
+    {
+      "title": "Hospital Blood Donation Mobilization",
+      "imageUrl": "/images/ppdt/ppdt-08.svg",
+      "description": "Inside a dim hospital corridor, two youths speak earnestly with a worried family beside a ward door.",
+      "characterHints": "[{\"age\":22,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":42,\"sex\":\"F\",\"mood\":\"-\",\"role\":\"Relative\"}]",
+      "modelStory": "Learning an accident victim urgently needed AB-negative blood at the district hospital, Mahin checked his university donor registry, verified three matching donors, arranged transport, and stayed until the surgery succeeded.",
+      "tips": "Highlight empathy, organized network usage, and calm reassurance.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Damaged Embankment Sandbagging",
+      "imageUrl": "/images/ppdt/ppdt-09.svg",
+      "description": "A group of silhouettes carry sacks along a muddy levee in heavy mist as water laps near the crest.",
+      "characterHints": "[{\"age\":25,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":30,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Worker\"}]",
+      "modelStory": "Noticing seepage along the coastal embankment during high tide, Lieutenant-aspirant Shakib rallied neighborhood youths into a human chain, filled sandbags at the nearest quarry, reinforced the breach point, and alerted the water board engineers.",
+      "tips": "Demonstrate organized labor division (human chain) and proactive reporting.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Lost Child at Crowded Ferry Ghat",
+      "imageUrl": "/images/ppdt/ppdt-10.svg",
+      "description": "A standing figure kneels to comfort a small child while gesturing toward an announcement booth in the background.",
+      "characterHints": "[{\"age\":24,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":6,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Child\"}]",
+      "modelStory": "Spotting a frightened child separated from parents at Sadarghat terminal, Nusrat comforted him, bought water, escorted him to the river police announcement desk, verified his mother’s identity at arrival, and reunited them safely.",
+      "tips": "Empathy combined with proper security verification before handover.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Cadet Obstacle Wall Teamwork",
+      "imageUrl": "/images/ppdt/ppdt-11.svg",
+      "description": "One figure stands atop a high barrier reaching down to pull a teammate up while a third braces from below.",
+      "characterHints": "[{\"age\":21,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":21,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Teammate\"}]",
+      "modelStory": "During inter-college leadership camp, Sajib’s squad faced a 10-foot wall obstacle under a strict timer. Sajib organized the tallest members to form a base boost, climbed first to anchor the top, pulled every teammate over, and finished with zero penalties.",
+      "tips": "Classic GTO/obstacle mindset: sequence planning, mutual support, and zero man left behind.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Landslide Highway Clearance",
+      "imageUrl": "/images/ppdt/ppdt-12.svg",
+      "description": "Boulders and fallen branches block a hilly road while three travelers inspect the slope with flashlights.",
+      "characterHints": "[{\"age\":26,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":32,\"sex\":\"M\",\"mood\":\"0\",\"role\":\"Driver\"}]",
+      "modelStory": "When a minor landslide blocked the Rangamati road, Tanvir placed reflectors 100 meters back to prevent collisions, assessed slope stability, coordinated travelers to clear movable debris for single-lane passage, and informed highway police of heavy boulders.",
+      "tips": "Safety perimeter first, then practical clearance without risking secondary collapse.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Factory Machine Power Hazard",
+      "imageUrl": "/images/ppdt/ppdt-13.svg",
+      "description": "A technician points urgently toward sparks near an industrial unit while two coworkers step back.",
+      "characterHints": "[{\"age\":25,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":29,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Operator\"}]",
+      "modelStory": "Hearing abnormal grinding and seeing sparks in a textile motor, Kamrul hit the emergency shutoff, evacuated the aisle, isolated the faulty capacitor with a licensed electrician, and proposed a weekly preventive inspection checklist.",
+      "tips": "Show technical discipline, safety-first reflex, and long-term preventive action.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Village Clean Water Tube-Well Project",
+      "imageUrl": "/images/ppdt/ppdt-14.svg",
+      "description": "Three figures stand around a borehole rig in an open field examining a map or blueprint.",
+      "characterHints": "[{\"age\":24,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":50,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Elder\"}]",
+      "modelStory": "After seasonal salinity contaminated village ponds, Rashed partnered with an NGO hydrogeologist to test soil layers, raised community funds for two deep tube-wells on raised platforms, and trained a youth maintenance committee.",
+      "tips": "Highlight sustainable planning, technical testing, and community ownership.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Foggy Harbor Distress Flare",
+      "imageUrl": "/images/ppdt/ppdt-15.svg",
+      "description": "Two figures on a pier look through binoculars toward a distant faint light over misty water.",
+      "characterHints": "[{\"age\":26,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":28,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Watchman\"}]",
+      "modelStory": "On harbor watch in dense fog, Coast Guard trainee Zihad spotted a faint red flare off the channel buoy. He logged the compass bearing immediately, alerted the patrol launch with exact coordinates, and guided rescue boats to a stalled trawler.",
+      "tips": "Precision (compass bearing, coordinates) and swift chain-of-command reporting.",
+      "difficulty": "HARD"
+    },
+    {
+      "title": "University Exam Hall Power Outage",
+      "imageUrl": "/images/ppdt/ppdt-16.svg",
+      "description": "Students look up in a dim hall as a figure near the door directs attention toward emergency lights.",
+      "characterHints": "[{\"age\":22,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":22,\"sex\":\"M\",\"mood\":\"0\",\"role\":\"Student\"}]",
+      "modelStory": "When a thunderstorm caused a blackout during a crucial departmental exam, coordinator Maliha kept examinees calm, instructed hall staff to open curtains and deploy rechargeable backup lanterns evenly, and ensured invigilators compensated lost minutes fairly.",
+      "tips": "Composure under pressure, fairness, and instant practical improvisation.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Forest Camp Lost Hiker Search",
+      "imageUrl": "/images/ppdt/ppdt-17.svg",
+      "description": "At twilight among tall trees, three figures carry torches and check a compass near a trail marker.",
+      "characterHints": "[{\"age\":24,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":23,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Scout\"}]",
+      "modelStory": "When a junior scout failed to return to the Lawachara base camp by 5 PM, senior patrol leader Hasan briefed forest rangers, formed two paired search teams with whistles and compasses along the stream bed, and located the hiker safely within an hour.",
+      "tips": "Never split up recklessly; use buddy pairs, rangers, and terrain features (streams/trails).",
+      "difficulty": "HARD"
+    },
+    {
+      "title": "Cyclone Shelter Preparedness",
+      "imageUrl": "/images/ppdt/ppdt-18.svg",
+      "description": "Figures carry supply boxes toward a concrete shelter building as wind bends nearby palms.",
+      "characterHints": "[{\"age\":25,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":38,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Volunteer\"}]",
+      "modelStory": "Following a Signal-7 cyclone warning in Cox’s Bazar, volunteer lead Ashfaq mapped elderly and pregnant residents first, stocked the shelter with dry rations, ORS, and battery radios, and coordinated smooth evacuation before gale winds arrived.",
+      "tips": "Prioritizing vulnerable groups and pre-stocking essential supplies.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Suspicious Bag at Bus Terminal",
+      "imageUrl": "/images/ppdt/ppdt-19.svg",
+      "description": "One figure motions commuters backward while looking toward an unattended package beside a bench.",
+      "characterHints": "[{\"age\":27,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":35,\"sex\":\"M\",\"mood\":\"0\",\"role\":\"Passenger\"}]",
+      "modelStory": "Noticing an unattended bag ticking near a crowded ticket counter, off-duty cadet Mehedi did not touch it; he calmly cleared bystanders to a safe perimeter, alerted terminal security and police bomb disposal, and kept lanes open for emergency vehicles.",
+      "tips": "CRITICAL rule: never touch suspicious objects—cordon off, evacuate calmly, notify authorities.",
+      "difficulty": "HARD"
+    },
+    {
+      "title": "Village Market Fire Containment",
+      "imageUrl": "/images/ppdt/ppdt-20.svg",
+      "description": "Silhouettes form a bucket brigade near market stalls as glow and haze rise on one side.",
+      "characterHints": "[{\"age\":24,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":45,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Shopkeeper\"}]",
+      "modelStory": "When a kerosene stove sparked a fire in a rural market stall, Sajid evacuated nearby gas cylinders first, organized shopkeepers into a bucket chain from the pond while calling fire service, and saved the adjoining row of shops.",
+      "tips": "Removing secondary hazards (gas cylinders) shows tactical foresight.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Sports Field Heatstroke Emergency",
+      "imageUrl": "/images/ppdt/ppdt-21.svg",
+      "description": "During a track run, one runner kneels beside a collapsed athlete while gesturing toward shade.",
+      "characterHints": "[{\"age\":21,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":21,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Athlete\"}]",
+      "modelStory": "Seeing a competitor collapse from heat exhaustion during a 5km trial, Reza paused his race, moved him to shade, loosened tight gear, applied cool wet towels to neck and wrists, gave sips of ORS once conscious, and handed him to medical staff.",
+      "tips": "Sportsmanship over personal medal, plus accurate heatstroke first-aid steps.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Agricultural Drone & Crop Inspection",
+      "imageUrl": "/images/ppdt/ppdt-22.svg",
+      "description": "Two young figures examine a field notebook beside a small quadcopter above crop rows.",
+      "characterHints": "[{\"age\":23,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":48,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Farmer\"}]",
+      "modelStory": "Agronomy graduate Taniya mapped early blight patches across Bogura farms using an imaging drone. She trained local farmers to apply targeted organic treatment only on affected zones, cutting chemical waste by 40% and protecting the harvest.",
+      "tips": "Show innovation applied practically for rural productivity.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Night Patrol Map & Compass Check",
+      "imageUrl": "/images/ppdt/ppdt-23.svg",
+      "description": "Three uniformed silhouettes huddle over a map on a hood under a dim red/amber torch beam.",
+      "characterHints": "[{\"age\":24,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":23,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Navigator\"}]",
+      "modelStory": "When heavy mist obscured landmarks during a night navigation exercise, patrol leader Fahad cross-checked pace count against contour lines using a shielded red torch, confirmed the azimuth bearing, and brought his squad to the checkpoint ahead of schedule.",
+      "tips": "Mention light discipline (shielded torch), contour reading, and calm leadership.",
+      "difficulty": "HARD"
+    },
+    {
+      "title": "Stranded Bus on Muddy Rural Road",
+      "imageUrl": "/images/ppdt/ppdt-24.svg",
+      "description": "Several figures push and place wooden planks under the rear wheel of a tilted bus in rain.",
+      "characterHints": "[{\"age\":26,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":40,\"sex\":\"M\",\"mood\":\"0\",\"role\":\"Driver\"}]",
+      "modelStory": "When a passenger bus slid onto a muddy shoulder in Sylhet, Arif asked passengers to step down safely for weight reduction, wedged stones and dry planks for traction, guided the driver with hand signals, and got everyone moving within 20 minutes.",
+      "tips": "Passenger safety first, traction physics, and clear signaling.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Community Blood & Eye Screening Camp",
+      "imageUrl": "/images/ppdt/ppdt-25.svg",
+      "description": "Two volunteers organize a queue under a canopy tent while assisting an elderly citizen.",
+      "characterHints": "[{\"age\":22,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":65,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Patient\"}]",
+      "modelStory": "Organizing her college’s annual medical camp in a char area, Fariha set up separate token queues for elderly and women, coordinated two visiting ophthalmologists, and arranged free cataract follow-up transport for 14 diagnosed elders.",
+      "tips": "Highlight systematic queue management and end-to-end follow-up.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Solar Microgrid Repair Before Exam Week",
+      "imageUrl": "/images/ppdt/ppdt-26.svg",
+      "description": "Two technicians work beside a solar panel frame on a rooftop as dusk settles.",
+      "characterHints": "[{\"age\":24,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":25,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Helper\"}]",
+      "modelStory": "When the hostel’s solar inverter tripped during final exam week, electrical student Arman tested battery terminals, replaced a blown fuse with proper insulation, balanced evening study-room circuits, and documented a load-limit chart.",
+      "tips": "Technical diagnosis, electrical safety, and load management.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Riverbank Erosion Tree Plantation",
+      "imageUrl": "/images/ppdt/ppdt-27.svg",
+      "description": "Youths plant saplings in rows along a sloping bank while one checks spacing with a cord.",
+      "characterHints": "[{\"age\":21,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":22,\"sex\":\"F\",\"mood\":\"+\",\"role\":\"Teammate\"}]",
+      "modelStory": "Seeing seasonal erosion threaten a riverside primary school, student club president Raihan consulted forestry officers, sourced 500 vetiver and native saplings, organized a weekend plantation drive with protective bamboo guards, and assigned student caretakers.",
+      "tips": "Scientific choice of plants + protection + ongoing care.",
+      "difficulty": "EASY"
+    },
+    {
+      "title": "Drowning Swimmer Rope Throw",
+      "imageUrl": "/images/ppdt/ppdt-28.svg",
+      "description": "A figure on a bank braces low while throwing a coiled rope toward a figure in choppy water.",
+      "characterHints": "[{\"age\":24,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":16,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Victim\"}]",
+      "modelStory": "Hearing cries from a deep pond, strong swimmer Rakib avoided rushing blindly; he grabbed a long bamboo pole and tied a plastic jerrycan as a buoy, threw it to the panicking boy, towed him steadily to shallow steps, and placed him in recovery position.",
+      "tips": "Reach-and-throw rescue principle prevents double drowning.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Disputed Team Strategy Briefing",
+      "imageUrl": "/images/ppdt/ppdt-29.svg",
+      "description": "Four figures stand around a table; two lean forward debating while a central figure calmly points at a chart.",
+      "characterHints": "[{\"age\":25,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":25,\"sex\":\"M\",\"mood\":\"-\",\"role\":\"Member\"}]",
+      "modelStory": "When two project leads clashed over budget vs deadline for a robotics competition, team captain Zubair listened to both objections objectively, combined the modular design with a phased testing timeline, got unanimous sign-off, and won second place nationally.",
+      "tips": "Conflict resolution through active listening and synthesis.",
+      "difficulty": "MEDIUM"
+    },
+    {
+      "title": "Late-Night Ambulance Escort Through Traffic",
+      "imageUrl": "/images/ppdt/ppdt-30.svg",
+      "description": "A figure in reflective vest signals gridlocked vehicles toward the side as headlights glow behind.",
+      "characterHints": "[{\"age\":25,\"sex\":\"M\",\"mood\":\"+\",\"role\":\"Hero\"},{\"age\":35,\"sex\":\"M\",\"mood\":\"0\",\"role\":\"Driver\"}]",
+      "modelStory": "Seeing an ambulance trapped in festival traffic, Rover Scout Mahfuz teamed up with two traffic constables ahead, waved side-lane vehicles into a clear corridor for 400 meters, guided the ambulance past the bottleneck, and saved critical golden-hour minutes.",
+      "tips": "Cooperation with authorities and practical corridor clearing.",
+      "difficulty": "MEDIUM"
+    }
+  ],
+  "psychologyItems": [
+    {
+      "testType": "WAT",
+      "promptText": "LEADER",
+      "timeLimitSec": 15,
+      "sampleAnswer": "A true leader inspires the team during tough missions.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "DUTY",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Performing assigned duty sincerely brings lasting respect.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "COURAGE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Moral courage helps stand firmly for truth under pressure.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "FEAR",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Preparation and calmness quickly overcome initial fear.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "SACRIFICE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Soldiers willingly make sacrifices for national sovereignty.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "FAILURE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Every failure teaches valuable lessons for stronger comeback.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "TEAM",
+      "timeLimitSec": 15,
+      "sampleAnswer": "A united team accomplishes objectives impossible alone.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "DECISION",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Timely decisions prevent minor setbacks from escalating.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "WAR",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Preparedness for war ensures lasting peace and deterrence.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "PEACE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Disciplined forces safeguard peace across borders.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "HONOR",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Integrity in small acts preserves lifelong honor.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "RESPONSIBILITY",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Taking full responsibility builds trust among peers.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "RISK",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Calculated risk opens paths to decisive breakthroughs.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "ORDER",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Clear orders ensure smooth coordination in emergencies.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "VICTORY",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Persistent effort and strategy lead to victory.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "STRUGGLE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Continuous struggle shapes resilience and character.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "TRUST",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Mutual trust binds a platoon in difficult terrain.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "LOYALTY",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Unwavering loyalty strengthens unit cohesion.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "DANGER",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Alertness turns sudden danger into a manageable situation.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "CHALLENGE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Tough challenges reveal hidden leadership potential.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "CONFIDENCE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Thorough practice builds genuine quiet confidence.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "SERVICE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Selfless service uplifts the community and nation.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "DISCIPLINE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Self-discipline drives excellence even without supervision.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "HELP",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Timely help saves lives in highway emergencies.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "STRENGTH",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Mental strength endures long after physical fatigue.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "PRESSURE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Calm breathing keeps judgment sharp under pressure.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "COUNTRY",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Serving the country is the highest pride of a cadet.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "MISSION",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Focus on the mission unites every team member.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "INITIATIVE",
+      "timeLimitSec": 15,
+      "sampleAnswer": "Taking early initiative solves community problems faster.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "WAT",
+      "promptText": "UNITY",
+      "timeLimitSec": 15,
+      "sampleAnswer": "National unity overcomes natural disasters effectively.",
+      "category": "ISSB_WAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 1: Three young villagers and an officer-like leader work with ropes near a damaged bamboo bridge over rising floodwaters.",
+      "imageUrl": "/images/ppdt/ppdt-01.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Tariq, a 23-year-old university volunteer visiting Sunamganj, noticed flash floods weakening the village footbridge. He mobilized local youths, secured nylon ropes and bamboo poles, built a temporary support line, and safely guided elderly residents and children to higher ground.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 2: A cyclist lies near an overturned bicycle on a misty road while two passersby rush toward him.",
+      "imageUrl": "/images/ppdt/ppdt-02.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Nabil was returning from college when he saw a cyclist hit by a speeding van. He immediately halted traffic with warning branches, checked the rider for fractures, applied a clean cloth tourniquet, called the emergency ambulance, and accompanied him to the nearest clinic until family arrived.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 3: Thick smoke rises from a storage building as two figures point toward an upper window while another holds an extinguisher.",
+      "imageUrl": "/images/ppdt/ppdt-03.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "During a late shift at the depot, Ariful noticed smoke from an electrical panel. He cut the main breaker, instructed the guard to alert the fire brigade and clear workers, and contained the initial flame with CO2 extinguishers before any cargo was lost.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 4: On a steep foggy ridge, one trekker sits holding an injured leg while two companions plan the descent.",
+      "imageUrl": "/images/ppdt/ppdt-04.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "While trekking in Bandarban, Rafi’s teammate slipped on wet rocks and sprained his ankle before dusk. Rafi stabilized the joint with a trekking pole splint, redistributed backpack weight across the team, radioed base camp, and led a steady descent before nightfall.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 5: Two figures struggle with oars on a turbulent river beneath dark storm clouds while a third signals from the bank.",
+      "imageUrl": "/images/ppdt/ppdt-05.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Seeing a fishing boat lose control in sudden river gusts, Farhan organized fishermen on the bank, launched a tethered rescue skiff with life jackets, towed the drifting boat to shore, and ensured the crew received warm shelter.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 6: A young instructor points to a chalkboard under a lantern while four villagers sit attentively.",
+      "imageUrl": "/images/ppdt/ppdt-06.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Sabina started an evening literacy and digital banking workshop in her union for farmers. By using simple visual charts and scheduling classes after harvest hours, she helped 30 families read contracts and avoid middleman fraud.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 7: Two figures wave near a rail track bend while an elderly person’s cart appears stuck on the sleepers.",
+      "imageUrl": "/images/ppdt/ppdt-07.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Walking near an unmanned crossing, Imran saw a loaded cart wheel wedged in the rails with a distant train horn sounding. He quickly unhitched the cart load with two bystanders, cleared the elderly man and wheel off the track, and signaled safety.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 8: Inside a dim hospital corridor, two youths speak earnestly with a worried family beside a ward door.",
+      "imageUrl": "/images/ppdt/ppdt-08.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Learning an accident victim urgently needed AB-negative blood at the district hospital, Mahin checked his university donor registry, verified three matching donors, arranged transport, and stayed until the surgery succeeded.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 9: A group of silhouettes carry sacks along a muddy levee in heavy mist as water laps near the crest.",
+      "imageUrl": "/images/ppdt/ppdt-09.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Noticing seepage along the coastal embankment during high tide, Lieutenant-aspirant Shakib rallied neighborhood youths into a human chain, filled sandbags at the nearest quarry, reinforced the breach point, and alerted the water board engineers.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 10: A standing figure kneels to comfort a small child while gesturing toward an announcement booth in the background.",
+      "imageUrl": "/images/ppdt/ppdt-10.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "Spotting a frightened child separated from parents at Sadarghat terminal, Nusrat comforted him, bought water, escorted him to the river police announcement desk, verified his mother’s identity at arrival, and reunited them safely.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 11: One figure stands atop a high barrier reaching down to pull a teammate up while a third braces from below.",
+      "imageUrl": "/images/ppdt/ppdt-11.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "During inter-college leadership camp, Sajib’s squad faced a 10-foot wall obstacle under a strict timer. Sajib organized the tallest members to form a base boost, climbed first to anchor the top, pulled every teammate over, and finished with zero penalties.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "TAT",
+      "promptText": "Slide 12: Boulders and fallen branches block a hilly road while three travelers inspect the slope with flashlights.",
+      "imageUrl": "/images/ppdt/ppdt-12.svg",
+      "timeLimitSec": 240,
+      "sampleAnswer": "When a minor landslide blocked the Rangamati road, Tanvir placed reflectors 100 meters back to prevent collisions, assessed slope stability, coordinated travelers to clear movable debris for single-lane passage, and informed highway police of heavy boulders.",
+      "category": "ISSB_TAT"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "While travelling by train at night, you notice smoke coming from the neighboring compartment.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Pull the emergency alarm chain only if the train is at safe speed, alert the guard, guide passengers away from smoke, locate the fire extinguisher, and switch off nearby electrical fans.",
+      "category": "CRISIS"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "Your best friend asks you to share answers during a competitive university exam.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Politely refuse during the exam to uphold integrity, and offer to help him revise thoroughly after the paper for future tests.",
+      "category": "INTEGRITY"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "You are captain of a football team and two key players argue fiercely at half-time while trailing 1-0.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Separate them calmly, remind both of the shared team goal, adjust tactical roles cleanly for the second half, and motivate the squad back onto the pitch.",
+      "category": "LEADERSHIP"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "On a highway trip, a cyclist is injured in a hit-and-run and bystanders are only filming on phones.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Step forward, ask two bystanders to manage traffic warnings, check breathing and apply pressure to bleeding, call 999/ambulance, and transport him to the nearest clinic.",
+      "category": "EMERGENCY"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "Two days before your final project submission, your team laptop crashes and wipes recent edits.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Stay calm, retrieve cloud/email backups immediately, split remaining sections cleanly among teammates, work focused shifts, and submit a verified complete report on time.",
+      "category": "STRESS"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "You discover a senior volunteer misreporting relief rice bags during a flood camp.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Document the discrepancy quietly, confront privately if unintentional or report directly with evidence to the camp supervisor while securing remaining supplies.",
+      "category": "HONESTY"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "During a hill trek in thick fog, your group realizes it has drifted off the marked trail before sunset.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Halt immediately to avoid wandering further, check compass and last known landmark, blow whistle at intervals, notify base/rangers by phone/radio, and set bright markers.",
+      "category": "SURVIVAL"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "Your younger sibling is spending nights gaming and failing class tests.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Talk calmly to understand stress or boredom, set a balanced daily schedule with sports and study blocks together, and review weekly progress encouragingly.",
+      "category": "EMPATHY"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "Heavy rain floods your ground-floor exam center 30 minutes before reporting time.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Leave early with waterproofed documents, use elevated alternate routes, inform the invigilation desk if delays affect candidates, and stay composed for the exam.",
+      "category": "ADAPTABILITY"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "While swimming at a river picnic, a friend gets caught in a sudden eddy current.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Do not jump recklessly without gear; throw a rope, bamboo pole, or empty sealed jerrycans for buoyancy, recruit two helpers on shore to pull him safely, and give first aid.",
+      "category": "RESCUE"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "An elderly neighbor collapses alone at her gate with chest pain.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Call ambulance immediately, keep her seated comfortably with loose collar, contact her family, and accompany her to emergency care.",
+      "category": "CARE"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "You are assigned a group task with members who strongly dislike working together.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Define clear objective roles for each member based on strength, hold a short kickoff briefing focused on results, and track milestones fairly.",
+      "category": "TEAMWORK"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "A rumor spreads on campus before an event, threatening to cancel the cultural program.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Verify facts with administration first, issue a clear factual notice to student representatives, and keep event logistics orderly.",
+      "category": "MATURITY"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "Your motorcycle breaks down in a remote area at dusk 12 km from town.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Push the bike off the road shoulder, check basic fuel/spark/fuse, call a verified local mechanic or friend for pickup, and wait near a lit populated shop.",
+      "category": "JUDGMENT"
+    },
+    {
+      "testType": "SRT",
+      "promptText": "You receive two conflicting urgent instructions from two senior organizers.",
+      "timeLimitSec": 45,
+      "sampleAnswer": "Clarify priorities respectfully with both organizers in a quick joint message so both align on one clear execution plan.",
+      "category": "COORDINATION"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "A true leader always...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "leads by personal example and takes responsibility for the team.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "When faced with sudden failure, he...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "analyzes his mistakes calmly and works harder to succeed.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "In an emergency, I usually...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "stay composed, assess the priority, and act decisively.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Discipline in life means...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "doing the right thing consistently even without supervision.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "My greatest strength is...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "staying calm under pressure and uniting people toward a goal.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Whenever a friend needs help...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "I stand beside him practically without expecting anything back.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "To serve the nation, one must...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "develop integrity, competence, and selfless dedication.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Fear can be overcome by...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "thorough preparation, knowledge, and focused action.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Criticism from seniors helps me...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "identify blind spots and improve my performance rapidly.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Teamwork becomes successful when...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "members trust each other and put the mission above ego.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Under heavy workload, I...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "prioritize tasks systematically and finish them step by step.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "A person without courage...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "struggles to stand for truth during testing times.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Before making an important decision...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "I gather relevant facts and weigh the consequences calmly.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "When my opinion differs from the group...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "I present logical reasons respectfully and support the final consensus.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Honesty in small matters...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "builds unshakeable character for major responsibilities.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "My parents expect me to...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "become a principled, self-reliant, and honorable citizen.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "During tough physical training...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "mental determination keeps me pushing past fatigue.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "A good officer should possess...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "moral courage, sound judgment, and genuine care for his troops.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "When assigned a difficult task...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "I break it into manageable steps and start immediately.",
+      "category": "ISSB_SCT"
+    },
+    {
+      "testType": "SCT",
+      "promptText": "Looking toward the future, I aim to...",
+      "timeLimitSec": 30,
+      "sampleAnswer": "earn a commission and serve Bangladesh with distinction.",
+      "category": "ISSB_SCT"
+    }
+  ]
+}

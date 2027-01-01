@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky11" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#635c50"/>
+      <stop offset="55%" stop-color="#ddd7cd" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#211f1b"/>
+    </linearGradient>
+    <radialGradient id="fog11" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="haze11">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky11)"/>
+  <g filter="url(#haze11)">
+    
+        <polygon points="0,420 180,150 380,340 560,120 800,390 800,500 0,500" fill="#211f1b" opacity="0.85"/>
+        <polygon points="120,450 340,210 580,450" fill="#635c50" opacity="0.45"/>
+        <ellipse cx="420" cy="230" rx="260" ry="38" fill="#ddd7cd" opacity="0.22"/>
+      
+    
+    <g transform="translate(264,310) scale(1.05)">
+      <circle cx="0" cy="-65" r="18" fill="#211f1b"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#211f1b"/>
+      <path d="M16,-38 L46,-70 L54,-62 L24,-22 Z" fill="#211f1b"/>
+    </g>
+  
+    
+    <g transform="translate(372,322) scale(0.96)">
+      <circle cx="0" cy="-65" r="18" fill="#211f1b"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#211f1b"/>
+      <path d="M-22,-36 L-40,12 L-30,16 L-14,-22 Z" fill="#211f1b"/>
+    </g>
+  
+    
+  </g>
+  <rect width="800" height="500" fill="url(#fog11)"/>
+</svg>

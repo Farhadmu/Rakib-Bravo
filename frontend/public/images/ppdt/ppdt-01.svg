@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f6d61"/>
+      <stop offset="55%" stop-color="#cbd5ce" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1a2520"/>
+    </linearGradient>
+    <radialGradient id="fog0" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="haze0">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky0)"/>
+  <g filter="url(#haze0)">
+    
+        <path d="M0 320 Q200 290 400 320 T800 310 L800 500 L0 500 Z" fill="#1a2520" opacity="0.85"/>
+        <path d="M80 285 L720 265" stroke="#4f6d61" stroke-width="14" stroke-dasharray="28 12"/>
+        <path d="M160 282 L160 360 M360 276 L360 360 M560 270 L560 360" stroke="#1a2520" stroke-width="10"/>
+        <path d="M40 370 Q220 355 400 375 T760 365" stroke="#cbd5ce" stroke-width="3" fill="none" opacity="0.35"/>
+      
+    
+    <g transform="translate(217,310) scale(1.05)">
+      <circle cx="0" cy="-65" r="18" fill="#1a2520"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#1a2520"/>
+      <path d="M16,-38 L46,-70 L54,-62 L24,-22 Z" fill="#1a2520"/>
+    </g>
+  
+    
+    <g transform="translate(351,322) scale(0.96)">
+      <circle cx="0" cy="-65" r="18" fill="#1a2520"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#1a2520"/>
+      <path d="M-22,-36 L-40,12 L-30,16 L-14,-22 Z" fill="#1a2520"/>
+    </g>
+  
+    
+    <g transform="translate(515,318) scale(0.9)">
+      <circle cx="0" cy="-65" r="18" fill="#1a2520"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#1a2520"/>
+      <path d="M16,-38 L46,-70 L54,-62 L24,-22 Z" fill="#1a2520"/>
+    </g>
+  
+  </g>
+  <rect width="800" height="500" fill="url(#fog0)"/>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky19" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#735343"/>
+      <stop offset="55%" stop-color="#e3d3ca" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#261c17"/>
+    </linearGradient>
+    <radialGradient id="fog19" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="haze19">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky19)"/>
+  <g filter="url(#haze19)">
+    
+        <rect x="90" y="130" width="250" height="320" fill="#261c17" opacity="0.85"/>
+        <rect x="420" y="180" width="280" height="270" fill="#261c17" opacity="0.7"/>
+        <rect x="130" y="170" width="45" height="55" fill="#e3d3ca" opacity="0.35"/>
+        <rect x="210" y="170" width="45" height="55" fill="#e3d3ca" opacity="0.25"/>
+        <circle cx="290" cy="120" r="65" fill="#e3d3ca" opacity="0.22"/>
+        <circle cx="340" cy="85" r="80" fill="#e3d3ca" opacity="0.16"/>
+      
+    
+    <g transform="translate(200,310) scale(1.05)">
+      <circle cx="0" cy="-65" r="18" fill="#261c17"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#261c17"/>
+      <path d="M16,-38 L46,-70 L54,-62 L24,-22 Z" fill="#261c17"/>
+    </g>
+  
+    
+    <g transform="translate(360,322) scale(0.96)">
+      <circle cx="0" cy="-65" r="18" fill="#261c17"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#261c17"/>
+      <path d="M-22,-36 L-40,12 L-30,16 L-14,-22 Z" fill="#261c17"/>
+    </g>
+  
+    
+  </g>
+  <rect width="800" height="500" fill="url(#fog19)"/>
+</svg>

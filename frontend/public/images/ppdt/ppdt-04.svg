@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4d6173"/>
+      <stop offset="55%" stop-color="#cfd9e3" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#192128"/>
+    </linearGradient>
+    <radialGradient id="fog3" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="haze3">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky3)"/>
+  <g filter="url(#haze3)">
+    
+        <polygon points="0,420 180,150 380,340 560,120 800,390 800,500 0,500" fill="#192128" opacity="0.85"/>
+        <polygon points="120,450 340,210 580,450" fill="#4d6173" opacity="0.45"/>
+        <ellipse cx="420" cy="230" rx="260" ry="38" fill="#cfd9e3" opacity="0.22"/>
+      
+    
+    <g transform="translate(238,310) scale(1.05)">
+      <circle cx="0" cy="-65" r="18" fill="#192128"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#192128"/>
+      <path d="M16,-38 L46,-70 L54,-62 L24,-22 Z" fill="#192128"/>
+    </g>
+  
+    
+    <g transform="translate(384,322) scale(0.96)">
+      <circle cx="0" cy="-65" r="18" fill="#192128"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#192128"/>
+      <path d="M-22,-36 L-40,12 L-30,16 L-14,-22 Z" fill="#192128"/>
+    </g>
+  
+    
+    <g transform="translate(510,318) scale(0.9)">
+      <circle cx="0" cy="-65" r="18" fill="#192128"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#192128"/>
+      <path d="M16,-38 L46,-70 L54,-62 L24,-22 Z" fill="#192128"/>
+    </g>
+  
+  </g>
+  <rect width="800" height="500" fill="url(#fog3)"/>
+</svg>

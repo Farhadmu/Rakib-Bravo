@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b5363"/>
+      <stop offset="55%" stop-color="#d7d1de" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1f1c22"/>
+    </linearGradient>
+    <radialGradient id="fog6" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="haze6">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky6)"/>
+  <g filter="url(#haze6)">
+    
+        <polygon points="340,210 460,210 740,500 60,500" fill="#1f1c22" opacity="0.65"/>
+        <line x1="350" y1="215" x2="140" y2="500" stroke="#d7d1de" stroke-width="7" opacity="0.5"/>
+        <line x1="450" y1="215" x2="660" y2="500" stroke="#d7d1de" stroke-width="7" opacity="0.5"/>
+        <circle cx="520" cy="195" r="24" fill="#d7d1de" opacity="0.5"/>
+      
+    
+    <g transform="translate(259,310) scale(1.05)">
+      <circle cx="0" cy="-65" r="18" fill="#1f1c22"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#1f1c22"/>
+      <path d="M16,-38 L46,-70 L54,-62 L24,-22 Z" fill="#1f1c22"/>
+    </g>
+  
+    
+    <g transform="translate(417,322) scale(0.96)">
+      <circle cx="0" cy="-65" r="18" fill="#1f1c22"/>
+      <path d="M-22,-42 Q0,-48 22,-42 L26,25 L14,25 L12,85 L-4,85 L-6,30 L-12,85 L-26,85 L-22,25 Z" fill="#1f1c22"/>
+      <path d="M-22,-36 L-40,12 L-30,16 L-14,-22 Z" fill="#1f1c22"/>
+    </g>
+  
+    
+  </g>
+  <rect width="800" height="500" fill="url(#fog6)"/>
+</svg>

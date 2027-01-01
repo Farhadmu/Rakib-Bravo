@@ -1,0 +1,304 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String          @id @default(uuid())
+  email         String          @unique
+  passwordHash  String
+  name          String
+  phone         String?
+  role          String          @default("STUDENT")
+  targetForce   String?         @default("ARMY")
+  avatarUrl     String?
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  studentProfile StudentProfile?
+  enrollments    Enrollment[]
+  payments       Payment[]
+  examAttempts   ExamAttempt[]
+  aiEvaluations  AiEvaluation[]
+  notifications  Notification[]
+}
+
+model StudentProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batchNumber     String?
+  hscResult       String?
+  sscResult       String?
+  heightInches    Float?
+  weightKg        Float?
+  medicalStatus   String?
+  preparationGoal String?
+  bio             String?
+  updatedAt       DateTime @updatedAt
+}
+
+model Course {
+  id                 String          @id @default(uuid())
+  title              String
+  slug               String          @unique
+  description        String          @db.Text
+  thumbnail          String?
+  targetForce        String          @default("ALL")
+  category           String          @default("ISSB_FULL")
+  regularPrice       Float           @default(5000)
+  discountPrice      Float           @default(2999)
+  validityDays       Int             @default(90)
+  durationWeeks      Int             @default(8)
+  status             String          @default("PUBLISHED")
+  isFeatured         Boolean         @default(false)
+  curriculum         String?         @db.Text
+  includedFeatures   String?         @db.Text
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  enrollments        Enrollment[]
+}
+
+model Enrollment {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId     String
+  course       Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  status       String    @default("ACTIVE")
+  enrolledAt   DateTime  @default(now())
+  expiresAt    DateTime
+  paymentId    String?
+
+  @@index([userId])
+  @@index([courseId])
+}
+
+model Payment {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId       String
+  amount         Float
+  currency       String    @default("BDT")
+  paymentMethod  String
+  transactionId  String?   @unique
+  invoiceNumber  String    @unique
+  status         String    @default("PENDING")
+  gatewayRef     String?
+  senderNumber   String?
+  createdAt      DateTime  @default(now())
+  verifiedAt     DateTime?
+
+  @@index([userId])
+  @@index([transactionId])
+}
+
+model ExamCategory {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  slug        String     @unique
+  description String?    @db.Text
+  questions   Question[]
+}
+
+model Question {
+  id              String         @id @default(uuid())
+  questionText    String         @db.Text
+  categoryId      String
+  category        ExamCategory   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  subcategory     String?
+  difficulty      String         @default("MEDIUM")
+  questionType    String         @default("MCQ")
+  correctAnswer   String?
+  explanation     String?        @db.Text
+  timeLimitSec    Int            @default(30)
+  imageUrl        String?
+  tags            String?
+  sourceInfo      String?        @default("BRAVO_ORIGINAL")
+  isPublished     Boolean        @default(true)
+  isAiGenerated   Boolean        @default(false)
+  confidenceScore Float?         @default(1.0)
+  requiresReview  Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  options         QuestionOption[]
+  examAnswers     ExamAnswer[]
+
+  @@index([categoryId])
+  @@index([difficulty])
+  @@index([isPublished])
+}
+
+model QuestionOption {
+  id          String   @id @default(uuid())
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  key         String
+  text        String   @db.Text
+  imageUrl    String?
+
+  @@index([questionId])
+}
+
+model QuestionImportJob {
+  id              String               @id @default(uuid())
+  jobName         String
+  fileName        String
+  fileType        String
+  totalDetected   Int                  @default(0)
+  successCount    Int                  @default(0)
+  failedCount     Int                  @default(0)
+  status          String               @default("COMPLETED")
+  createdAt       DateTime             @default(now())
+  items           QuestionImportItem[]
+}
+
+model QuestionImportItem {
+  id              String            @id @default(uuid())
+  jobId           String
+  job             QuestionImportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  rawText         String?           @db.Text
+  questionText    String            @db.Text
+  optionsJson     String?           @db.Text
+  detectedAnswer  String?
+  categoryHint    String?
+  confidence      Float             @default(0.9)
+  pageNumber      Int?              @default(1)
+  cropImageUrl    String?
+  status          String            @default("PENDING_REVIEW")
+  createdAt       DateTime          @default(now())
+
+  @@index([jobId])
+}
+
+model Exam {
+  id             String        @id @default(uuid())
+  title          String
+  slug           String        @unique
+  examType       String
+  durationMinutes Int          @default(40)
+  totalQuestions Int           @default(50)
+  passingScore   Float         @default(60.0)
+  instructions   String?       @db.Text
+  targetForce    String        @default("ALL")
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+
+  attempts       ExamAttempt[]
+}
+
+model ExamAttempt {
+  id             String       @id @default(uuid())
+  examId         String
+  exam           Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt      DateTime     @default(now())
+  completedAt    DateTime?
+  score          Float?
+  totalScore     Float?
+  isPassed       Boolean?
+  timeSpentSec   Int          @default(0)
+  status         String       @default("IN_PROGRESS")
+
+  answers        ExamAnswer[]
+
+  @@index([userId])
+  @@index([examId])
+}
+
+model ExamAnswer {
+  id           String      @id @default(uuid())
+  attemptId    String
+  attempt      ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  chosenAnswer String?
+  isCorrect    Boolean?
+  timeSpentSec Int         @default(0)
+
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+model AiEvaluation {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evaluationType   String
+  promptContent    String   @db.Text
+  userSubmission   String   @db.Text
+  aiScore          Float?
+  analysisJson     String   @db.Text
+  instructorNotes  String?  @db.Text
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+}
+
+model HomepageContent {
+  id             String   @id @default("default-homepage")
+  heroTitle      String   @default("YOUR DEFENSE JOURNEY STARTS HERE")
+  heroSubtitle   String   @default("Complete ISSB Preparation for Army, Navy & Air Force Officer Candidates.")
+  primaryCtaText String   @default("START IQ PRACTICE")
+  primaryCtaLink String   @default("/exam/iq")
+  secondaryCtaText String @default("EXPLORE COURSES")
+  secondaryCtaLink String @default("/courses")
+  announcementText String @default("Batch 93 BMA Long Course & 84 BAFA Special Prep Open! Enroll Today.")
+  updatedAt      DateTime @updatedAt
+}
+
+model FacebookVideo {
+  id          String   @id @default(uuid())
+  title       String
+  videoUrl    String
+  embedUrl    String?
+  thumbnail   String?
+  description String?  @db.Text
+  orderIndex  Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Testimonial {
+  id             String   @id @default(uuid())
+  candidateName  String
+  forceSelected  String
+  cadetCourse    String
+  reviewText     String   @db.Text
+  rating         Int      @default(5)
+  avatarUrl      String?
+  isFeatured     Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}
+
+model FaqItem {
+  id         String   @id @default(uuid())
+  question   String
+  answer     String   @db.Text
+  category   String   @default("GENERAL")
+  orderIndex Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String   @db.Text
+  type      String   @default("INFO")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
