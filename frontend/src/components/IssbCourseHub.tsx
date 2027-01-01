@@ -210,24 +210,28 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
     } catch {}
   }, []);
 
-  /* Load 25 PPDT Scenarios */
+  /* Load 25 PPDT Scenarios (only if Admin granted ppdtAccess) */
+  const hasIqAccess = Boolean(user && (user.role === 'ADMIN' || user.iqAccess));
+  const hasPpdtAccess = Boolean(user && (user.role === 'ADMIN' || user.ppdtAccess));
+  const hasPsychAccess = Boolean(user && (user.role === 'ADMIN' || user.psychAccess));
+
   useEffect(() => {
-    if (activeView !== 'ppdt' || ppdtList.length > 0) return;
+    if (activeView !== 'ppdt' || !hasPpdtAccess || ppdtList.length > 0) return;
     setPpdtLoading(true);
     fetch('/api/modules/ppdt', { credentials: 'include' })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data.success && Array.isArray(data.scenarios)) {
+        if (data?.success && Array.isArray(data.scenarios)) {
           setPpdtList(data.scenarios.slice(0, 25));
         }
       })
       .catch((err) => console.error('Failed to load PPDT scenarios', err))
       .finally(() => setPpdtLoading(false));
-  }, [activeView, ppdtList.length]);
+  }, [activeView, hasPpdtAccess, ppdtList.length]);
 
-  /* Load Psychology Items */
+  /* Load Psychology Items (only if Admin granted psychAccess) */
   useEffect(() => {
-    if (!activeView.startsWith('psych')) return;
+    if (!activeView.startsWith('psych') || !hasPsychAccess) return;
     const typeMap: Record<string, string> = {
       'psych-wat': 'WAT',
       'psych-tat': 'TAT',
@@ -259,7 +263,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
       })
       .catch((err) => console.error('Failed to load psychology items', err))
       .finally(() => setPsychLoading(false));
-  }, [activeView, psychItems]);
+  }, [activeView, hasPsychAccess, psychItems]);
 
   /* ========================================================
      PPDT LOGIC & TIMERS
@@ -648,6 +652,79 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   const isIqView = activeView === 'iq-nonverbal' || activeView === 'iq-verbal';
   const isPsychView = activeView.startsWith('psych');
 
+  const whatsappNum = process.env.NEXT_PUBLIC_WHATSAPP || '8801711223344';
+  const renderLockedOverlay = (requestedLabel: string) => {
+    const waText = user
+      ? `Assalamu Alaikum Bravo Academy Admin, I registered with ${user.email} (${user.phone || 'no phone'}). Please approve my ISSB Course access for: ${requestedLabel}.`
+      : `Assalamu Alaikum Bravo Academy Admin, I need ISSB Course portal access for ${requestedLabel}.`;
+    const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(waText)}`;
+
+    return (
+      <div className="rounded-xl bg-surface border border-line-strong p-6 sm:p-10 text-center space-y-6 shadow-sm max-w-2xl mx-auto">
+        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-accent-gold flex items-center justify-center mx-auto">
+          <Lock className="w-7 h-7" />
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-xl sm:text-2xl font-black text-ink font-military">
+            {user ? t('issbAccess.lockedTitle') : t('issbAccess.signInTitle')}
+          </h3>
+          <p className="text-sm text-ink-secondary max-w-lg mx-auto leading-relaxed">
+            {user ? t('issbAccess.lockedSub') : t('issbAccess.signInSub')}
+          </p>
+        </div>
+
+        {user && (
+          <div className="p-4 rounded-xl bg-elevated/70 border border-line text-left space-y-2.5">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-accent-gold font-bold">
+              {t('issbAccess.statusTitle')}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              {[
+                { label: t('issbAccess.iqModule'), ok: hasIqAccess },
+                { label: t('issbAccess.ppdtModule'), ok: hasPpdtAccess },
+                { label: t('issbAccess.psychModule'), ok: hasPsychAccess },
+              ].map((m) => (
+                <div
+                  key={m.label}
+                  className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${
+                    m.ok
+                      ? 'bg-forest-soft border-accent-emerald/40 text-accent-emerald'
+                      : 'bg-surface border-line text-ink-muted'
+                  }`}
+                >
+                  <span className="truncate font-semibold">{m.label}</span>
+                  <span className="text-[10px] font-mono font-bold uppercase shrink-0">
+                    {m.ok ? t('issbAccess.unlocked') : t('issbAccess.locked')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {!user ? (
+            <a
+              href="/login"
+              className="px-5 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition"
+            >
+              {t('issbAccess.signInBtn')}
+            </a>
+          ) : (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition"
+            >
+              {t('issbAccess.whatsappCta')} →
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   const headerTitle = () => {
     if (activeView === 'iq-nonverbal') return t('iq.nonVerbalHeading');
     if (activeView === 'iq-verbal') return t('iq.verbalHeading');
@@ -748,7 +825,13 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
         {/* ========================================================
             2. PPDT MODULE (INSTRUCTIONS FIRST + 25 SLIDES + SIDE COUNTDOWN)
             ======================================================== */}
-        {activeView === 'ppdt' && (
+        {activeView === 'ppdt' && !hasPpdtAccess && (
+          <motion.div key="ppdt-locked" {...fadeSlide}>
+            {renderLockedOverlay('PPDT Studio')}
+          </motion.div>
+        )}
+
+        {activeView === 'ppdt' && hasPpdtAccess && (
           <motion.div key={`ppdt-${ppdtStage}`} {...fadeSlide} className="space-y-6">
             {ppdtStage === 'INSTRUCTIONS' && (
               <div className="rounded-xl bg-surface border border-line-strong p-6 sm:p-8 space-y-6 shadow-sm">
@@ -1187,7 +1270,13 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
         {/* ========================================================
             3. PSYCHOLOGY TEST (HUB + WAT 10x80, TAT 20, SRT 60, SCT)
             ======================================================== */}
-        {isPsychView && (
+        {isPsychView && !hasPsychAccess && (
+          <motion.div key="psych-locked" {...fadeSlide}>
+            {renderLockedOverlay('Psychology Test (WAT · TAT · SRT · SCT)')}
+          </motion.div>
+        )}
+
+        {isPsychView && hasPsychAccess && (
           <motion.div key={activeView} {...fadeSlide} className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
               {activeView !== 'psych-hub' && (

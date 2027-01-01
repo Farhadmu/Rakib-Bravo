@@ -46,6 +46,11 @@ function RegisterContent() {
       return;
     }
 
+    if (!formData.phone.trim() || formData.phone.trim().replace(/\D/g, '').length < 8) {
+      setError(t('auth.phoneRequiredError'));
+      return;
+    }
+
     if (formData.password.length < 6) {
       setError(t('auth.passwordMinError'));
       return;
@@ -154,6 +159,8 @@ function RegisterContent() {
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
               placeholder={t('auth.phonePlaceholder')}
               autoComplete="tel"
+              required
+              minLength={8}
             />
           </div>
 

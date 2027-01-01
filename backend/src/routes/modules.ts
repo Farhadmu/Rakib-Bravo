@@ -13,6 +13,49 @@ function requireAdmin(req: Request, res: Response): boolean {
   return true;
 }
 
+async function requireModuleAccess(
+  req: Request,
+  res: Response,
+  field: 'ppdtAccess' | 'psychAccess'
+): Promise<boolean> {
+  const auth = extractAuthUser(req);
+  if (!auth) {
+    res.status(401).json({
+      success: false,
+      locked: true,
+      error: 'Please sign in to access ISSB courses.'
+    });
+    return false;
+  }
+
+  if (auth.role === 'ADMIN') return true;
+
+  const user = await prisma.user.findUnique({
+    where: { id: auth.userId },
+    select: { id: true, role: true, isActive: true, ppdtAccess: true, psychAccess: true }
+  });
+
+  if (!user || !user.isActive) {
+    res.status(403).json({ success: false, locked: true, error: 'Account inactive.' });
+    return false;
+  }
+
+  if (!user[field]) {
+    res.status(403).json({
+      success: false,
+      locked: true,
+      requiredModule: field === 'ppdtAccess' ? 'PPDT' : 'PSYCHOLOGY',
+      error:
+        field === 'ppdtAccess'
+          ? 'PPDT Studio access has not been granted by Admin yet.'
+          : 'Psychology Test access has not been granted by Admin yet.'
+    });
+    return false;
+  }
+
+  return true;
+}
+
 /* ========================================================
    OPTION 4: PPDT (Picture Perception & Discussion Test)
    ======================================================== */
@@ -20,6 +63,7 @@ function requireAdmin(req: Request, res: Response): boolean {
 // GET /api/modules/ppdt
 router.get('/ppdt', async (req: Request, res: Response) => {
   try {
+    if (!(await requireModuleAccess(req, res, 'ppdtAccess'))) return;
     const scenarios = await prisma.ppdtScenario.findMany({
       where: { isPublished: true },
       orderBy: [{ orderIndex: 'asc' }, { createdAt: 'asc' }]
@@ -105,6 +149,7 @@ router.delete('/ppdt/:id', async (req: Request, res: Response) => {
 // GET /api/modules/psychology
 router.get('/psychology', async (req: Request, res: Response) => {
   try {
+    if (!(await requireModuleAccess(req, res, 'psychAccess'))) return;
     const { type, set, limit: rawLimit } = req.query;
     const where: any = { isPublished: true };
     if (type) where.testType = String(type);

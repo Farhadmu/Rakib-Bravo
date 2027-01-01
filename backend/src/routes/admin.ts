@@ -134,6 +134,9 @@ router.get('/students', async (req: Request, res: Response) => {
         lastLoginAt: true,
         targetForce: true,
         avatarUrl: true,
+        iqAccess: true,
+        ppdtAccess: true,
+        psychAccess: true,
         studentProfile: {
           select: {
             collegeOrUniversity: true,
@@ -175,7 +178,7 @@ router.post('/students', async (req: Request, res: Response) => {
     const auth = requireAdmin(req, res);
     if (!auth) return;
 
-    const { name, email, password, phone, role, targetForce, isActive } = req.body;
+    const { name, email, password, phone, role, targetForce, isActive, iqAccess, ppdtAccess, psychAccess } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ success: false, error: 'Name, email, and password are required.' });
     }
@@ -194,6 +197,9 @@ router.post('/students', async (req: Request, res: Response) => {
         phone: phone || null,
         role: role || 'CANDIDATE',
         targetForce: targetForce || 'ARMY',
+        iqAccess: Boolean(iqAccess),
+        ppdtAccess: Boolean(ppdtAccess),
+        psychAccess: Boolean(psychAccess),
         isActive: isActive !== undefined ? Boolean(isActive) : true
       },
       select: {
@@ -203,6 +209,9 @@ router.post('/students', async (req: Request, res: Response) => {
         phone: true,
         role: true,
         isActive: true,
+        iqAccess: true,
+        ppdtAccess: true,
+        psychAccess: true,
         createdAt: true
       }
     });
@@ -219,13 +228,16 @@ router.put('/students/:id', async (req: Request, res: Response) => {
     const auth = requireAdmin(req, res);
     if (!auth) return;
 
-    const { name, phone, role, targetForce, isActive, password, collegeOrUniversity } = req.body;
+    const { name, phone, role, targetForce, isActive, password, collegeOrUniversity, iqAccess, ppdtAccess, psychAccess } = req.body;
     const data: any = {
       name: name ? String(name).trim() : undefined,
       phone: phone !== undefined ? phone || null : undefined,
       role: role || undefined,
       targetForce: targetForce || undefined,
-      isActive: isActive !== undefined ? Boolean(isActive) : undefined
+      isActive: isActive !== undefined ? Boolean(isActive) : undefined,
+      iqAccess: iqAccess !== undefined ? Boolean(iqAccess) : undefined,
+      ppdtAccess: ppdtAccess !== undefined ? Boolean(ppdtAccess) : undefined,
+      psychAccess: psychAccess !== undefined ? Boolean(psychAccess) : undefined
     };
     if (password !== undefined && String(password).trim() !== '') {
       if (String(password).trim().length < 6) {
@@ -255,6 +267,9 @@ router.put('/students/:id', async (req: Request, res: Response) => {
         isActive: true,
         targetForce: true,
         avatarUrl: true,
+        iqAccess: true,
+        ppdtAccess: true,
+        psychAccess: true,
         studentProfile: { select: { collegeOrUniversity: true } }
       }
     });
@@ -297,6 +312,85 @@ router.post('/students/:id/reset-password', async (req: Request, res: Response) 
     return res.json({
       success: true,
       message: `Password updated for ${existing.name} (${existing.email}).`
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Grant / Revoke granular ISSB Course permissions (IQ / PPDT / Psychology Test)
+router.post('/students/:id/issb-access', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+
+    const existing = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, name: true, email: true, iqAccess: true, ppdtAccess: true, psychAccess: true }
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Candidate account not found.' });
+    }
+
+    const { iqAccess, ppdtAccess, psychAccess, grantAll, revokeAll } = req.body || {};
+    let nextIq = iqAccess !== undefined ? Boolean(iqAccess) : existing.iqAccess;
+    let nextPpdt = ppdtAccess !== undefined ? Boolean(ppdtAccess) : existing.ppdtAccess;
+    let nextPsych = psychAccess !== undefined ? Boolean(psychAccess) : existing.psychAccess;
+
+    if (grantAll === true) {
+      nextIq = true;
+      nextPpdt = true;
+      nextPsych = true;
+    } else if (revokeAll === true) {
+      nextIq = false;
+      nextPpdt = false;
+      nextPsych = false;
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.params.id },
+      data: {
+        iqAccess: nextIq,
+        ppdtAccess: nextPpdt,
+        psychAccess: nextPsych
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        iqAccess: true,
+        ppdtAccess: true,
+        psychAccess: true
+      }
+    });
+
+    const unlockedNames: string[] = [];
+    if (nextIq) unlockedNames.push('IQ (Verbal & Non-Verbal)');
+    if (nextPpdt) unlockedNames.push('PPDT Studio');
+    if (nextPsych) unlockedNames.push('Psychology Test');
+
+    await prisma.notification.create({
+      data: {
+        userId: updated.id,
+        title: unlockedNames.length > 0 ? 'ISSB Course Access Updated' : 'ISSB Course Access Revoked',
+        message:
+          unlockedNames.length > 0
+            ? `Admin HQ has enabled the following modules on your portal: ${unlockedNames.join(', ')}.`
+            : 'Your ISSB Course module access has been locked by Admin HQ.',
+        type: 'INFO',
+        level: unlockedNames.length > 0 ? 'success' : 'warning',
+        actionUrl: '/dashboard',
+        actionLabel: 'Open Dashboard'
+      }
+    });
+
+    return res.json({
+      success: true,
+      message:
+        unlockedNames.length > 0
+          ? `ISSB Access for ${updated.name}: ${unlockedNames.join(', ')}`
+          : `All ISSB Course modules locked for ${updated.name}.`,
+      user: updated
     });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });

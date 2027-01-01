@@ -81,7 +81,10 @@ export default function AdminDashboardPage() {
     collegeOrUniversity: '',
     role: 'CANDIDATE',
     targetForce: 'ARMY',
-    isActive: true
+    isActive: true,
+    iqAccess: false,
+    ppdtAccess: false,
+    psychAccess: false
   });
   const [resetPwdUser, setResetPwdUser] = useState<any | null>(null);
   const [resetPwdValue, setResetPwdValue] = useState('');
@@ -1465,7 +1468,10 @@ export default function AdminDashboardPage() {
                         collegeOrUniversity: '',
                         role: 'CANDIDATE',
                         targetForce: 'ARMY',
-                        isActive: true
+                        isActive: true,
+                        iqAccess: false,
+                        ppdtAccess: false,
+                        psychAccess: false
                       });
                       setUserModalOpen(true);
                     }}
@@ -1482,6 +1488,7 @@ export default function AdminDashboardPage() {
                       <tr>
                         <th className="px-4 py-3">User</th>
                         <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">ISSB Access (IQ / PPDT / Psych)</th>
                         <th className="px-4 py-3">Courses</th>
                         <th className="px-4 py-3">Attempts</th>
                         <th className="px-4 py-3 text-right">Actions</th>
@@ -1533,6 +1540,50 @@ export default function AdminDashboardPage() {
                               {u.isActive ? 'Active' : 'Banned'}
                             </span>
                           </td>
+                          <td className="px-4 py-3">
+                            {u.role === 'ADMIN' ? (
+                              <span className="text-[11px] font-mono text-amber-400 font-semibold">ALL (ADMIN)</span>
+                            ) : (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {[
+                                  { key: 'iqAccess', label: 'IQ', val: Boolean(u.iqAccess) },
+                                  { key: 'ppdtAccess', label: 'PPDT', val: Boolean(u.ppdtAccess) },
+                                  { key: 'psychAccess', label: 'Psych', val: Boolean(u.psychAccess) }
+                                ].map((mod) => (
+                                  <button
+                                    key={mod.key}
+                                    type="button"
+                                    onClick={() =>
+                                      studentAction(u.id, '/issb-access', 'POST', { [mod.key]: !mod.val })
+                                    }
+                                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold border transition ${
+                                      mod.val
+                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+                                        : 'bg-slate-950 border-slate-700 text-slate-400 hover:border-amber-500/50 hover:text-amber-300'
+                                    }`}
+                                    title={`Click to ${mod.val ? 'lock' : 'unlock'} ${mod.label}`}
+                                  >
+                                    {mod.val ? '✓ ' : '🔒 '}
+                                    {mod.label}
+                                  </button>
+                                ))}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const allOn = Boolean(u.iqAccess && u.ppdtAccess && u.psychAccess);
+                                    studentAction(u.id, '/issb-access', 'POST', allOn ? { revokeAll: true } : { grantAll: true });
+                                  }}
+                                  className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition ${
+                                    u.iqAccess && u.ppdtAccess && u.psychAccess
+                                      ? 'bg-red-500/10 border-red-500/30 text-red-300 hover:bg-red-500/20'
+                                      : 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
+                                  }`}
+                                >
+                                  {u.iqAccess && u.ppdtAccess && u.psychAccess ? 'Lock All' : 'Unlock Full ISSB'}
+                                </button>
+                              </div>
+                            )}
+                          </td>
                           <td className="px-4 py-3 text-xs text-slate-300">
                             {(u.enrollments || []).filter((e: any) => e.status === 'ACTIVE').length} active
                           </td>
@@ -1552,7 +1603,10 @@ export default function AdminDashboardPage() {
                                     collegeOrUniversity: u.studentProfile?.collegeOrUniversity || '',
                                     role: u.role || 'CANDIDATE',
                                     targetForce: u.targetForce || 'ARMY',
-                                    isActive: Boolean(u.isActive)
+                                    isActive: Boolean(u.isActive),
+                                    iqAccess: Boolean(u.iqAccess),
+                                    ppdtAccess: Boolean(u.ppdtAccess),
+                                    psychAccess: Boolean(u.psychAccess)
                                   });
                                   setUserModalOpen(true);
                                 }}
@@ -1618,7 +1672,7 @@ export default function AdminDashboardPage() {
                       ))}
                       {students.length === 0 && (
                         <tr>
-                          <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                          <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
                             No users found.
                           </td>
                         </tr>
@@ -3667,6 +3721,37 @@ export default function AdminDashboardPage() {
                 />
                 <span>Active</span>
               </label>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
+                ISSB Course Module Access
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-xs text-slate-300">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={userForm.iqAccess}
+                    onChange={(e) => setUserForm({ ...userForm, iqAccess: e.target.checked })}
+                  />
+                  <span>IQ</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={userForm.ppdtAccess}
+                    onChange={(e) => setUserForm({ ...userForm, ppdtAccess: e.target.checked })}
+                  />
+                  <span>PPDT</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={userForm.psychAccess}
+                    onChange={(e) => setUserForm({ ...userForm, psychAccess: e.target.checked })}
+                  />
+                  <span>Psych</span>
+                </label>
+              </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button

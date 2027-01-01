@@ -40,6 +40,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'column'>('grid');
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [hasIqAccess, setHasIqAccess] = useState(false);
 
   const [verbalRows, setVerbalRows] = useState<any[]>([]);
   const [nonVerbalRows, setNonVerbalRows] = useState<any[]>([]);
@@ -78,6 +79,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
         setNonVerbalRows(data.nonVerbalRows || []);
         setModelRows(data.modelRows || []);
         setIsAuthenticated(Boolean(data.isAuthenticated));
+        setHasIqAccess(Boolean(data.hasIqAccess));
       }
     } catch (err) {
       console.error('Failed to load practice tests', err);
@@ -423,6 +425,51 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
       <div className="py-16 flex flex-col items-center justify-center text-ink-muted space-y-3">
         <div className="w-8 h-8 border-2 border-accent-gold border-t-transparent rounded-full animate-spin" />
         <span className="text-sm font-medium">{t('common.loading')}</span>
+      </div>
+    );
+  }
+
+  const iqAllowed = Boolean(hasIqAccess || (user && (user.role === 'ADMIN' || user.iqAccess)));
+
+  if (!iqAllowed) {
+    const whatsappNum = process.env.NEXT_PUBLIC_WHATSAPP || '8801711223344';
+    const waText = user
+      ? `Assalamu Alaikum Bravo Academy Admin, I registered with ${user.email} (${user.phone || 'no phone'}). Please approve my ISSB IQ Course access.`
+      : 'Assalamu Alaikum Bravo Academy Admin, I need access to the ISSB IQ Course.';
+    const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(waText)}`;
+
+    return (
+      <div className="rounded-xl bg-surface border border-line-strong p-6 sm:p-10 text-center space-y-5 shadow-sm max-w-2xl mx-auto">
+        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-accent-gold flex items-center justify-center mx-auto">
+          <Lock className="w-7 h-7" />
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-xl sm:text-2xl font-black text-ink font-military">
+            {isAuthenticated || user ? t('issbAccess.lockedTitle') : t('issbAccess.signInTitle')}
+          </h3>
+          <p className="text-sm text-ink-secondary max-w-lg mx-auto leading-relaxed">
+            {isAuthenticated || user ? t('issbAccess.lockedSub') : t('issbAccess.signInSub')}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {!(isAuthenticated || user) ? (
+            <Link
+              href="/login"
+              className="px-5 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition"
+            >
+              {t('issbAccess.signInBtn')}
+            </Link>
+          ) : (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition"
+            >
+              {t('issbAccess.whatsappCta')} →
+            </a>
+          )}
+        </div>
       </div>
     );
   }

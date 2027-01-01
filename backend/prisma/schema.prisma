@@ -17,6 +17,9 @@ model User {
   role          String          @default("STUDENT") // "STUDENT" | "ADMIN"
   targetForce   String?         @default("ARMY")    // "ARMY" | "NAVY" | "AIR_FORCE"
   avatarUrl     String?
+  iqAccess      Boolean         @default(false)
+  ppdtAccess    Boolean         @default(false)
+  psychAccess   Boolean         @default(false)
   isActive      Boolean         @default(true)
   lastLoginAt   DateTime?
   createdAt     DateTime        @default(now())

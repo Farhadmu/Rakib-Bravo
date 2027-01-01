@@ -10,8 +10,11 @@ router.post('/register', async (req: Request, res: Response) => {
   try {
     const { name, email, password, phone, targetForce } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ success: false, error: 'Name, email, and password are required.' });
+    if (!name || !String(name).trim() || !email || !String(email).trim() || !password || !phone || !String(phone).trim()) {
+      return res.status(400).json({
+        success: false,
+        error: 'Full name, WhatsApp number, email, and password are all required.'
+      });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
@@ -34,6 +37,9 @@ router.post('/register', async (req: Request, res: Response) => {
         phone: phone ? phone.trim() : null,
         role: 'STUDENT',
         targetForce: targetForce || 'ARMY',
+        iqAccess: false,
+        ppdtAccess: false,
+        psychAccess: false,
         studentProfile: {
           create: {
             preparationGoal: `Preparing for Bangladesh ${targetForce || 'Army'} Officer Commission`
@@ -63,8 +69,12 @@ router.post('/register', async (req: Request, res: Response) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
         targetForce: user.targetForce,
+        iqAccess: false,
+        ppdtAccess: false,
+        psychAccess: false,
         enrollments: []
       },
       token
@@ -147,9 +157,13 @@ router.post('/login', async (req: Request, res: Response) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
         targetForce: user.targetForce,
         avatarUrl: user.avatarUrl,
+        iqAccess: role === 'ADMIN' || Boolean(user.iqAccess),
+        ppdtAccess: role === 'ADMIN' || Boolean(user.ppdtAccess),
+        psychAccess: role === 'ADMIN' || Boolean(user.psychAccess),
         studentProfile: user.studentProfile,
         enrollments: user.enrollments,
         pendingPayment: user.payments[0] || null
@@ -255,9 +269,13 @@ router.post('/google', async (req: Request, res: Response) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
         targetForce: user.targetForce,
         avatarUrl: user.avatarUrl,
+        iqAccess: role === 'ADMIN' || Boolean(user.iqAccess),
+        ppdtAccess: role === 'ADMIN' || Boolean(user.ppdtAccess),
+        psychAccess: role === 'ADMIN' || Boolean(user.psychAccess),
         studentProfile: user.studentProfile,
         enrollments: activeEnrollments,
         pendingPayment: user.payments[0] || null
@@ -290,6 +308,9 @@ router.get('/me', async (req: Request, res: Response) => {
         createdAt: true,
         targetForce: true,
         avatarUrl: true,
+        iqAccess: true,
+        ppdtAccess: true,
+        psychAccess: true,
         studentProfile: true,
         enrollments: {
           include: {
@@ -320,6 +341,9 @@ router.get('/me', async (req: Request, res: Response) => {
       success: true,
       user: {
         ...user,
+        iqAccess: user.role === 'ADMIN' || Boolean(user.iqAccess),
+        ppdtAccess: user.role === 'ADMIN' || Boolean(user.ppdtAccess),
+        psychAccess: user.role === 'ADMIN' || Boolean(user.psychAccess),
         enrollments: activeEnrollments,
         allEnrollments: user.enrollments,
         pendingPayment: user.payments[0] || null,

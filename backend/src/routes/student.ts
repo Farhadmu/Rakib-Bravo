@@ -9,7 +9,7 @@ const EXAM_DURATION_CHOICES = [20, 25, 30];
 const DEFAULT_EXAM_DURATION = 20;
 
 // Helper: calculate sequential progression rows for a list of ExamCategory quizzes
-async function buildProgressionRows(userId: string | null, isAdmin: boolean) {
+async function buildProgressionRows(userId: string | null, isAdmin: boolean, hasIqAccess: boolean) {
   const quizzes = await prisma.examCategory.findMany({
     where: { isActive: true },
     include: {
@@ -105,6 +105,8 @@ async function buildProgressionRows(userId: string | null, isAdmin: boolean) {
     let isUnlocked = false;
     if (isAdmin) {
       isUnlocked = true;
+    } else if (!hasIqAccess) {
+      isUnlocked = false;
     } else if (requiresLevel1) {
       isUnlocked = false;
     } else if (quiz.isFree) {
@@ -115,9 +117,13 @@ async function buildProgressionRows(userId: string | null, isAdmin: boolean) {
       isUnlocked = isGranted || prevDone;
     }
 
-    let lockReason: 'FINISH_LEVEL_1' | 'ENROLLED_ONLY' | 'FINISH_PREV' | null = null;
+    let lockReason: 'LOGIN_REQUIRED' | 'ADMIN_APPROVAL_REQUIRED' | 'FINISH_LEVEL_1' | 'ENROLLED_ONLY' | 'FINISH_PREV' | null = null;
     if (!isUnlocked) {
-      if (requiresLevel1) {
+      if (!userId) {
+        lockReason = 'LOGIN_REQUIRED';
+      } else if (!hasIqAccess) {
+        lockReason = 'ADMIN_APPROVAL_REQUIRED';
+      } else if (requiresLevel1) {
         lockReason = 'FINISH_LEVEL_1';
       } else if (quiz.isRestricted) {
         lockReason = 'ENROLLED_ONLY';
@@ -230,6 +236,9 @@ router.get('/dashboard', async (req: Request, res: Response) => {
           lastLoginAt: true,
           targetForce: true,
           avatarUrl: true,
+          iqAccess: true,
+          ppdtAccess: true,
+          psychAccess: true,
           studentProfile: {
             select: {
               collegeOrUniversity: true,
@@ -368,9 +377,16 @@ router.get('/dashboard', async (req: Request, res: Response) => {
         ].filter((g) => g.link && (!g.membersOnly || isMember))
       : [];
 
+    const normalizedUser = {
+      ...user,
+      iqAccess: user.role === 'ADMIN' || Boolean(user.iqAccess),
+      ppdtAccess: user.role === 'ADMIN' || Boolean(user.ppdtAccess),
+      psychAccess: user.role === 'ADMIN' || Boolean(user.psychAccess)
+    };
+
     return res.json({
       success: true,
-      user,
+      user: normalizedUser,
       stats: {
         coursesCount: courses.length,
         testsTaken: attempts.length,
@@ -394,19 +410,29 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/student/practice (All 10 Question Banks with sequential unlock status)
+// GET /api/student/practice (Question Banks with sequential + admin permission status)
 router.get('/practice', async (req: Request, res: Response) => {
   try {
     const auth = extractAuthUser(req);
     const isAdmin = auth?.role === 'ADMIN';
-    const grouped = await buildProgressionRows(auth?.userId || null, isAdmin);
+    let hasIqAccess = isAdmin;
+    if (auth && !isAdmin) {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: auth.userId },
+        select: { iqAccess: true, isActive: true }
+      });
+      hasIqAccess = Boolean(dbUser?.isActive && dbUser?.iqAccess);
+    }
+
+    const grouped = await buildProgressionRows(auth?.userId || null, isAdmin, hasIqAccess);
 
     return res.json({
       success: true,
       verbalRows: grouped.IQ,
       nonVerbalRows: grouped.IQ_NONVERBAL,
       modelRows: grouped.MODEL,
-      isAuthenticated: Boolean(auth)
+      isAuthenticated: Boolean(auth),
+      hasIqAccess
     });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
@@ -417,6 +443,10 @@ router.get('/practice', async (req: Request, res: Response) => {
 router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) => {
   try {
     const auth = extractAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, locked: true, error: 'Please sign in and get Admin approval to access ISSB IQ sets.' });
+    }
+
     const { categoryId } = req.params;
     const requestedDuration = Number(req.body?.duration);
     const durationMinutes = EXAM_DURATION_CHOICES.includes(requestedDuration)
@@ -432,12 +462,29 @@ router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) =>
       return res.status(404).json({ success: false, error: 'Question bank not found or inactive.' });
     }
 
-    if (!auth && !quiz.isFree) {
-      return res.status(401).json({ success: false, error: 'Please log in to take this test.' });
+    const isAdmin = auth.role === 'ADMIN';
+    const dbUser = isAdmin
+      ? { iqAccess: true, isActive: true }
+      : await prisma.user.findUnique({
+          where: { id: auth.userId },
+          select: { iqAccess: true, isActive: true }
+        });
+
+    if (!dbUser || !dbUser.isActive) {
+      return res.status(403).json({ success: false, locked: true, error: 'Account inactive.' });
     }
 
-    const isAdmin = auth?.role === 'ADMIN';
-    const grouped = await buildProgressionRows(auth?.userId || null, isAdmin);
+    const hasIqAccess = isAdmin || Boolean(dbUser.iqAccess);
+    if (!hasIqAccess) {
+      return res.status(403).json({
+        success: false,
+        locked: true,
+        requiredModule: 'IQ',
+        error: 'IQ Course access has not been granted by Admin yet.'
+      });
+    }
+
+    const grouped = await buildProgressionRows(auth.userId, isAdmin, hasIqAccess);
     const allRows = [...grouped.IQ, ...grouped.IQ_NONVERBAL, ...grouped.MODEL];
     const row = allRows.find((r) => r.id === quiz.id);
 
@@ -450,22 +497,6 @@ router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) =>
             : row.isRestricted
             ? 'This test is for enrolled/authorized students only.'
             : 'Finish the previous test first — practice tests unlock in order.'
-      });
-    }
-
-    if (!auth) {
-      // Guest free-test mode: return questions directly for stateless free practice
-      const questions = await prisma.question.findMany({
-        where: { categoryId: quiz.id, isPublished: true },
-        include: { options: { orderBy: { key: 'asc' } } },
-        orderBy: [{ order: 'asc' }, { createdAt: 'asc' }]
-      });
-      return res.json({
-        success: true,
-        guestMode: true,
-        quiz,
-        durationMinutes,
-        questions
       });
     }
 
@@ -1182,6 +1213,24 @@ router.post('/practice-sessions', async (req: Request, res: Response) => {
         success: false,
         error: 'moduleType, sessionTitle, and resultLabel are required.'
       });
+    }
+
+    const normModule = String(moduleType).toUpperCase();
+    if (auth.role !== 'ADMIN') {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: auth.userId },
+        select: { isActive: true, ppdtAccess: true, psychAccess: true }
+      });
+      const allowed =
+        dbUser?.isActive &&
+        (normModule === 'PPDT' ? dbUser.ppdtAccess : dbUser.psychAccess);
+      if (!allowed) {
+        return res.status(403).json({
+          success: false,
+          locked: true,
+          error: 'Module access has not been granted by Admin.'
+        });
+      }
     }
 
     const session = await prisma.practiceSession.create({

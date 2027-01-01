@@ -39,6 +39,7 @@ import {
   GraduationCap,
   Save,
   Trash2,
+  Lock,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IssbCourseHub, IssbCourseView } from '@/components/IssbCourseHub';
@@ -587,9 +588,14 @@ export default function StudentDashboardPage() {
                         <Brain className="w-4 h-4 text-accent-emerald" />
                         <span>{t('dashboard.nav.iq')}</span>
                       </span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${iqSubOpen ? 'rotate-180' : ''}`}
-                      />
+                      <span className="flex items-center gap-1.5">
+                        {!(user.role === 'ADMIN' || user.iqAccess) && (
+                          <Lock className="w-3 h-3 text-accent-gold" />
+                        )}
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${iqSubOpen ? 'rotate-180' : ''}`}
+                        />
+                      </span>
                     </button>
 
                     <AnimatePresence initial={false}>
@@ -651,15 +657,19 @@ export default function StudentDashboardPage() {
                       <Eye className="w-4 h-4 text-accent-gold" />
                       <span>{t('dashboard.nav.ppdt')}</span>
                     </span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
-                        activeTab === 'issb' && issbView === 'ppdt'
-                          ? 'bg-white/20 text-white'
-                          : 'bg-elevated text-accent-gold'
-                      }`}
-                    >
-                      25
-                    </span>
+                    {!(user.role === 'ADMIN' || user.ppdtAccess) ? (
+                      <Lock className="w-3.5 h-3.5 text-accent-gold" />
+                    ) : (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                          activeTab === 'issb' && issbView === 'ppdt'
+                            ? 'bg-white/20 text-white'
+                            : 'bg-elevated text-accent-gold'
+                        }`}
+                      >
+                        25
+                      </span>
+                    )}
                   </button>
 
                   {/* 3. Psychology Test */}
@@ -680,9 +690,14 @@ export default function StudentDashboardPage() {
                         <Sparkles className="w-4 h-4 text-accent-gold" />
                         <span>{t('dashboard.nav.psychologyTest')}</span>
                       </span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${psychSubOpen ? 'rotate-180' : ''}`}
-                      />
+                      <span className="flex items-center gap-1.5">
+                        {!(user.role === 'ADMIN' || user.psychAccess) && (
+                          <Lock className="w-3 h-3 text-accent-gold" />
+                        )}
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${psychSubOpen ? 'rotate-180' : ''}`}
+                        />
+                      </span>
                     </button>
 
                     <AnimatePresence initial={false}>

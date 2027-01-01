@@ -67,6 +67,9 @@ async function main() {
       phone: '+8801711000001',
       role: 'ADMIN',
       targetForce: 'ARMY',
+      iqAccess: true,
+      ppdtAccess: true,
+      psychAccess: true,
       avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=250',
     }
   });
@@ -80,6 +83,9 @@ async function main() {
       phone: '+8801812345678',
       role: 'STUDENT',
       targetForce: 'ARMY',
+      iqAccess: true,
+      ppdtAccess: true,
+      psychAccess: true,
       avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250',
       studentProfile: {
         create: {

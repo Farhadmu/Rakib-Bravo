@@ -9,7 +9,26 @@ const router = Router();
 router.post('/evaluate', async (req: Request, res: Response) => {
   try {
     const auth = extractAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, locked: true, error: 'Authentication required.' });
+    }
     const { taskType, prompt, studentResponse, targetForce } = req.body;
+
+    if (auth.role !== 'ADMIN') {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: auth.userId },
+        select: { isActive: true, ppdtAccess: true, psychAccess: true }
+      });
+      const isPpdt = !taskType || taskType === 'PPDT_STORY';
+      const allowed = dbUser?.isActive && (isPpdt ? dbUser.ppdtAccess : dbUser.psychAccess);
+      if (!allowed) {
+        return res.status(403).json({
+          success: false,
+          locked: true,
+          error: 'Module access has not been granted by Admin.'
+        });
+      }
+    }
 
     if (!studentResponse || !studentResponse.trim()) {
       return res.status(400).json({ success: false, error: 'Response content is required.' });
