@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Mail, User, Phone, ArrowRight, ShieldCheck } from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
+import { getClientDeviceInfo } from '@/lib/device';
 import { useI18n } from '@/lib/i18n';
 import {
   AuthSplitShell,
@@ -63,6 +64,7 @@ function RegisterContent() {
 
     setLoading(true);
     tacticalAudio.playInterfaceClick();
+    const { deviceId, deviceName } = getClientDeviceInfo();
 
     try {
       const res = await fetch('/api/auth/register', {
@@ -75,6 +77,8 @@ function RegisterContent() {
           password: formData.password,
           phone: formData.phone.trim(),
           targetForce: formData.targetForce,
+          deviceId,
+          deviceName,
         }),
       });
 

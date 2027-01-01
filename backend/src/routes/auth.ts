@@ -1,7 +1,15 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import prisma from '../lib/prisma';
-import { hashPassword, comparePassword, signJwtToken, extractAuthUser } from '../lib/auth';
+import {
+  hashPassword,
+  comparePassword,
+  signJwtToken,
+  extractAuthUser,
+  validateAuthSession,
+  parseDeviceName,
+  extractClientIp
+} from '../lib/auth';
 
 const router = Router();
 
@@ -48,11 +56,27 @@ router.post('/register', async (req: Request, res: Response) => {
       }
     });
 
+    const deviceKeyRaw = req.body?.deviceId || req.headers['x-device-id'];
+    const deviceKey = deviceKeyRaw ? String(deviceKeyRaw).trim().slice(0, 120) : null;
+    const deviceName = parseDeviceName(req, req.body?.deviceName);
+    const ipAddress = extractClientIp(req);
+
+    const activeSession = await prisma.activeSession.create({
+      data: {
+        userId: user.id,
+        deviceKey,
+        deviceName,
+        userAgent: String(req.headers['user-agent'] || '').slice(0, 250) || null,
+        ipAddress
+      }
+    });
+
     const token = signJwtToken({
       userId: user.id,
       email: user.email,
       role: 'STUDENT',
-      name: user.name
+      name: user.name,
+      sessionId: activeSession.id
     });
 
     res.cookie('bravo_token', token, {
@@ -127,18 +151,84 @@ router.post('/login', async (req: Request, res: Response) => {
       return res.status(401).json({ success: false, error: 'Invalid password. Check credentials and retry.' });
     }
 
+    const role = user.role === 'ADMIN' ? 'ADMIN' : 'STUDENT';
+    const deviceKeyRaw = req.body?.deviceId || req.headers['x-device-id'];
+    const deviceKey = deviceKeyRaw ? String(deviceKeyRaw).trim().slice(0, 120) : null;
+    const deviceName = parseDeviceName(req, req.body?.deviceName);
+    const ipAddress = extractClientIp(req);
+
+    let sessionId: string | undefined;
+    if (role !== 'ADMIN') {
+      const existingSessions = await prisma.activeSession.findMany({
+        where: { userId: user.id },
+        orderBy: { lastSeenAt: 'desc' }
+      });
+
+      const matching = deviceKey
+        ? existingSessions.find((s) => s.deviceKey && s.deviceKey === deviceKey)
+        : undefined;
+
+      if (matching) {
+        await prisma.activeSession.update({
+          where: { id: matching.id },
+          data: {
+            deviceName,
+            ipAddress,
+            userAgent: String(req.headers['user-agent'] || '').slice(0, 250) || null,
+            lastSeenAt: new Date()
+          }
+        });
+        sessionId = matching.id;
+      } else if (existingSessions.length >= 2) {
+        await prisma.securityAlert
+          .create({
+            data: {
+              userId: user.id,
+              alertType: 'device_limit',
+              detail: `Blocked 3rd simultaneous login from ${deviceName} (${ipAddress}). Currently signed in on ${existingSessions.length} devices.`
+            }
+          })
+          .catch(() => {});
+
+        return res.status(409).json({
+          success: false,
+          code: 'DEVICE_LIMIT_REACHED',
+          maxDevices: 2,
+          activeSessions: existingSessions.map((s) => ({
+            id: s.id,
+            deviceName: s.deviceName || 'Registered Device',
+            ipAddress: s.ipAddress || 'Unknown IP',
+            lastSeenAt: s.lastSeenAt,
+            createdAt: s.createdAt
+          })),
+          error:
+            'Maximum 2 devices allowed at once. You are already signed in on 2 devices—please log out from an earlier device before signing in here.'
+        });
+      } else {
+        const createdSession = await prisma.activeSession.create({
+          data: {
+            userId: user.id,
+            deviceKey,
+            deviceName,
+            userAgent: String(req.headers['user-agent'] || '').slice(0, 250) || null,
+            ipAddress
+          }
+        });
+        sessionId = createdSession.id;
+      }
+    }
+
     await prisma.user.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() }
     });
 
-    const role = user.role === 'ADMIN' ? 'ADMIN' : 'STUDENT';
-
     const token = signJwtToken({
       userId: user.id,
       email: user.email,
       role: role as 'STUDENT' | 'ADMIN',
-      name: user.name
+      name: user.name,
+      sessionId
     });
 
     const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
@@ -290,10 +380,22 @@ router.post('/google', async (req: Request, res: Response) => {
 // GET /api/auth/me
 router.get('/me', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, user: null });
+    const sessionCheck = await validateAuthSession(req);
+    if (!sessionCheck.auth) {
+      if (sessionCheck.reason === 'SESSION_REVOKED') {
+        res.clearCookie('bravo_token', { path: '/' });
+      }
+      return res.status(401).json({
+        success: false,
+        user: null,
+        code: sessionCheck.reason,
+        error:
+          sessionCheck.reason === 'SESSION_REVOKED'
+            ? 'This device session was logged out.'
+            : undefined
+      });
     }
+    const auth = sessionCheck.auth;
 
     const user = await prisma.user.findUnique({
       where: { id: auth.userId },
@@ -312,6 +414,10 @@ router.get('/me', async (req: Request, res: Response) => {
         ppdtAccess: true,
         psychAccess: true,
         studentProfile: true,
+        activeSessions: {
+          select: { id: true, deviceName: true, ipAddress: true, lastSeenAt: true, createdAt: true },
+          orderBy: { lastSeenAt: 'desc' }
+        },
         enrollments: {
           include: {
             course: true
@@ -339,6 +445,7 @@ router.get('/me', async (req: Request, res: Response) => {
 
     return res.json({
       success: true,
+      currentSessionId: auth.sessionId || null,
       user: {
         ...user,
         iqAccess: user.role === 'ADMIN' || Boolean(user.iqAccess),
@@ -356,7 +463,15 @@ router.get('/me', async (req: Request, res: Response) => {
 });
 
 // POST /api/auth/logout
-router.post('/logout', (req: Request, res: Response) => {
+router.post('/logout', async (req: Request, res: Response) => {
+  try {
+    const auth = extractAuthUser(req);
+    if (auth?.sessionId) {
+      await prisma.activeSession.deleteMany({
+        where: { id: auth.sessionId }
+      });
+    }
+  } catch {}
   res.clearCookie('bravo_token', { path: '/' });
   return res.json({ success: true, message: 'Logged out successfully.' });
 });

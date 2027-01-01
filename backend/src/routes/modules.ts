@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
-import { extractAuthUser } from '../lib/auth';
+import { extractAuthUser, validateAuthSession } from '../lib/auth';
 
 const router = Router();
 
@@ -18,15 +18,18 @@ async function requireModuleAccess(
   res: Response,
   field: 'ppdtAccess' | 'psychAccess'
 ): Promise<boolean> {
-  const auth = extractAuthUser(req);
-  if (!auth) {
+  const session = await validateAuthSession(req);
+  if (!session.auth) {
+    if (session.reason === 'SESSION_REVOKED') res.clearCookie('bravo_token', { path: '/' });
     res.status(401).json({
       success: false,
       locked: true,
+      code: session.reason,
       error: 'Please sign in to access ISSB courses.'
     });
     return false;
   }
+  const auth = session.auth;
 
   if (auth.role === 'ADMIN') return true;
 

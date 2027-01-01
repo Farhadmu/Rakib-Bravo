@@ -101,7 +101,9 @@ export const Navbar: React.FC = () => {
     { href: '/forces', label: t('nav.forces') },
     { href: '/courses', label: t('nav.courses') },
     { href: '/exam/iq', label: t('nav.iqPractice'), dot: true },
-    { href: '/simulation', label: t('nav.simulation') },
+    { href: '/gallery', label: t('nav.gallery') },
+    { href: '/notices', label: t('nav.notices') },
+    { href: '/success-stories', label: t('nav.successStories') },
     { href: '/papers', label: t('nav.papers') },
   ];
 

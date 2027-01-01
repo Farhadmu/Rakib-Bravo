@@ -36,6 +36,95 @@ model User {
   devices          Device[]
   securityAlerts   SecurityAlert[]
   practiceSessions PracticeSession[]
+  activeSessions   ActiveSession[]
+  successStories   SuccessStory[]
+  storyReactions   SuccessStoryReaction[]
+  storyComments    SuccessStoryComment[]
+}
+
+model ActiveSession {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceKey  String?
+  deviceName String?
+  userAgent  String?
+  ipAddress  String?
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([userId, deviceKey])
+}
+
+model SuccessStory {
+  id          String                 @id @default(uuid())
+  userId      String
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  forceBranch String?                @default("ARMY")
+  courseBatch String?
+  mediaType   String                 @default("NONE") // "IMAGE" | "VIDEO" | "NONE"
+  mediaUrl    String?
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  reactions   SuccessStoryReaction[]
+  comments    SuccessStoryComment[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SuccessStoryReaction {
+  id           String       @id @default(uuid())
+  storyId      String
+  story        SuccessStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reactionType String       @default("SALUTE") // "SALUTE" | "CLAP" | "FIRE" | "HEART"
+  createdAt    DateTime     @default(now())
+
+  @@unique([storyId, userId])
+  @@index([storyId])
+}
+
+model SuccessStoryComment {
+  id        String       @id @default(uuid())
+  storyId   String
+  story     SuccessStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  createdAt DateTime     @default(now())
+
+  @@index([storyId])
+}
+
+model Notice {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  category    String   @default("GENERAL") // "URGENT" | "EXAM" | "ADMISSION" | "GENERAL"
+  isPinned    Boolean  @default(false)
+  isPublished Boolean  @default(true)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, isPinned, createdAt])
+}
+
+model GalleryItem {
+  id          String   @id @default(uuid())
+  title       String
+  caption     String?
+  category    String   @default("ACADEMY") // "ARMY" | "NAVY" | "AIR_FORCE" | "ACADEMY"
+  imageUrl    String
+  isPublished Boolean  @default(true)
+  orderIndex  Int      @default(0)
+  createdAt   DateTime @default(now())
 }
 
 model StudentProfile {

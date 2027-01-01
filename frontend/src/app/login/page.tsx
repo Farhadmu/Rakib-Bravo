@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
+import { getClientDeviceInfo } from '@/lib/device';
 import { useI18n } from '@/lib/i18n';
 import {
   AuthSplitShell,
@@ -35,6 +36,7 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [deviceBlockedList, setDeviceBlockedList] = useState<any[] | null>(null);
   const [existingUser, setExistingUser] = useState<{ name: string; role: string } | null>(null);
   const [forgotOpen, setForgotOpen] = useState(false);
 
@@ -67,6 +69,7 @@ function LoginContent() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setDeviceBlockedList(null);
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
       setError(t('auth.missingFields'));
@@ -75,13 +78,14 @@ function LoginContent() {
 
     setLoading(true);
     tacticalAudio.playInterfaceClick();
+    const { deviceId, deviceName } = getClientDeviceInfo();
 
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email: trimmedEmail, password }),
+        body: JSON.stringify({ email: trimmedEmail, password, deviceId, deviceName }),
       });
 
       const data = await res.json();
@@ -93,6 +97,9 @@ function LoginContent() {
         router.push(destination);
         router.refresh();
       } else {
+        if (data.code === 'DEVICE_LIMIT_REACHED' && Array.isArray(data.activeSessions)) {
+          setDeviceBlockedList(data.activeSessions);
+        }
         setError(data.error || t('auth.authFailed'));
       }
     } catch {
@@ -188,7 +195,33 @@ function LoginContent() {
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4">
-            {error && <AuthAlert variant="error" message={error} />}
+            {deviceBlockedList ? (
+              <div
+                role="alert"
+                className="p-4 rounded-lg bg-accent-crimson/10 border border-accent-crimson/40 space-y-2.5 text-xs"
+              >
+                <div className="font-bold text-accent-crimson">{t('auth.deviceLimitTitle')}</div>
+                <p className="text-ink-secondary leading-relaxed">{t('auth.deviceLimitSub')}</p>
+                <div className="pt-1 space-y-1.5">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-accent-gold font-bold">
+                    {t('auth.deviceActiveListLabel')} ({deviceBlockedList.length}/2):
+                  </div>
+                  {deviceBlockedList.map((s) => (
+                    <div
+                      key={s.id}
+                      className="p-2 rounded bg-surface border border-line flex items-center justify-between gap-2 text-[11px] text-ink"
+                    >
+                      <span className="font-semibold truncate">{s.deviceName}</span>
+                      <span className="font-mono text-ink-muted shrink-0">
+                        {new Date(s.lastSeenAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              error && <AuthAlert variant="error" message={error} />
+            )}
 
             <AuthField
               label={t('auth.emailLabel')}

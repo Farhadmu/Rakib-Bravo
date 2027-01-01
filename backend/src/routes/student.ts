@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
-import { extractAuthUser } from '../lib/auth';
+import { extractAuthUser, validateAuthSession } from '../lib/auth';
 
 const router = Router();
 
@@ -217,10 +217,19 @@ async function finalizeAttempt(attemptId: string) {
 // GET /api/student/dashboard (Exact Student Profile Dashboard)
 router.get('/dashboard', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
+    const sessionCheck = await validateAuthSession(req);
+    if (!sessionCheck.auth) {
+      if (sessionCheck.reason === 'SESSION_REVOKED') res.clearCookie('bravo_token', { path: '/' });
+      return res.status(401).json({
+        success: false,
+        code: sessionCheck.reason,
+        error:
+          sessionCheck.reason === 'SESSION_REVOKED'
+            ? 'Session ended on another device. Please sign in again.'
+            : 'Authentication required.'
+      });
     }
+    const auth = sessionCheck.auth;
 
     const [user, grants, rawAttempts, rawPracticeSessions, devices, unreadCount, doubtsCount, siteSettings, branches] = await Promise.all([
       prisma.user.findUnique({
@@ -239,6 +248,10 @@ router.get('/dashboard', async (req: Request, res: Response) => {
           iqAccess: true,
           ppdtAccess: true,
           psychAccess: true,
+          activeSessions: {
+            select: { id: true, deviceName: true, ipAddress: true, lastSeenAt: true, createdAt: true },
+            orderBy: { lastSeenAt: 'desc' }
+          },
           studentProfile: {
             select: {
               collegeOrUniversity: true,
@@ -386,6 +399,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
 
     return res.json({
       success: true,
+      currentSessionId: auth.sessionId || null,
       user: normalizedUser,
       stats: {
         coursesCount: courses.length,
@@ -1427,6 +1441,54 @@ router.put('/profile', async (req: Request, res: Response) => {
       success: true,
       message: 'Profile updated successfully.',
       user: updatedUser
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// GET /api/student/sessions (Active logged-in devices, max 2 for candidates)
+router.get('/sessions', async (req: Request, res: Response) => {
+  try {
+    const sessionCheck = await validateAuthSession(req);
+    if (!sessionCheck.auth) {
+      return res.status(401).json({ success: false, code: sessionCheck.reason, error: 'Authentication required.' });
+    }
+    const sessions = await prisma.activeSession.findMany({
+      where: { userId: sessionCheck.auth.userId },
+      select: { id: true, deviceName: true, ipAddress: true, lastSeenAt: true, createdAt: true },
+      orderBy: { lastSeenAt: 'desc' }
+    });
+    return res.json({
+      success: true,
+      maxDevices: 2,
+      currentSessionId: sessionCheck.auth.sessionId || null,
+      sessions
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// DELETE /api/student/sessions/:sessionId (Log out an active device session)
+router.delete('/sessions/:sessionId', async (req: Request, res: Response) => {
+  try {
+    const sessionCheck = await validateAuthSession(req);
+    if (!sessionCheck.auth) {
+      return res.status(401).json({ success: false, code: sessionCheck.reason, error: 'Authentication required.' });
+    }
+    const target = await prisma.activeSession.findUnique({ where: { id: req.params.sessionId } });
+    if (!target || target.userId !== sessionCheck.auth.userId) {
+      return res.status(404).json({ success: false, error: 'Device session not found.' });
+    }
+    await prisma.activeSession.delete({ where: { id: target.id } });
+    if (sessionCheck.auth.sessionId === target.id) {
+      res.clearCookie('bravo_token', { path: '/' });
+    }
+    return res.json({
+      success: true,
+      loggedOutCurrent: sessionCheck.auth.sessionId === target.id,
+      message: 'Device session logged out.'
     });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });

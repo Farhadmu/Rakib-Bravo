@@ -46,7 +46,8 @@ type AdminTab =
   | 'content'
   | 'settings'
   | 'security'
-  | 'notifications';
+  | 'notifications'
+  | 'notices';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -274,6 +275,17 @@ export default function AdminDashboardPage() {
     actionLabel: ''
   });
 
+  // Notice Board
+  const [noticeList, setNoticeList] = useState<any[]>([]);
+  const [noticeForm, setNoticeForm] = useState({
+    title: '',
+    content: '',
+    category: 'GENERAL',
+    isPinned: false,
+    isPublished: true
+  });
+  const [noticeSaving, setNoticeSaving] = useState(false);
+
   // Security & Devices
   const [devices, setDevices] = useState<any[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
@@ -308,6 +320,12 @@ export default function AdminDashboardPage() {
       setStats(data.stats || {});
       setRecentActions(data.recentActions || []);
     }
+  }, []);
+
+  const loadNotices = useCallback(async () => {
+    const res = await fetch('/api/admin/notices', { credentials: 'include' });
+    const data = await res.json();
+    if (data.success) setNoticeList(data.notices || []);
   }, []);
 
   const loadStudents = useCallback(async () => {
@@ -478,6 +496,7 @@ export default function AdminDashboardPage() {
       loadCmsAll();
     }
     if (activeTab === 'notifications') loadNotifications();
+    if (activeTab === 'notices') loadNotices();
     if (activeTab === 'security') loadSecurity();
   }, [
     adminUser,
@@ -494,6 +513,7 @@ export default function AdminDashboardPage() {
     loadDoubts,
     loadCmsAll,
     loadNotifications,
+    loadNotices,
     loadSecurity
   ]);
 
@@ -1164,6 +1184,7 @@ export default function AdminDashboardPage() {
       icon: <ShieldAlert className="w-4 h-4" />,
       badge: stats.unresolvedAlerts > 0 ? stats.unresolvedAlerts : undefined
     },
+    { key: 'notices', label: 'Notice Board (Broadcast)', icon: <FileText className="w-4 h-4" /> },
     { key: 'notifications', label: 'Notifications & Receipts', icon: <Bell className="w-4 h-4" /> }
   ];
 
@@ -1530,15 +1551,32 @@ export default function AdminDashboardPage() {
                             </div>
                           </td>
                           <td className="px-4 py-3">
-                            <span
-                              className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                                u.isActive
-                                  ? 'bg-emerald-500/10 text-emerald-400'
-                                  : 'bg-red-500/10 text-red-400'
-                              }`}
-                            >
-                              {u.isActive ? 'Active' : 'Banned'}
-                            </span>
+                            <div className="space-y-1">
+                              <span
+                                className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                                  u.isActive
+                                    ? 'bg-emerald-500/10 text-emerald-400'
+                                    : 'bg-red-500/10 text-red-400'
+                                }`}
+                              >
+                                {u.isActive ? 'Active' : 'Banned'}
+                              </span>
+                              {u.role !== 'ADMIN' && (
+                                <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+                                  <span>{u.activeSessions?.length ?? 0}/2 devices</span>
+                                  {(u.activeSessions?.length ?? 0) > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => studentAction(u.id, '/logout-all', 'POST')}
+                                      className="text-amber-400 hover:underline"
+                                      title="Sign out all active devices for this candidate"
+                                    >
+                                      (Clear)
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
                           </td>
                           <td className="px-4 py-3">
                             {u.role === 'ADMIN' ? (
@@ -3646,6 +3684,166 @@ export default function AdminDashboardPage() {
                 </table>
               </div>
             )}
+          </div>
+        )}
+
+        {/* NOTICE BOARD (ADMIN CONTROLLED + AUTO BROADCAST TO ALL CANDIDATES) */}
+        {activeTab === 'notices' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-bold text-white">Academy Notice Board</h2>
+              <p className="text-sm text-slate-400">
+                Publish notices here — every published notice appears on /notices and broadcasts immediately to all candidates&apos; dashboards.
+              </p>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setNoticeSaving(true);
+                try {
+                  const res = await fetch('/api/admin/notices', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(noticeForm)
+                  });
+                  const data = await res.json();
+                  if (data.success) {
+                    showToast('success', data.message || 'Notice published!');
+                    setNoticeForm({ title: '', content: '', category: 'GENERAL', isPinned: false, isPublished: true });
+                    loadNotices();
+                  } else {
+                    showToast('error', data.error || 'Failed to publish notice.');
+                  }
+                } finally {
+                  setNoticeSaving(false);
+                }
+              }}
+              className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 max-w-2xl"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-400">Notice Title</label>
+                  <input
+                    required
+                    value={noticeForm.title}
+                    onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })}
+                    placeholder="e.g. 93 BMA Screening Test Schedule"
+                    className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-400">Category</label>
+                  <select
+                    value={noticeForm.category}
+                    onChange={(e) => setNoticeForm({ ...noticeForm, category: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
+                  >
+                    <option value="GENERAL">GENERAL</option>
+                    <option value="URGENT">URGENT</option>
+                    <option value="EXAM">EXAM</option>
+                    <option value="ADMISSION">ADMISSION</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-400">Notice Details</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={noticeForm.content}
+                  onChange={(e) => setNoticeForm({ ...noticeForm, content: e.target.value })}
+                  placeholder="Write the official announcement to broadcast to all candidates..."
+                  className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-4 text-xs text-slate-300">
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={noticeForm.isPinned}
+                      onChange={(e) => setNoticeForm({ ...noticeForm, isPinned: e.target.checked })}
+                    />
+                    <span>Pin to top</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={noticeForm.isPublished}
+                      onChange={(e) => setNoticeForm({ ...noticeForm, isPublished: e.target.checked })}
+                    />
+                    <span>Publish &amp; Broadcast to All Candidates</span>
+                  </label>
+                </div>
+                <button
+                  type="submit"
+                  disabled={noticeSaving}
+                  className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50"
+                >
+                  {noticeSaving ? 'Publishing...' : 'Publish & Broadcast'}
+                </button>
+              </div>
+            </form>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800">
+              {noticeList.length === 0 ? (
+                <div className="p-6 text-center text-sm text-slate-400">No notices yet.</div>
+              ) : (
+                noticeList.map((n) => (
+                  <div key={n.id} className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-400 text-[10px] font-mono font-bold">
+                          {n.category}
+                        </span>
+                        {n.isPinned && (
+                          <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold">
+                            PINNED
+                          </span>
+                        )}
+                        <h4 className="font-bold text-white text-sm">{n.title}</h4>
+                      </div>
+                      <p className="text-xs text-slate-300 whitespace-pre-wrap">{n.content}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch(`/api/admin/notices/${n.id}`, {
+                            method: 'PUT',
+                            credentials: 'include',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ isPinned: !n.isPinned })
+                          });
+                          loadNotices();
+                        }}
+                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700"
+                      >
+                        {n.isPinned ? 'Unpin' : 'Pin'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!confirm('Delete this notice?')) return;
+                          await fetch(`/api/admin/notices/${n.id}`, {
+                            method: 'DELETE',
+                            credentials: 'include'
+                          });
+                          loadNotices();
+                        }}
+                        className="p-1.5 rounded bg-slate-800 text-red-400 hover:bg-red-500/20 border border-slate-700"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         )}
       </main>

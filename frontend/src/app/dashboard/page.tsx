@@ -40,13 +40,16 @@ import {
   Save,
   Trash2,
   Lock,
+  Upload,
+  Smartphone,
+  Video,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IssbCourseHub, IssbCourseView } from '@/components/IssbCourseHub';
 import { ThemeLangControls } from '@/components/ThemeLangControls';
 import { useI18n } from '@/lib/i18n';
 
-type TabKey = 'overview' | 'issb' | 'profile' | 'doubts' | 'notifications';
+type TabKey = 'overview' | 'issb' | 'profile' | 'stories' | 'doubts' | 'notifications';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -102,6 +105,23 @@ export default function StudentDashboardPage() {
   });
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileNotice, setProfileNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [activeSessions, setActiveSessions] = useState<any[]>([]);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+
+  // Success Stories (Candidate Upload)
+  const [myStories, setMyStories] = useState<any[]>([]);
+  const [storiesLoading, setStoriesLoading] = useState(false);
+  const [storyForm, setStoryForm] = useState({
+    title: '',
+    description: '',
+    forceBranch: 'ARMY',
+    courseBatch: '',
+    mediaType: 'NONE' as 'NONE' | 'IMAGE' | 'VIDEO',
+    mediaUrl: '',
+  });
+  const [storyUploadingMedia, setStoryUploadingMedia] = useState(false);
+  const [storySubmitting, setStorySubmitting] = useState(false);
+  const [storyNotice, setStoryNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const syncProfileForm = useCallback((u: any) => {
     if (!u) return;
@@ -122,6 +142,9 @@ export default function StudentDashboardPage() {
     try {
       const res = await fetch('/api/student/dashboard', { credentials: 'include' });
       if (res.status === 401 || res.status === 403) {
+        try {
+          localStorage.removeItem('bravo_user');
+        } catch {}
         setAuthError(true);
         setLoading(false);
         return;
@@ -130,6 +153,8 @@ export default function StudentDashboardPage() {
       if (data.success) {
         setUser(data.user);
         syncProfileForm(data.user);
+        setActiveSessions(data.user?.activeSessions || []);
+        setCurrentSessionId(data.currentSessionId || null);
         setStats(data.stats);
         setCourses(data.courses || []);
         setAttempts(data.attempts || []);
@@ -185,10 +210,21 @@ export default function StudentDashboardPage() {
     fetchDashboard();
   }, [fetchDashboard]);
 
+  const fetchMyStories = useCallback(async () => {
+    setStoriesLoading(true);
+    try {
+      const res = await fetch('/api/stories?mine=true', { credentials: 'include' });
+      const data = await res.json();
+      if (data.success) setMyStories(data.stories || []);
+    } catch {}
+    setStoriesLoading(false);
+  }, []);
+
   useEffect(() => {
     if (activeTab === 'doubts') fetchDoubts();
     else if (activeTab === 'notifications') fetchNotifications();
-  }, [activeTab, fetchDoubts, fetchNotifications]);
+    else if (activeTab === 'stories') fetchMyStories();
+  }, [activeTab, fetchDoubts, fetchNotifications, fetchMyStories]);
 
   const handleLogout = async () => {
     try {
@@ -307,6 +343,105 @@ export default function StudentDashboardPage() {
     }
   };
 
+  const handleLogoutDevice = async (sessionId: string) => {
+    try {
+      const res = await fetch(`/api/student/sessions/${sessionId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (data.success) {
+        if (data.loggedOutCurrent) {
+          try {
+            localStorage.removeItem('bravo_user');
+          } catch {}
+          router.push('/login');
+          return;
+        }
+        setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId));
+      }
+    } catch {}
+  };
+
+  const handleStoryMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setStoryNotice(null);
+    setStoryUploadingMedia(true);
+    try {
+      const res = await fetch('/api/stories/upload', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': file.type || 'application/octet-stream',
+        },
+        body: file,
+      });
+      const data = await res.json();
+      if (data.success) {
+        setStoryForm((prev) => ({
+          ...prev,
+          mediaType: data.mediaType,
+          mediaUrl: data.mediaUrl,
+        }));
+      } else {
+        setStoryNotice({ type: 'error', text: data.error || 'Upload failed.' });
+      }
+    } catch {
+      setStoryNotice({ type: 'error', text: 'Failed to upload media file.' });
+    } finally {
+      setStoryUploadingMedia(false);
+      e.target.value = '';
+    }
+  };
+
+  const handlePublishStory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStoryNotice(null);
+    setStorySubmitting(true);
+    try {
+      const res = await fetch('/api/stories', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(storyForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setStoryForm({
+          title: '',
+          description: '',
+          forceBranch: user?.targetForce || 'ARMY',
+          courseBatch: user?.studentProfile?.batchNumber || '',
+          mediaType: 'NONE',
+          mediaUrl: '',
+        });
+        setStoryNotice({ type: 'success', text: t('dashboard.storiesTab.submitSuccess') });
+        fetchMyStories();
+      } else {
+        setStoryNotice({ type: 'error', text: data.error || 'Could not publish story.' });
+      }
+    } catch {
+      setStoryNotice({ type: 'error', text: 'Failed to publish success story.' });
+    } finally {
+      setStorySubmitting(false);
+    }
+  };
+
+  const handleDeleteMyStory = async (storyId: string) => {
+    if (!confirm('Delete this success story permanently?')) return;
+    try {
+      const res = await fetch(`/api/stories/${storyId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (data.success) {
+        setMyStories((prev) => prev.filter((s) => s.id !== storyId));
+      }
+    } catch {}
+  };
+
   const openIssbSection = (view: IssbCourseView) => {
     if (view !== 'iq-verbal') setReviewAttemptId(null);
     setIssbView(view);
@@ -384,6 +519,7 @@ export default function StudentDashboardPage() {
 
   const navItems: { key: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
     { key: 'overview', label: t('dashboard.nav.overview'), icon: <LayoutDashboard className="w-4 h-4" /> },
+    { key: 'stories', label: t('dashboard.nav.successStories'), icon: <Award className="w-4 h-4" /> },
     { key: 'profile', label: t('dashboard.nav.profile'), icon: <UserIcon className="w-4 h-4" /> },
     {
       key: 'doubts',
@@ -1463,6 +1599,261 @@ export default function StudentDashboardPage() {
                 </div>
               </div>
             </form>
+
+            {/* Active Logged-In Devices (Max 2 Enforcement) */}
+            <div className="bg-surface border border-line rounded-xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-bold text-ink flex items-center gap-2">
+                    <Smartphone className="w-4 h-4 text-accent-gold" />
+                    <span>{t('dashboard.profile.devicesTitle')}</span>
+                  </h3>
+                  <p className="text-xs text-ink-muted mt-0.5">{t('dashboard.profile.devicesSub')}</p>
+                </div>
+                <span className="px-2.5 py-1 rounded bg-elevated border border-line text-xs font-mono font-bold text-accent-emerald">
+                  {activeSessions.length} / 2
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {activeSessions.map((s) => {
+                  const isCurrent = currentSessionId && s.id === currentSessionId;
+                  return (
+                    <div
+                      key={s.id}
+                      className="p-4 rounded-xl bg-elevated/60 border border-line flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-ink truncate">
+                            {s.deviceName || 'Registered Browser'}
+                          </span>
+                          {isCurrent && (
+                            <span className="px-2 py-0.5 rounded bg-forest-soft text-accent-emerald text-[10px] font-mono font-bold uppercase shrink-0">
+                              {t('dashboard.profile.deviceCurrent')}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] font-mono text-ink-muted mt-0.5">
+                          {s.ipAddress || 'IP logged'} · {formatDateTime(s.lastSeenAt)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleLogoutDevice(s.id)}
+                        className="px-3 py-1.5 rounded-lg bg-surface hover:bg-accent-crimson/10 hover:text-accent-crimson border border-line text-xs font-semibold text-ink-secondary shrink-0 transition"
+                      >
+                        {t('dashboard.profile.deviceSignOut')}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === 'stories' && (
+          <motion.div
+            key="tab-stories"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-6"
+          >
+            <div className="bg-surface border border-line-strong rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-ink font-military">{t('dashboard.storiesTab.title')}</h2>
+                <p className="text-sm text-ink-muted mt-1">{t('dashboard.storiesTab.subtitle')}</p>
+              </div>
+              <Link
+                href="/success-stories"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-elevated hover:border-line-strong border border-line text-xs font-mono font-bold text-accent-gold shrink-0 transition"
+              >
+                <span>{t('dashboard.storiesTab.viewPublicBtn')}</span>
+              </Link>
+            </div>
+
+            <form onSubmit={handlePublishStory} className="bg-surface border border-line rounded-xl p-6 space-y-4">
+              {storyNotice && (
+                <div
+                  role="alert"
+                  className={`p-3.5 rounded-lg border text-xs font-medium flex items-center gap-2 ${
+                    storyNotice.type === 'success'
+                      ? 'bg-forest-soft border-accent-emerald/40 text-accent-emerald'
+                      : 'bg-accent-crimson/10 border-accent-crimson/40 text-accent-crimson'
+                  }`}
+                >
+                  {storyNotice.type === 'success' ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>{storyNotice.text}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                    {t('dashboard.storiesTab.storyTitleLabel')}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={storyForm.title}
+                    onChange={(e) => setStoryForm((p) => ({ ...p, title: e.target.value }))}
+                    placeholder={t('dashboard.storiesTab.storyTitlePlaceholder')}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink placeholder-ink-muted/60 focus:outline-none focus:border-accent-gold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                    {t('dashboard.storiesTab.branchLabel')}
+                  </label>
+                  <select
+                    value={storyForm.forceBranch}
+                    onChange={(e) => setStoryForm((p) => ({ ...p, forceBranch: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink focus:outline-none focus:border-accent-gold"
+                  >
+                    <option value="ARMY">{t('auth.branchArmy')}</option>
+                    <option value="NAVY">{t('auth.branchNavy')}</option>
+                    <option value="AIR_FORCE">{t('auth.branchAirForce')}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                  {t('dashboard.storiesTab.batchLabel')}
+                </label>
+                <input
+                  type="text"
+                  value={storyForm.courseBatch}
+                  onChange={(e) => setStoryForm((p) => ({ ...p, courseBatch: e.target.value }))}
+                  placeholder={t('dashboard.storiesTab.batchPlaceholder')}
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink placeholder-ink-muted/60 focus:outline-none focus:border-accent-gold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                  {t('dashboard.storiesTab.descLabel')}
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={storyForm.description}
+                  onChange={(e) => setStoryForm((p) => ({ ...p, description: e.target.value }))}
+                  placeholder={t('dashboard.storiesTab.descPlaceholder')}
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-line-strong text-sm text-ink placeholder-ink-muted/60 focus:outline-none focus:border-accent-gold resize-none"
+                />
+              </div>
+
+              {/* Image or Video Upload */}
+              <div className="p-4 rounded-xl bg-elevated/60 border border-line space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-ink">{t('dashboard.storiesTab.mediaLabel')}</div>
+                    <p className="text-[11px] text-ink-muted">{t('dashboard.storiesTab.mediaHint')}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>
+                        {storyUploadingMedia
+                          ? t('dashboard.storiesTab.uploadingMedia')
+                          : t('dashboard.storiesTab.uploadMediaBtn')}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                        onChange={handleStoryMediaUpload}
+                        disabled={storyUploadingMedia}
+                        className="sr-only"
+                      />
+                    </label>
+                    {storyForm.mediaUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setStoryForm((p) => ({ ...p, mediaType: 'NONE', mediaUrl: '' }))}
+                        className="px-3 py-2 rounded-lg bg-surface border border-line text-xs font-semibold text-accent-crimson hover:bg-accent-crimson/10"
+                      >
+                        {t('dashboard.storiesTab.clearMediaBtn')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {storyForm.mediaUrl && storyForm.mediaType === 'IMAGE' && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={storyForm.mediaUrl}
+                    alt="Story attachment preview"
+                    className="max-h-56 rounded-lg border border-line object-contain bg-black"
+                  />
+                )}
+                {storyForm.mediaUrl && storyForm.mediaType === 'VIDEO' && (
+                  <video
+                    src={storyForm.mediaUrl}
+                    controls
+                    className="max-h-60 w-full rounded-lg border border-line bg-black"
+                  />
+                )}
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={storySubmitting || storyUploadingMedia}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition disabled:opacity-50"
+                >
+                  <Video className="w-4 h-4" />
+                  <span>
+                    {storySubmitting
+                      ? t('dashboard.storiesTab.submittingBtn')
+                      : t('dashboard.storiesTab.submitBtn')}
+                  </span>
+                </button>
+              </div>
+            </form>
+
+            {/* Candidate's Own Published Stories */}
+            <div className="bg-surface border border-line rounded-xl p-6 space-y-4">
+              <h3 className="text-base font-bold text-ink">{t('dashboard.storiesTab.myStoriesTitle')}</h3>
+              {storiesLoading ? (
+                <p className="text-xs text-ink-muted">{t('common.loading')}</p>
+              ) : myStories.length === 0 ? (
+                <p className="text-xs text-ink-muted">{t('dashboard.storiesTab.noStoriesYet')}</p>
+              ) : (
+                <div className="space-y-3">
+                  {myStories.map((st) => (
+                    <div
+                      key={st.id}
+                      className="p-4 rounded-xl bg-elevated/60 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-sm text-ink truncate">{st.title}</div>
+                        <p className="text-xs text-ink-secondary line-clamp-2 mt-0.5">{st.description}</p>
+                        <div className="text-[11px] font-mono text-ink-muted mt-1">
+                          {st.totalReactions || 0} reactions · {st.comments?.length || 0} comments ·{' '}
+                          {formatDate(st.createdAt)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMyStory(st.id)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface border border-line text-xs font-semibold text-accent-crimson hover:bg-accent-crimson/10 shrink-0 self-start sm:self-center"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </motion.div>
         )}
 

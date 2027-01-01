@@ -137,6 +137,10 @@ router.get('/students', async (req: Request, res: Response) => {
         iqAccess: true,
         ppdtAccess: true,
         psychAccess: true,
+        activeSessions: {
+          select: { id: true, deviceName: true, ipAddress: true, lastSeenAt: true },
+          orderBy: { lastSeenAt: 'desc' }
+        },
         studentProfile: {
           select: {
             collegeOrUniversity: true,
@@ -270,6 +274,10 @@ router.put('/students/:id', async (req: Request, res: Response) => {
         iqAccess: true,
         ppdtAccess: true,
         psychAccess: true,
+        activeSessions: {
+          select: { id: true, deviceName: true, ipAddress: true, lastSeenAt: true },
+          orderBy: { lastSeenAt: 'desc' }
+        },
         studentProfile: { select: { collegeOrUniversity: true } }
       }
     });
@@ -1643,6 +1651,181 @@ router.delete('/groups/:id', async (req: Request, res: Response) => {
     if (!auth) return;
     await prisma.authGroup.delete({ where: { id: req.params.id } });
     return res.json({ success: true });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Terminate all active device sessions for a candidate
+router.post('/students/:id/logout-all', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+    const deleted = await prisma.activeSession.deleteMany({ where: { userId: req.params.id } });
+    return res.json({
+      success: true,
+      message: `Cleared ${deleted.count} active device session(s).`
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ========================================================
+// NOTICE BOARD ADMIN CRUD (Broadcasts to ALL candidates)
+// ========================================================
+router.get('/notices', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+    const notices = await prisma.notice.findMany({
+      orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }]
+    });
+    return res.json({ success: true, notices });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/notices', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+
+    const { title, content, category, isPinned, isPublished } = req.body || {};
+    if (!title || !String(title).trim() || !content || !String(content).trim()) {
+      return res.status(400).json({ success: false, error: 'Notice title and content are required.' });
+    }
+
+    const published = isPublished !== undefined ? Boolean(isPublished) : true;
+    const normCategory = ['URGENT', 'EXAM', 'ADMISSION', 'GENERAL'].includes(String(category || '').toUpperCase())
+      ? String(category).toUpperCase()
+      : 'GENERAL';
+
+    const notice = await prisma.notice.create({
+      data: {
+        title: String(title).trim(),
+        content: String(content).trim(),
+        category: normCategory,
+        isPinned: Boolean(isPinned),
+        isPublished: published,
+        createdBy: auth.name
+      }
+    });
+
+    let notifiedCount = 0;
+    if (published) {
+      const candidates = await prisma.user.findMany({
+        where: { role: { not: 'ADMIN' }, isActive: true },
+        select: { id: true }
+      });
+      if (candidates.length > 0) {
+        const createdNotifs = await prisma.notification.createMany({
+          data: candidates.map((c) => ({
+            userId: c.id,
+            title: `[${normCategory}] ${notice.title}`,
+            message: notice.content,
+            type: normCategory === 'EXAM' ? 'EXAM' : normCategory === 'URGENT' ? 'WARNING' : 'INFO',
+            level: normCategory === 'URGENT' ? 'alert' : 'info',
+            actionUrl: '/notices',
+            actionLabel: 'Read Notice'
+          }))
+        });
+        notifiedCount = createdNotifs.count;
+      }
+    }
+
+    return res.status(201).json({
+      success: true,
+      notice,
+      notifiedCount,
+      message: published
+        ? `Notice published & broadcasted to ${notifiedCount} candidate(s).`
+        : 'Draft notice saved.'
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.put('/notices/:id', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+    const { title, content, category, isPinned, isPublished } = req.body || {};
+    const notice = await prisma.notice.update({
+      where: { id: req.params.id },
+      data: {
+        ...(title !== undefined ? { title: String(title).trim() } : {}),
+        ...(content !== undefined ? { content: String(content).trim() } : {}),
+        ...(category !== undefined ? { category: String(category).toUpperCase() } : {}),
+        ...(isPinned !== undefined ? { isPinned: Boolean(isPinned) } : {}),
+        ...(isPublished !== undefined ? { isPublished: Boolean(isPublished) } : {})
+      }
+    });
+    return res.json({ success: true, notice });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.delete('/notices/:id', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+    await prisma.notice.delete({ where: { id: req.params.id } });
+    return res.json({ success: true, message: 'Notice deleted.' });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ========================================================
+// GALLERY ADMIN CRUD
+// ========================================================
+router.get('/gallery', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+    const items = await prisma.galleryItem.findMany({
+      orderBy: [{ orderIndex: 'asc' }, { createdAt: 'desc' }]
+    });
+    return res.json({ success: true, items });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/gallery', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+    const { title, caption, category, imageUrl, orderIndex } = req.body || {};
+    if (!title || !imageUrl) {
+      return res.status(400).json({ success: false, error: 'Title and imageUrl are required.' });
+    }
+    const item = await prisma.galleryItem.create({
+      data: {
+        title: String(title).trim(),
+        caption: caption ? String(caption).trim() : null,
+        category: category ? String(category).toUpperCase() : 'ACADEMY',
+        imageUrl: String(imageUrl).trim(),
+        orderIndex: Number(orderIndex) || 0,
+        isPublished: true
+      }
+    });
+    return res.status(201).json({ success: true, item });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.delete('/gallery/:id', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+    await prisma.galleryItem.delete({ where: { id: req.params.id } });
+    return res.json({ success: true, message: 'Gallery photo deleted.' });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }
