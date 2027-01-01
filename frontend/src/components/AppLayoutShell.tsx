@@ -10,11 +10,13 @@ import { WhatsAppButton } from '@/components/WhatsAppButton';
 export const AppLayoutShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
 
-  const isDashboardOrAdmin =
+  const isStandaloneShell =
     pathname.startsWith('/dashboard') ||
-    pathname.startsWith('/admin');
+    pathname.startsWith('/admin') ||
+    pathname === '/login' ||
+    pathname === '/register';
 
-  if (isDashboardOrAdmin) {
+  if (isStandaloneShell) {
     return (
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-canvas text-ink flex flex-col antialiased selection:bg-accent-goldBg selection:text-accent-goldInk">

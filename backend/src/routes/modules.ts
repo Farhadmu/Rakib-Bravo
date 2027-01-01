@@ -22,7 +22,7 @@ router.get('/ppdt', async (req: Request, res: Response) => {
   try {
     const scenarios = await prisma.ppdtScenario.findMany({
       where: { isPublished: true },
-      orderBy: { createdAt: 'desc' }
+      orderBy: [{ orderIndex: 'asc' }, { createdAt: 'asc' }]
     });
     return res.json({ success: true, scenarios });
   } catch (err: any) {
@@ -105,14 +105,15 @@ router.delete('/ppdt/:id', async (req: Request, res: Response) => {
 // GET /api/modules/psychology
 router.get('/psychology', async (req: Request, res: Response) => {
   try {
-    const { type, limit: rawLimit } = req.query;
+    const { type, set, limit: rawLimit } = req.query;
     const where: any = { isPublished: true };
     if (type) where.testType = String(type);
+    if (set) where.setNumber = Number(set);
 
     const limit = rawLimit ? Number(rawLimit) : undefined;
     const items = await prisma.psychologyItem.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ testType: 'asc' }, { setNumber: 'asc' }, { orderIndex: 'asc' }, { createdAt: 'asc' }],
       take: limit
     });
 

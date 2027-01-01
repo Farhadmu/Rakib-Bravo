@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="tat_sky_20" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#33453d"/>
+      <stop offset="58%" stop-color="#e3eadc" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#17231e"/>
+    </linearGradient>
+    <radialGradient id="tat_vignette_20" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.48"/>
+    </radialGradient>
+    <filter id="tat_soft_20">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#tat_sky_20)"/>
+  <g filter="url(#tat_soft_20)">
+    
+      <polygon points="80,500 390,235 720,500" fill="#21312a"/>
+      <circle cx="410" cy="145" r="46" fill="#f5e39e" opacity="0.55"/>
+      <line x1="455" y1="165" x2="455" y2="275" stroke="#17231e" stroke-width="6"/>
+      <polygon points="458,168 532,186 458,204" fill="#1f4d35"/>
+      <g transform="translate(345,255) scale(1.02)">
+          <circle cx="0" cy="-58" r="14" fill="#18221d"/>
+          <path d="M-18,-40 Q0,-46 18,-40 L20,18 L12,18 L10,68 L-3,68 L-4,24 L-10,68 L-22,68 L-18,18 Z" fill="#18221d"/>
+          <path d="M16,-36 L52,-54 L56,-46 L20,-24 Z" fill="#18221d"/>
+        </g>
+      <g transform="translate(418,250) scale(0.98)">
+      <circle cx="0" cy="-58" r="14" fill="#18221d"/>
+      <path d="M-18,-40 Q0,-46 18,-40 L20,18 L12,18 L10,68 L-3,68 L-4,24 L-10,68 L-22,68 L-18,18 Z" fill="#18221d"/>
+    </g>
+    
+  </g>
+  <rect width="800" height="500" fill="url(#tat_vignette_20)"/>
+</svg>

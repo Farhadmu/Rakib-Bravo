@@ -30,8 +30,9 @@ model User {
   notifications  Notification[]
   quizGrants     QuizAccessGrant[]
   questionDoubts QuestionDoubt[]
-  devices        Device[]
-  securityAlerts SecurityAlert[]
+  devices          Device[]
+  securityAlerts   SecurityAlert[]
+  practiceSessions PracticeSession[]
 }
 
 model StudentProfile {
@@ -223,6 +224,7 @@ model PpdtScenario {
   modelStory      String?  // High-scoring benchmark story
   tips            String?  // Tactical dos and don'ts
   difficulty      String   @default("MEDIUM")
+  orderIndex      Int      @default(0)
   isPublished     Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -232,17 +234,39 @@ model PpdtScenario {
 model PsychologyItem {
   id              String   @id @default(uuid())
   testType        String   // "WAT" | "TAT" | "SCT" | "SRT" | "SD"
+  setNumber       Int      @default(1) // Set 1..10 for WAT, 1 for others
+  orderIndex      Int      @default(0) // Sequence within module/set
   promptText      String   // Word for WAT, sentence stem for SCT, dilemma for SRT
   imageUrl        String?  // Slide picture for TAT
-  timeLimitSec    Int      @default(15) // 15s for WAT, 240s for TAT, 30s for SCT
+  timeLimitSec    Int      @default(10) // 10s for WAT, 240s for TAT, 30s for SRT/SCT
   sampleAnswer    String?  // Officer-like sample response
   category        String?  // e.g. "LEADERSHIP", "STRESS_TOLERANCE", "COURAGE"
   isPublished     Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  @@index([testType])
+  @@index([testType, setNumber])
   @@index([isPublished])
+}
+
+// Candidate Practice Log across PPDT & Psychology (WAT, TAT, SRT, SCT)
+model PracticeSession {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleType     String   // "PPDT" | "WAT" | "TAT" | "SRT" | "SCT"
+  sessionTitle   String   // e.g. "WAT Set 1 (80 Words)", "PPDT Slide #03"
+  setNumber      Int?
+  completedCount Int      @default(0)
+  totalItems     Int      @default(0)
+  scorePercent   Float?
+  resultLabel    String   // e.g. "76/80 Completed", "OLQ 82/100"
+  summaryJson    String?  // Optional structured JSON snapshot
+  durationSec    Int      @default(0)
+  completedAt    DateTime @default(now())
+
+  @@index([userId, moduleType])
+  @@index([userId, completedAt])
 }
 
 // Option 6 & 7: GTO & Military Planning Exercise (MPE) Tasks

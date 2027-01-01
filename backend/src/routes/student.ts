@@ -216,7 +216,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       return res.status(401).json({ success: false, error: 'Authentication required.' });
     }
 
-    const [user, grants, rawAttempts, devices, unreadCount, doubtsCount, siteSettings, branches] = await Promise.all([
+    const [user, grants, rawAttempts, rawPracticeSessions, devices, unreadCount, doubtsCount, siteSettings, branches] = await Promise.all([
       prisma.user.findUnique({
         where: { id: auth.userId },
         select: {
@@ -247,6 +247,11 @@ router.get('/dashboard', async (req: Request, res: Response) => {
           exam: { select: { id: true, title: true } }
         },
         orderBy: { completedAt: 'desc' }
+      }),
+      prisma.practiceSession.findMany({
+        where: { userId: auth.userId },
+        orderBy: { completedAt: 'desc' },
+        take: 60
       }),
       prisma.device.findMany({
         where: { userId: auth.userId },
@@ -301,13 +306,20 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     const avgPercent = percents.length > 0 ? Math.round(percents.reduce((s, p) => s + p, 0) / percents.length) : 0;
     const bestPercent = percents.length > 0 ? Math.max(...percents) : 0;
 
-    // Build Recent Activity feed (quizzes, devices, sign-in)
+    // Build Recent Activity feed (quizzes, practice modules, devices, sign-in)
     const activity: { when: string; kind: string; text: string }[] = [];
     for (const a of attempts.slice(0, 8)) {
       activity.push({
         when: new Date(a.completedAt).toISOString(),
         kind: 'quiz',
         text: `Completed "${a.quizTitle}" — scored ${a.percent}%`
+      });
+    }
+    for (const ps of rawPracticeSessions.slice(0, 10)) {
+      activity.push({
+        when: new Date(ps.completedAt).toISOString(),
+        kind: ps.moduleType.toLowerCase(),
+        text: `${ps.moduleType}: ${ps.sessionTitle} — ${ps.resultLabel}`
       });
     }
     for (const d of devices) {
@@ -349,6 +361,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       stats: {
         coursesCount: courses.length,
         testsTaken: attempts.length,
+        practiceCount: rawPracticeSessions.length,
         avgPercent,
         bestPercent,
         unreadNotifications: unreadCount,
@@ -356,6 +369,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       },
       courses,
       attempts,
+      practiceSessions: rawPracticeSessions,
       activity: activity.slice(0, 12),
       lastActive: activity[0]?.when || user.lastLoginAt || user.createdAt,
       whatsappGroups,
@@ -1103,6 +1117,80 @@ router.get('/learn/:slug', async (req: Request, res: Response) => {
       },
       lessons: deviceBlocked || deviceLimitReached ? [] : course.lessons
     });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// GET /api/student/practice-sessions (History of PPDT, WAT, TAT, SRT, SCT sessions)
+router.get('/practice-sessions', async (req: Request, res: Response) => {
+  try {
+    const auth = extractAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, error: 'Authentication required.' });
+    }
+    const { moduleType } = req.query;
+    const where: any = { userId: auth.userId };
+    if (moduleType && String(moduleType).toUpperCase() !== 'ALL') {
+      where.moduleType = String(moduleType).toUpperCase();
+    }
+    const sessions = await prisma.practiceSession.findMany({
+      where,
+      orderBy: { completedAt: 'desc' },
+      take: 100
+    });
+    return res.json({ success: true, sessions });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// POST /api/student/practice-sessions (Save completed PPDT / WAT / TAT / SRT / SCT drill)
+router.post('/practice-sessions', async (req: Request, res: Response) => {
+  try {
+    const auth = extractAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, error: 'Authentication required.' });
+    }
+    const {
+      moduleType,
+      sessionTitle,
+      setNumber,
+      completedCount,
+      totalItems,
+      scorePercent,
+      resultLabel,
+      summaryJson,
+      durationSec
+    } = req.body || {};
+
+    if (!moduleType || !sessionTitle || !resultLabel) {
+      return res.status(400).json({
+        success: false,
+        error: 'moduleType, sessionTitle, and resultLabel are required.'
+      });
+    }
+
+    const session = await prisma.practiceSession.create({
+      data: {
+        userId: auth.userId,
+        moduleType: String(moduleType).toUpperCase(),
+        sessionTitle: String(sessionTitle),
+        setNumber: setNumber !== undefined && setNumber !== null ? Number(setNumber) : null,
+        completedCount: Number(completedCount) || 0,
+        totalItems: Number(totalItems) || 0,
+        scorePercent:
+          scorePercent !== undefined && scorePercent !== null ? Number(scorePercent) : null,
+        resultLabel: String(resultLabel),
+        summaryJson:
+          summaryJson && typeof summaryJson !== 'string'
+            ? JSON.stringify(summaryJson)
+            : summaryJson || null,
+        durationSec: Math.max(0, Number(durationSec) || 0)
+      }
+    });
+
+    return res.status(201).json({ success: true, session });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }

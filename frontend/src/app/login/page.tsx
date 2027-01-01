@@ -3,10 +3,27 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BravoLogo } from '@/components/BravoLogo';
-import { Lock, Mail, ArrowRight, AlertCircle, KeyRound, Eye, EyeOff, CheckCircle2, Shield } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Lock,
+  Mail,
+  ArrowRight,
+  KeyRound,
+  CheckCircle2,
+  Shield,
+  MessageSquare,
+  Phone,
+  X,
+} from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
 import { useI18n } from '@/lib/i18n';
+import {
+  AuthSplitShell,
+  AuthField,
+  AuthPasswordField,
+  AuthAlert,
+  AuthSubmitButton,
+} from '@/components/auth/AuthSplitShell';
 
 function LoginContent() {
   const router = useRouter();
@@ -19,20 +36,33 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [existingUser, setExistingUser] = useState<{ name: string; role: string } | null>(null);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const redirectTarget = searchParams.get('redirect');
   const safeRedirect = redirectTarget && redirectTarget.startsWith('/') ? redirectTarget : null;
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !localStorage.getItem('bravo_user')) return;
     fetch('/api/auth/me', { credentials: 'include' })
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data.success && data.user) {
+        if (data?.success && data.user) {
           setExistingUser(data.user);
+        } else {
+          localStorage.removeItem('bravo_user');
         }
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!forgotOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setForgotOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [forgotOpen]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,200 +85,262 @@ function LoginContent() {
       });
 
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        setError(data.error || t('auth.authFailed'));
-        setLoading(false);
-        return;
-      }
 
-      try {
+      if (data.success) {
+        tacticalAudio.playRadarPing();
         localStorage.setItem('bravo_user', JSON.stringify(data.user));
-      } catch {}
-      tacticalAudio.playRadarPing();
-
-      if (safeRedirect) {
-        router.push(safeRedirect);
-      } else if (data.user?.role === 'ADMIN') {
-        router.push('/admin');
+        const destination = safeRedirect || (data.user.role === 'ADMIN' ? '/admin' : '/dashboard');
+        router.push(destination);
+        router.refresh();
       } else {
-        router.push('/dashboard');
+        setError(data.error || t('auth.authFailed'));
       }
     } catch {
       setError(t('auth.connError'));
+    } finally {
       setLoading(false);
     }
   };
 
-  const fillCredentials = (userEmail: string, userPass: string) => {
-    setError('');
-    setEmail(userEmail);
-    setPassword(userPass);
+  const quickFill = (demoEmail: string, demoPass: string) => {
     tacticalAudio.playInterfaceClick();
+    setEmail(demoEmail);
+    setPassword(demoPass);
+    setError('');
   };
 
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP || '8801711223344';
+  const recoveryEmailParam = email.trim() ? ` (${email.trim()})` : '';
+  const recoveryWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+    `Assalamu Alaikum Bravo Academy Command Desk, I need password recovery assistance for my candidate account${recoveryEmailParam}.`
+  )}`;
+
+  const registerHref = safeRedirect
+    ? `/register?redirect=${encodeURIComponent(safeRedirect)}`
+    : '/register';
+
   return (
-    <div className="min-h-screen bg-canvas bg-military-grid pt-24 pb-16 px-4 sm:px-6 lg:px-8 flex items-center">
-      <div className="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left Editorial Doctrine Column */}
-        <div className="lg:col-span-5 space-y-5 hidden lg:block">
-          <BravoLogo size="lg" />
-          <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-accent-gold pt-2">
-            <span className="w-4 h-[2px] bg-accent-crimson" />
-            <span>{t('auth.doctrineBadge')}</span>
-          </div>
-          <h2 className="text-3xl font-black uppercase text-ink font-military leading-tight">
-            {t('auth.doctrineHeading')}
-          </h2>
-          <p className="text-sm text-ink-secondary leading-relaxed">{t('auth.doctrineText')}</p>
-          <div className="p-4 rounded-xl bg-surface border border-line flex items-center gap-3 text-xs text-ink-muted">
-            <Shield className="w-5 h-5 text-accent-gold shrink-0" />
-            <span>{t('common.motto')}</span>
-          </div>
-        </div>
-
-        {/* Right Login Form Column */}
-        <div className="lg:col-span-7 max-w-md w-full mx-auto space-y-4">
-          <div className="text-center lg:text-left space-y-2">
-            <div className="flex justify-center lg:hidden pb-2">
-              <BravoLogo size="md" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black uppercase text-ink font-military">
-              {t('auth.loginTitle')}
-            </h1>
-            <p className="text-xs sm:text-sm text-ink-muted">{t('auth.loginSubtitle')}</p>
-          </div>
-
+    <>
+      <AuthSplitShell
+        imageSrc="/images/auth/login-hero.jpg"
+        imageAlt="Bangladesh Armed Forces Officer Portrait"
+        headline={t('auth.loginArtTitle')}
+        tagline={t('auth.loginArtSub')}
+        pageTitle={t('auth.loginTitle')}
+        pageSubtitle={t('auth.loginSubtitle')}
+      >
+        <div className="space-y-5">
+          {/* Active Session Notice */}
           {existingUser && (
-            <div className="rounded-xl p-3.5 bg-surface border border-line-strong flex items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="p-3.5 rounded-lg bg-forest-soft border border-accent-emerald/35 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <CheckCircle2 className="w-4 h-4 text-accent-emerald shrink-0" />
-                <span className="text-ink truncate">
-                  {t('auth.alreadySignedIn')} <strong>{existingUser.name}</strong>
+                <span className="text-xs font-mono text-ink truncate">
+                  {t('auth.alreadySignedIn')}: <strong>{existingUser.name}</strong>
                 </span>
               </div>
-              <Link
-                href={existingUser.role === 'ADMIN' ? '/admin' : '/dashboard'}
-                className="px-3 py-1.5 rounded-lg bg-forest text-white font-semibold shrink-0"
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(
+                    safeRedirect || (existingUser.role === 'ADMIN' ? '/admin' : '/dashboard')
+                  )
+                }
+                className="px-3 py-1.5 rounded bg-forest text-white text-[11px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity shrink-0"
               >
-                {t('common.openPortal')} →
-              </Link>
+                {existingUser.role === 'ADMIN' ? 'Admin' : t('nav.dashboard')} →
+              </button>
             </div>
           )}
 
           {/* Quick Demo Credentials */}
-          <div className="rounded-xl p-3.5 bg-surface border border-line text-xs space-y-2">
-            <div className="flex items-center gap-1.5 text-accent-gold font-mono font-bold uppercase text-[11px]">
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>{t('auth.quickDemoTitle')}</span>
+          <div className="p-3.5 rounded-lg bg-surface border border-line-strong">
+            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent-gold font-bold mb-2.5 flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5" /> {t('auth.quickDemoTitle')}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
               <button
                 type="button"
-                onClick={() => fillCredentials('cadet@bravoacademy.com', 'Cadet@Bravo2026!')}
-                className="py-2 px-3 rounded-lg bg-elevated/70 border border-line hover:border-line-strong text-left transition"
+                onClick={() => quickFill('cadet@bravoacademy.com', 'Cadet@Bravo2026!')}
+                className="text-left p-2.5 rounded-md bg-elevated hover:border-accent-emerald/60 border border-line transition-colors"
               >
-                <div className="font-bold text-accent-emerald text-[11px]">{t('auth.demoCadet')}</div>
-                <div className="truncate text-[11px] text-ink-muted font-mono">cadet@bravoacademy.com</div>
+                <div className="text-accent-emerald font-bold flex items-center gap-1 text-[11px]">
+                  <Shield className="w-3 h-3" /> {t('auth.demoCadet')}
+                </div>
+                <div className="text-[11px] text-ink-muted truncate mt-0.5">
+                  cadet@bravoacademy.com
+                </div>
               </button>
               <button
                 type="button"
-                onClick={() => fillCredentials('admin@bravoacademy.com', 'Admin@Bravo2026!')}
-                className="py-2 px-3 rounded-lg bg-elevated/70 border border-line hover:border-line-strong text-left transition"
+                onClick={() => quickFill('admin@bravoacademy.com', 'Admin@Bravo2026!')}
+                className="text-left p-2.5 rounded-md bg-elevated hover:border-accent-gold/60 border border-line transition-colors"
               >
-                <div className="font-bold text-accent-gold text-[11px]">{t('auth.demoAdmin')}</div>
-                <div className="truncate text-[11px] text-ink-muted font-mono">admin@bravoacademy.com</div>
+                <div className="text-accent-gold font-bold text-[11px]">
+                  ★ {t('auth.demoAdmin')}
+                </div>
+                <div className="text-[11px] text-ink-muted truncate mt-0.5">
+                  admin@bravoacademy.com
+                </div>
               </button>
             </div>
           </div>
 
-          <div className="rounded-xl p-6 sm:p-8 bg-surface border border-line shadow-sm space-y-5">
-            {error && (
-              <div className="p-3 rounded-lg bg-accent-crimson/10 border border-accent-crimson/40 text-accent-crimson text-xs flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
+          {/* Login Form */}
+          <form onSubmit={handleLogin} className="space-y-4">
+            {error && <AuthAlert variant="error" message={error} />}
 
-            <form className="space-y-4" onSubmit={handleLogin}>
-              <div>
-                <label className="block text-xs font-mono font-bold uppercase tracking-wider text-ink-secondary mb-1.5">
-                  {t('auth.emailLabel')}
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t('auth.emailPlaceholder')}
-                    className="w-full pl-10 pr-3 py-2.5 bg-canvas border border-line rounded-lg text-ink text-sm placeholder-ink-muted/60 focus:outline-none focus:border-line-strong"
-                  />
-                </div>
-              </div>
+            <AuthField
+              label={t('auth.emailLabel')}
+              icon={<Mail className="w-4 h-4" />}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t('auth.emailPlaceholder')}
+              autoComplete="email"
+              required
+            />
 
-              <div>
-                <label className="block text-xs font-mono font-bold uppercase tracking-wider text-ink-secondary mb-1.5">
-                  {t('auth.passwordLabel')}
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={t('auth.passwordPlaceholder')}
-                    className="w-full pl-10 pr-10 py-2.5 bg-canvas border border-line rounded-lg text-ink text-sm placeholder-ink-muted/60 focus:outline-none focus:border-line-strong"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-ink-muted hover:text-ink"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
+            <AuthPasswordField
+              label={t('auth.passwordLabel')}
+              icon={<Lock className="w-4 h-4" />}
+              showPassword={showPassword}
+              onTogglePassword={() => setShowPassword((prev) => !prev)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={t('auth.passwordPlaceholder')}
+              autoComplete="current-password"
+              required
+              rightLabelNode={
+                <button
+                  type="button"
+                  onClick={() => {
+                    tacticalAudio.playInterfaceClick();
+                    setForgotOpen(true);
+                  }}
+                  className="text-[11px] font-mono font-semibold text-accent-gold hover:underline transition-colors"
+                >
+                  {t('auth.forgotPasswordLink')}
+                </button>
+              }
+            />
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 px-4 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-widest transition flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {loading ? (
-                  <span>{t('auth.signingIn')}</span>
-                ) : (
-                  <>
-                    <span>{t('auth.signInBtn')}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-
-            <div className="pt-4 border-t border-line text-center text-xs text-ink-muted">
-              <span>{t('auth.newAspirant')}</span>
-              <Link
-                href={safeRedirect ? `/register?redirect=${encodeURIComponent(safeRedirect)}` : '/register'}
-                className="text-accent-gold hover:underline font-bold ml-1.5"
-              >
-                {t('auth.createAccountLink')}
-              </Link>
+            <div className="pt-1">
+              <AuthSubmitButton
+                loading={loading}
+                label={t('auth.signInBtn')}
+                loadingLabel={t('auth.signingIn')}
+                icon={<ArrowRight className="w-4 h-4" />}
+              />
             </div>
+          </form>
+
+          {/* Switch to Registration */}
+          <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-ink-muted">{t('auth.newAspirant')}</span>
+            <Link
+              href={registerHref}
+              onClick={() => tacticalAudio.playInterfaceClick()}
+              className="font-mono font-bold text-accent-gold hover:underline uppercase tracking-wider"
+            >
+              {t('auth.createAccountLink')}
+            </Link>
           </div>
         </div>
-      </div>
-    </div>
+      </AuthSplitShell>
+
+      {/* Forgot Password — Command Desk Recovery Modal */}
+      <AnimatePresence>
+        {forgotOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setForgotOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="forgot-dialog-title"
+              className="w-full max-w-md bg-elevated border border-line-strong rounded-xl p-6 shadow-2xl space-y-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent-gold font-bold">
+                    BRAVO ACADEMY
+                  </span>
+                  <h3
+                    id="forgot-dialog-title"
+                    className="font-military text-lg font-bold uppercase tracking-tight text-ink mt-1"
+                  >
+                    {t('auth.forgotTitle')}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setForgotOpen(false)}
+                  aria-label="Close"
+                  className="p-1.5 rounded-lg border border-line text-ink-muted hover:text-ink transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="text-sm text-ink-secondary leading-relaxed">{t('auth.forgotDesc')}</p>
+
+              {email.trim() && (
+                <div className="p-3 rounded-lg bg-surface border border-line font-mono text-xs text-ink">
+                  <span className="text-ink-muted">{t('auth.forgotEmailNote')} </span>
+                  <strong className="text-accent-gold">{email.trim()}</strong>
+                </div>
+              )}
+
+              <div className="p-3 rounded-lg bg-surface border border-line flex items-center gap-2.5 text-xs font-mono text-ink-secondary">
+                <Phone className="w-4 h-4 text-accent-emerald shrink-0" />
+                <span>Command Desk: +880 1711-223344</span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <a
+                  href={recoveryWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2.5 px-4 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-opacity"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>{t('auth.forgotActionDesk')}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setForgotOpen(false)}
+                  className="py-2.5 px-4 rounded-lg bg-surface border border-line-strong text-ink font-semibold text-xs uppercase tracking-wider hover:bg-canvas transition-colors"
+                >
+                  {t('auth.forgotActionClose')}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-canvas flex items-center justify-center text-ink-muted text-sm">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-canvas flex items-center justify-center font-mono text-xs text-accent-gold">
+          INITIALIZING COMMAND ACCESS...
+        </div>
+      }
+    >
       <LoginContent />
     </Suspense>
   );

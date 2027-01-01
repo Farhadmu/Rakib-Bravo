@@ -505,274 +505,296 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
     const isDanger = secondsLeft <= 120;
 
     return (
-      <div className="max-w-6xl mx-auto py-2 px-1 sm:px-3 space-y-4">
-        {/* Sticky Exam Header */}
-        <div className="sticky top-2 z-30 bg-surface/95 backdrop-blur-md border border-line-strong rounded-xl p-3 sm:p-4 shadow-md space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-4 text-xs">
-              <div>
-                <span className="text-ink-muted block">Set</span>
-                <span className="font-bold text-ink">{attemptMeta?.quizTitle}</span>
+      <div className="max-w-7xl mx-auto py-1 px-1 sm:px-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* LEFT 9 COLS: QUESTION NAVIGATOR FIRST + QUESTION BELOW (FITS SINGLE SCREEN) */}
+          <div className="lg:col-span-9 space-y-3 order-2 lg:order-1">
+            {/* 1. Compact Question Navigator (Top) */}
+            <div className="bg-surface border border-line rounded-xl p-3 space-y-2 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-ink uppercase tracking-wider font-mono text-xs">
+                    {t('iq.navigator')}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-elevated border border-line text-accent-emerald font-semibold">
+                    {answeredCount}/{examQuestions.length} {t('iq.answered')}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-ink-muted">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded bg-forest" />
+                    {t('iq.answered')}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded bg-canvas border border-line" />
+                    {t('iq.unanswered')}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-full bg-accent-crimson" />
+                    {t('iq.flagged')}
+                  </span>
+                </div>
               </div>
-              <div>
-                <span className="text-ink-muted block">{t('iq.candidate')}</span>
-                <span className="font-semibold text-ink-secondary">{user?.name || 'Guest'}</span>
-              </div>
-              <div>
-                <span className="text-ink-muted block">{t('iq.answered')}</span>
-                <span className="font-bold text-accent-emerald">
-                  {answeredCount} / {examQuestions.length}
-                </span>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2.5">
-              <div
-                className={`px-3.5 py-2 rounded-lg border font-mono text-sm font-bold flex items-center gap-2 ${
-                  isDanger
-                    ? 'bg-accent-crimson/15 border-accent-crimson text-accent-crimson animate-pulse'
-                    : 'bg-elevated border-line text-accent-gold'
-                }`}
-              >
-                <Clock className="w-4 h-4" />
-                <span>{formatTimer(secondsLeft)}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSubmitModalOpen(true)}
-                className="px-4 py-2 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider"
-              >
-                {t('iq.finishSubmit')}
-              </button>
-            </div>
-          </div>
-
-          <div className="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
-            <div
-              className="h-full bg-accent-emerald transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Question + Navigator Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8 bg-surface border border-line rounded-xl p-5 sm:p-7 space-y-6">
-            <div className="flex items-center justify-between border-b border-line pb-4">
-              <span className="text-sm font-bold text-ink">
-                {t('iq.questionOf', { current: currentQ.number, total: examQuestions.length })}
-              </span>
-              <button
-                type="button"
-                onClick={handleToggleFlag}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
-                  currentQ.flagged
-                    ? 'bg-accent-gold/15 border-accent-gold text-accent-gold'
-                    : 'bg-elevated border-line text-ink-muted hover:text-ink'
-                }`}
-              >
-                <Flag className="w-3.5 h-3.5" />
-                <span>{currentQ.flagged ? t('iq.flagged') : t('iq.flag')}</span>
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <p className="text-base sm:text-lg font-medium text-ink leading-relaxed">
-                {currentQ.questionText}
-              </p>
-              {currentQ.imageUrl && (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={currentQ.imageUrl}
-                  alt="Question diagram"
-                  className="max-h-60 rounded-lg border border-line object-contain bg-canvas"
-                />
-              )}
-            </div>
-
-            {/* Options */}
-            <div className="space-y-2.5">
-              {(currentQ.options || []).map((opt: any) => {
-                const isSelected = currentQ.pickedKey === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => handleSelectOption(opt.key)}
-                    className={`w-full p-3.5 rounded-lg border text-left flex items-center gap-3.5 transition ${
-                      isSelected
-                        ? 'bg-forest text-white border-forest shadow-sm'
-                        : 'bg-canvas border-line text-ink hover:border-line-strong hover:bg-elevated/60'
-                    }`}
-                  >
-                    <span
-                      className={`w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
-                        isSelected
-                          ? 'bg-gold-400 text-navy-950'
-                          : 'bg-elevated text-ink-secondary border border-line'
+              <div className="grid grid-cols-10 sm:grid-cols-[repeat(15,minmax(0,1fr))] lg:grid-cols-[repeat(20,minmax(0,1fr))] gap-1">
+                {examQuestions.map((q, idx) => {
+                  const isCurrent = idx === currentIdx;
+                  const isAnswered = Boolean(q.pickedKey);
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => {
+                        setCurrentIdx(idx);
+                        setDoubtOpen(false);
+                      }}
+                      className={`relative h-6 sm:h-6.5 rounded text-[11px] font-semibold transition ${
+                        isCurrent
+                          ? 'ring-2 ring-accent-gold bg-elevated text-ink font-bold'
+                          : isAnswered
+                          ? 'bg-forest text-white'
+                          : 'bg-canvas border border-line text-ink-muted hover:border-line-strong'
                       }`}
                     >
-                      {opt.key}
-                    </span>
-                    <span className="text-sm">{opt.text}</span>
-                  </button>
-                );
-              })}
+                      {q.number}
+                      {q.flagged && (
+                        <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-accent-crimson" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Doubt reporting */}
-            {!guestMode && (
-              <div className="pt-3 border-t border-line space-y-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDoubtOpen(!doubtOpen);
-                    setDoubtFeedback('');
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-accent-gold transition-colors"
-                >
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  <span>{t('iq.reportProblem')}</span>
-                </button>
+            {/* 2. Active Question Card (Directly Below Navigator) */}
+            <div className="bg-surface border border-line rounded-xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+              <div className="flex items-center justify-between border-b border-line pb-2.5">
+                <span className="text-xs sm:text-sm font-bold text-ink">
+                  {t('iq.questionOf', { current: currentQ.number, total: examQuestions.length })}
+                </span>
+                <div className="flex items-center gap-2">
+                  {!guestMode && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDoubtOpen(!doubtOpen);
+                        setDoubtFeedback('');
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border border-line bg-canvas text-ink-muted hover:text-accent-gold transition-colors"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{t('iq.reportProblem')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleToggleFlag}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                      currentQ.flagged
+                        ? 'bg-accent-gold/15 border-accent-gold text-accent-gold'
+                        : 'bg-elevated border-line text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    <span>{currentQ.flagged ? t('iq.flagged') : t('iq.flag')}</span>
+                  </button>
+                </div>
+              </div>
 
-                {doubtFeedback && <p className="text-xs text-accent-emerald">{doubtFeedback}</p>}
-
-                {doubtOpen && (
-                  <div className="p-4 rounded-lg bg-elevated border border-line space-y-3">
-                    <textarea
-                      rows={2}
-                      value={doubtText}
-                      onChange={(e) => setDoubtText(e.target.value)}
-                      placeholder="Describe what looks wrong..."
-                      className="w-full p-2.5 rounded-lg bg-surface border border-line text-xs text-ink focus:border-line-strong focus:outline-none"
-                    />
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setDoubtOpen(false)}
-                        className="px-3 py-1.5 rounded-lg border border-line text-xs text-ink-secondary"
-                      >
-                        {t('common.cancel')}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={doubtSending || !doubtText.trim()}
-                        onClick={handleSendDoubt}
-                        className="px-3 py-1.5 rounded-lg bg-forest text-white font-bold text-xs disabled:opacity-50"
-                      >
-                        {doubtSending ? '...' : t('common.submit')}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {currentQ.doubts && currentQ.doubts.length > 0 && (
-                  <div className="space-y-2">
-                    {currentQ.doubts.map((d: any) => (
-                      <div key={d.id} className="p-2.5 rounded-lg bg-elevated border border-line text-xs space-y-1">
-                        <p className="text-ink-secondary">
-                          <strong className="text-ink">You:</strong> {d.message}
-                        </p>
-                        {d.adminReply ? (
-                          <p className="text-accent-emerald">
-                            <strong>Mentor:</strong> {d.adminReply}
-                          </p>
-                        ) : (
-                          <p className="text-ink-muted italic">Waiting for reply...</p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+              <div className="space-y-2.5">
+                <p className="text-sm sm:text-base font-medium text-ink leading-relaxed">
+                  {currentQ.questionText}
+                </p>
+                {currentQ.imageUrl && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={currentQ.imageUrl}
+                    alt="Question diagram"
+                    className="max-h-40 rounded-lg border border-line object-contain bg-canvas"
+                  />
                 )}
               </div>
-            )}
 
-            {/* Prev / Next */}
-            <div className="flex items-center justify-between pt-3 border-t border-line">
-              <button
-                type="button"
-                disabled={currentIdx === 0}
-                onClick={() => {
-                  setCurrentIdx((i) => Math.max(0, i - 1));
-                  setDoubtOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>{t('common.previous')}</span>
-              </button>
+              {/* Compact 2x2 Options Grid so everything stays visible without scrolling */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {(currentQ.options || []).map((opt: any) => {
+                  const isSelected = currentQ.pickedKey === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => handleSelectOption(opt.key)}
+                      className={`w-full p-2.5 sm:p-3 rounded-lg border text-left flex items-center gap-3 transition ${
+                        isSelected
+                          ? 'bg-forest text-white border-forest shadow-sm'
+                          : 'bg-canvas border-line text-ink hover:border-line-strong hover:bg-elevated/60'
+                      }`}
+                    >
+                      <span
+                        className={`w-6.5 h-6.5 min-w-[26px] min-h-[26px] rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+                          isSelected
+                            ? 'bg-gold-400 text-navy-950'
+                            : 'bg-elevated text-ink-secondary border border-line'
+                        }`}
+                      >
+                        {opt.key}
+                      </span>
+                      <span className="text-xs sm:text-sm leading-snug">{opt.text}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-              {currentIdx < examQuestions.length - 1 ? (
+              {/* Collapsible Doubt Box */}
+              {!guestMode && (doubtOpen || doubtFeedback || (currentQ.doubts && currentQ.doubts.length > 0)) && (
+                <div className="pt-2 border-t border-line space-y-2">
+                  {doubtFeedback && <p className="text-xs text-accent-emerald">{doubtFeedback}</p>}
+
+                  {doubtOpen && (
+                    <div className="p-3 rounded-lg bg-elevated border border-line space-y-2">
+                      <textarea
+                        rows={2}
+                        value={doubtText}
+                        onChange={(e) => setDoubtText(e.target.value)}
+                        placeholder="Describe what looks wrong..."
+                        className="w-full p-2 rounded-lg bg-surface border border-line text-xs text-ink focus:border-line-strong focus:outline-none"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDoubtOpen(false)}
+                          className="px-3 py-1 rounded-lg border border-line text-xs text-ink-secondary"
+                        >
+                          {t('common.cancel')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={doubtSending || !doubtText.trim()}
+                          onClick={handleSendDoubt}
+                          className="px-3 py-1 rounded-lg bg-forest text-white font-bold text-xs disabled:opacity-50"
+                        >
+                          {doubtSending ? '...' : t('common.submit')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {currentQ.doubts && currentQ.doubts.length > 0 && (
+                    <div className="space-y-1.5">
+                      {currentQ.doubts.map((d: any) => (
+                        <div key={d.id} className="p-2 rounded-lg bg-elevated border border-line text-xs space-y-0.5">
+                          <p className="text-ink-secondary">
+                            <strong className="text-ink">You:</strong> {d.message}
+                          </p>
+                          {d.adminReply ? (
+                            <p className="text-accent-emerald">
+                              <strong>Mentor:</strong> {d.adminReply}
+                            </p>
+                          ) : (
+                            <p className="text-ink-muted italic">Waiting for reply...</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Prev / Next Controls */}
+              <div className="flex items-center justify-between pt-2 border-t border-line">
                 <button
                   type="button"
+                  disabled={currentIdx === 0}
                   onClick={() => {
-                    setCurrentIdx((i) => Math.min(examQuestions.length - 1, i + 1));
+                    setCurrentIdx((i) => Math.max(0, i - 1));
                     setDoubtOpen(false);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
                 >
-                  <span>{t('common.next')}</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>{t('common.previous')}</span>
                 </button>
-              ) : (
+
+                {currentIdx < examQuestions.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentIdx((i) => Math.min(examQuestions.length - 1, i + 1));
+                      setDoubtOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest text-white text-xs font-semibold"
+                  >
+                    <span>{t('common.next')}</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSubmitModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest text-white font-bold text-xs uppercase"
+                  >
+                    <span>{t('iq.finishSubmit')}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT 3 COLS: STICKY COUNTDOWN PANEL (STAYS STILL WHEN SCROLLING) */}
+          <aside className="lg:col-span-3 order-1 lg:order-2 sticky top-16 lg:top-20 self-start z-30">
+            <div className="bg-surface/95 backdrop-blur-md border border-line-strong rounded-xl p-3.5 sm:p-4 shadow-md space-y-3">
+              <div className="flex lg:flex-col items-center lg:items-stretch justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">
+                    {t('iq.timeLeft')}
+                  </span>
+                  <div
+                    className={`px-3 py-2 rounded-lg border font-mono text-2xl sm:text-3xl font-black flex items-center justify-center gap-2 ${
+                      isDanger
+                        ? 'bg-accent-crimson/15 border-accent-crimson text-accent-crimson animate-pulse'
+                        : 'bg-elevated border-line text-accent-gold'
+                    }`}
+                  >
+                    <Clock className="w-5 h-5 shrink-0" />
+                    <span>{formatTimer(secondsLeft)}</span>
+                  </div>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setSubmitModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-forest text-white font-bold text-xs uppercase"
+                  className="px-4 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider shrink-0 lg:w-full"
                 >
-                  <span>{t('iq.finishSubmit')}</span>
+                  {t('iq.finishSubmit')}
                 </button>
-              )}
-            </div>
-          </div>
+              </div>
 
-          {/* Navigator */}
-          <div className="lg:col-span-4 bg-surface border border-line rounded-xl p-4 sm:p-5 space-y-4">
-            <h3 className="text-sm font-bold text-ink">{t('iq.navigator')}</h3>
-            <div className="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-6 gap-1.5 max-h-[360px] overflow-y-auto pr-1">
-              {examQuestions.map((q, idx) => {
-                const isCurrent = idx === currentIdx;
-                const isAnswered = Boolean(q.pickedKey);
-                return (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => {
-                      setCurrentIdx(idx);
-                      setDoubtOpen(false);
-                    }}
-                    className={`relative h-8 rounded-md text-xs font-semibold transition ${
-                      isCurrent
-                        ? 'ring-2 ring-accent-gold bg-elevated text-ink'
-                        : isAnswered
-                        ? 'bg-forest text-white'
-                        : 'bg-canvas border border-line text-ink-muted hover:border-line-strong'
-                    }`}
-                  >
-                    {q.number}
-                    {q.flagged && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent-crimson" />
-                    )}
-                  </button>
-                );
-              })}
+              <div className="hidden lg:block space-y-2 pt-2 border-t border-line text-xs">
+                <div>
+                  <span className="text-ink-muted block text-[11px]">Set</span>
+                  <span className="font-bold text-ink line-clamp-1">{attemptMeta?.quizTitle}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-ink-muted">{t('iq.candidate')}</span>
+                  <span className="font-semibold text-ink-secondary truncate max-w-[120px]">
+                    {user?.name || 'Guest'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-ink-muted">{t('iq.answered')}</span>
+                  <span className="font-bold text-accent-emerald">
+                    {answeredCount} / {examQuestions.length}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
+                  <div
+                    className="h-full bg-accent-emerald transition-all duration-300"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-4 text-[11px] text-ink-muted pt-2 border-t border-line">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded bg-forest" />
-                {t('iq.answered')}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded bg-canvas border border-line" />
-                {t('iq.unanswered')}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-accent-crimson" />
-                {t('iq.flagged')}
-              </span>
-            </div>
-          </div>
+          </aside>
         </div>
 
         {/* Submit Confirmation Modal */}

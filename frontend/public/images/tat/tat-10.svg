@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="tat_sky_10" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#39424b"/>
+      <stop offset="58%" stop-color="#d3dce3" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#181f26"/>
+    </linearGradient>
+    <radialGradient id="tat_vignette_10" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.48"/>
+    </radialGradient>
+    <filter id="tat_soft_10">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#tat_sky_10)"/>
+  <g filter="url(#tat_soft_10)">
+    
+      <rect x="40" y="170" width="260" height="170" rx="8" fill="#242c33"/>
+      <rect x="75" y="200" width="52" height="44" fill="#d3dce3" opacity="0.55"/>
+      <rect x="145" y="200" width="52" height="44" fill="#d3dce3" opacity="0.55"/>
+      <rect x="215" y="200" width="52" height="44" fill="#d3dce3" opacity="0.55"/>
+      <path d="M0 360 L800 360 L800 500 L0 500 Z" fill="#1e252c"/>
+      <g transform="translate(405,315) scale(1.04)">
+          <circle cx="0" cy="-58" r="14" fill="#18221d"/>
+          <path d="M-18,-40 Q0,-46 18,-40 L18,18 L10,68 L-2,68 L-3,24 L-9,68 L-20,68 L-17,18 Z" fill="#18221d"/>
+          <path d="M14,-34 L34,-34 L34,-26 L14,-26 Z" fill="#18221d"/>
+          <rect x="26" y="-44" width="24" height="22" rx="3" fill="#18221d"/>
+        </g>
+      <g transform="translate(555,322) scale(1.0)">
+      <circle cx="0" cy="-58" r="14" fill="#18221d"/>
+      <path d="M-18,-40 Q0,-46 18,-40 L20,18 L12,18 L10,68 L-3,68 L-4,24 L-10,68 L-22,68 L-18,18 Z" fill="#18221d"/>
+    </g>
+      <g transform="translate(625,324) scale(0.96)">
+      <circle cx="0" cy="-58" r="14" fill="#18221d"/>
+      <path d="M-18,-40 Q0,-46 18,-40 L20,18 L12,18 L10,68 L-3,68 L-4,24 L-10,68 L-22,68 L-18,18 Z" fill="#18221d"/>
+    </g>
+    
+  </g>
+  <rect width="800" height="500" fill="url(#tat_vignette_10)"/>
+</svg>

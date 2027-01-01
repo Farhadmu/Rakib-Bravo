@@ -38,7 +38,7 @@ const FALLBACK_COURSES = [
     regularPrice: 7500,
     discountPrice: 4499,
     validityDays: 120,
-    features: ['17 Verbal IQ Sets (Level 1 & 2)', '30 Blurred PPDT Slides', 'WAT, TAT, SRT & SCT Suite'],
+    features: ['17 Verbal IQ Sets (Level 1 & 2)', '25 Blurred PPDT Slides', '10×80 WAT, 20 TAT, 60 SRT & SCT'],
   },
   {
     id: 'course-navy-bna',
@@ -103,7 +103,7 @@ const FALLBACK_FAQS = [
     id: 'faq-1',
     question: 'What is included inside the Candidate ISSB Dashboard?',
     answer:
-      'Inside your dashboard under ISSB Course, you get 17 Verbal IQ sets across Level 1 and Level 2 (1,699+ questions), 30 blurred PPDT perception slides with 30s + 4m timers, and the complete Psychology Test suite (WAT, TAT, SRT, and Incomplete Sentence).',
+      'Inside your dashboard under ISSB Course, you get 17 Verbal IQ sets across Level 1 and Level 2 (1,699+ questions), 25 blurred PPDT perception slides with 30s + 4m timers, and the complete Psychology Test suite (10×80 WAT, 20 TAT pictures, 60 mixed EN/বাংলা SRT, and SCT).',
   },
   {
     id: 'faq-2',
@@ -130,7 +130,7 @@ const FALLBACK_FAQS_BN = [
     id: 'faq-bn-1',
     question: 'প্রার্থীর আইএসএসবি ড্যাশবোর্ডে কী কী অন্তর্ভুক্ত রয়েছে?',
     answer:
-      'আপনার ড্যাশবোর্ডের আইএসএসবি কোর্সের অধীনে রয়েছে লেভেল ১ ও লেভেল ২ সহ ১৭টি ভার্বাল আইকিউ সেট (১,৬৯৯+ প্রশ্ন), ৩০টি ঝাপসা পিপিডিটি স্লাইড (৩০ সেকেন্ড + ৪ মিনিট টাইমারসহ) এবং পূর্ণাঙ্গ সাইকোলজি স্যুইট (WAT, TAT, SRT ও Incomplete Sentence)।',
+      'আপনার ড্যাশবোর্ডের আইএসএসবি কোর্সের অধীনে রয়েছে লেভেল ১ ও লেভেল ২ সহ ১৭টি ভার্বাল আইকিউ সেট (১,৬৯৯+ প্রশ্ন), ২৫টি ঝাপসা পিপিডিটি স্লাইড (৩০ সেকেন্ড + ৪ মিনিট টাইমারসহ) এবং পূর্ণাঙ্গ সাইকোলজি স্যুইট (১০×৮০ WAT, ২০টি TAT, ৬০টি মিশ্র SRT ও Incomplete Sentence)।',
   },
   {
     id: 'faq-bn-2',
@@ -380,7 +380,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-center text-center sm:text-left">
             {[
               { value: `${stats.totalQuestions}+`, label: t('home.statsSection.questions') },
-              { value: '30', label: t('home.metrics.ppdtSlides') },
+              { value: '25', label: t('home.metrics.ppdtSlides') },
               { value: '4', label: t('home.metrics.psychSuites') },
               {
                 value: `${stats.successfulCandidates > 0 ? stats.successfulCandidates : 3}+`,

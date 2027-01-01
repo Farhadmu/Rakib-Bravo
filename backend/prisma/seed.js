@@ -510,26 +510,32 @@ async function main() {
     await prisma.faqItem.create({ data: f });
   }
 
-  // 8. Seed 30 PPDT Scenarios & Psychology Test Items (WAT, TAT, SRT, SCT)
+  // 8. Seed 25 PPDT Scenarios & Psychology Test Items (10x80 WAT, 20 TAT, 60 Mixed SRT, 20 SCT)
   const issbCourseSeedPath = path.join(__dirname, 'issb-course-seed.json');
   if (fs.existsSync(issbCourseSeedPath)) {
     const issbSeed = JSON.parse(fs.readFileSync(issbCourseSeedPath, 'utf-8'));
     if (Array.isArray(issbSeed.ppdtScenarios) && issbSeed.ppdtScenarios.length > 0) {
       await prisma.ppdtScenario.createMany({
-        data: issbSeed.ppdtScenarios.map((sc) => ({
+        data: issbSeed.ppdtScenarios.map((sc, idx) => ({
           ...sc,
+          orderIndex: sc.orderIndex || idx + 1,
           isPublished: true
         }))
       });
       console.log(`✅ Seeded ${issbSeed.ppdtScenarios.length} PPDT blurred practice scenarios.`);
     }
     if (Array.isArray(issbSeed.psychologyItems) && issbSeed.psychologyItems.length > 0) {
-      await prisma.psychologyItem.createMany({
-        data: issbSeed.psychologyItems.map((item) => ({
-          ...item,
-          isPublished: true
-        }))
-      });
+      const pChunk = 250;
+      for (let i = 0; i < issbSeed.psychologyItems.length; i += pChunk) {
+        await prisma.psychologyItem.createMany({
+          data: issbSeed.psychologyItems.slice(i, i + pChunk).map((item) => ({
+            ...item,
+            setNumber: item.setNumber || 1,
+            orderIndex: item.orderIndex || 0,
+            isPublished: true
+          }))
+        });
+      }
       console.log(`✅ Seeded ${issbSeed.psychologyItems.length} Psychology items (WAT, TAT, SRT, SCT).`);
     }
   }

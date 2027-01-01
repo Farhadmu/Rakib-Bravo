@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="tat_sky_17" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3f493b"/>
+      <stop offset="58%" stop-color="#dce2d4" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#1b2119"/>
+    </linearGradient>
+    <radialGradient id="tat_vignette_17" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.48"/>
+    </radialGradient>
+    <filter id="tat_soft_17">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#tat_sky_17)"/>
+  <g filter="url(#tat_soft_17)">
+    
+      <rect x="210" y="130" width="380" height="160" fill="#232b20" stroke="#151a13" stroke-width="10"/>
+      <line x1="250" y1="175" x2="460" y2="175" stroke="#dce2d4" stroke-width="4" opacity="0.5"/>
+      <line x1="250" y1="210" x2="420" y2="210" stroke="#dce2d4" stroke-width="4" opacity="0.4"/>
+      <g transform="translate(235,322) scale(1.08)">
+          <circle cx="0" cy="-58" r="14" fill="#18221d"/>
+          <path d="M-18,-40 Q0,-46 18,-40 L20,18 L12,18 L10,68 L-3,68 L-4,24 L-10,68 L-22,68 L-18,18 Z" fill="#18221d"/>
+          <path d="M16,-36 L52,-54 L56,-46 L20,-24 Z" fill="#18221d"/>
+        </g>
+      <g transform="translate(435,345) scale(0.92)">
+          <circle cx="0" cy="-42" r="13" fill="#18221d"/>
+          <path d="M-16,-26 Q0,-31 16,-26 L18,12 L34,14 L32,38 L22,38 L22,22 L-16,22 Z" fill="#18221d"/>
+          <path d="M10,-20 L30,-4 L26,4 L6,-12 Z" fill="#18221d"/>
+        </g>
+      <g transform="translate(535,345) scale(0.92)">
+          <circle cx="0" cy="-42" r="13" fill="#18221d"/>
+          <path d="M-16,-26 Q0,-31 16,-26 L18,12 L34,14 L32,38 L22,38 L22,22 L-16,22 Z" fill="#18221d"/>
+          <path d="M10,-20 L30,-4 L26,4 L6,-12 Z" fill="#18221d"/>
+        </g>
+      <g transform="translate(625,345) scale(0.92)">
+          <circle cx="0" cy="-42" r="13" fill="#18221d"/>
+          <path d="M-16,-26 Q0,-31 16,-26 L18,12 L34,14 L32,38 L22,38 L22,22 L-16,22 Z" fill="#18221d"/>
+          <path d="M10,-20 L30,-4 L26,4 L6,-12 Z" fill="#18221d"/>
+        </g>
+    
+  </g>
+  <rect width="800" height="500" fill="url(#tat_vignette_17)"/>
+</svg>

@@ -68,6 +68,8 @@ export default function StudentDashboardPage() {
   });
   const [courses, setCourses] = useState<any[]>([]);
   const [attempts, setAttempts] = useState<any[]>([]);
+  const [practiceSessions, setPracticeSessions] = useState<any[]>([]);
+  const [practiceFilter, setPracticeFilter] = useState<'ALL' | 'PPDT' | 'WAT' | 'TAT' | 'SRT' | 'SCT'>('ALL');
   const [activity, setActivity] = useState<any[]>([]);
   const [lastActive, setLastActive] = useState<string | null>(null);
   const [whatsappGroups, setWhatsappGroups] = useState<any[]>([]);
@@ -96,6 +98,7 @@ export default function StudentDashboardPage() {
         setStats(data.stats);
         setCourses(data.courses || []);
         setAttempts(data.attempts || []);
+        setPracticeSessions(data.practiceSessions || []);
         setActivity(data.activity || []);
         setLastActive(data.lastActive || null);
         setWhatsappGroups(data.whatsappGroups || []);
@@ -347,11 +350,11 @@ export default function StudentDashboardPage() {
         </div>
       </header>
 
-      {/* Left Sidebar */}
+      {/* Left Sidebar (Pinned sticky on desktop so it stays in place when main page scrolls) */}
       <aside
         className={`${
           mobileMenuOpen ? 'block' : 'hidden'
-        } lg:block w-full lg:w-68 lg:w-72 shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-line flex flex-col justify-between`}
+        } lg:block w-full lg:w-72 shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-line flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto self-start z-20`}
       >
         <div className="p-4 space-y-5">
           {/* Desktop Logo */}
@@ -537,7 +540,7 @@ export default function StudentDashboardPage() {
                           : 'bg-elevated text-accent-gold'
                       }`}
                     >
-                      30
+                      25
                     </span>
                   </button>
 
@@ -574,10 +577,10 @@ export default function StudentDashboardPage() {
                           className="overflow-hidden pl-4 mt-1 space-y-1 border-l border-line ml-3"
                         >
                           {[
-                            { view: 'psych-wat' as IssbCourseView, label: t('dashboard.nav.wat'), icon: Zap },
-                            { view: 'psych-tat' as IssbCourseView, label: t('dashboard.nav.tat'), icon: Eye },
-                            { view: 'psych-srt' as IssbCourseView, label: t('dashboard.nav.srt'), icon: AlertTriangle },
-                            { view: 'psych-sct' as IssbCourseView, label: t('dashboard.nav.incompleteSentence'), icon: FileText },
+                            { view: 'psych-wat' as IssbCourseView, label: t('dashboard.nav.wat'), badge: '10×80', icon: Zap },
+                            { view: 'psych-tat' as IssbCourseView, label: t('dashboard.nav.tat'), badge: '20', icon: Eye },
+                            { view: 'psych-srt' as IssbCourseView, label: t('dashboard.nav.srt'), badge: '60', icon: AlertTriangle },
+                            { view: 'psych-sct' as IssbCourseView, label: t('dashboard.nav.incompleteSentence'), badge: '10×25', icon: FileText },
                           ].map((sub) => {
                             const SubIcon = sub.icon;
                             const isSubActive = activeTab === 'issb' && issbView === sub.view;
@@ -586,14 +589,19 @@ export default function StudentDashboardPage() {
                                 key={sub.view}
                                 type="button"
                                 onClick={() => openIssbSection(sub.view)}
-                                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
+                                className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
                                   isSubActive
                                     ? 'bg-forest text-white'
                                     : 'text-ink-muted hover:text-ink hover:bg-elevated/60'
                                 }`}
                               >
-                                <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                                <span className="truncate">{sub.label}</span>
+                                <span className="flex items-center gap-2 min-w-0">
+                                  <SubIcon className="w-3.5 h-3.5 shrink-0" />
+                                  <span className="truncate">{sub.label}</span>
+                                </span>
+                                <span className={`text-[10px] font-mono shrink-0 px-1.5 py-0.5 rounded ${isSubActive ? 'bg-white/20 text-white' : 'bg-elevated text-ink-muted'}`}>
+                                  {sub.badge}
+                                </span>
                               </button>
                             );
                           })}
@@ -761,7 +769,7 @@ export default function StudentDashboardPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-accent-gold uppercase">
-                      02 · {t('dashboard.nav.ppdt')} (30)
+                      02 · {t('dashboard.nav.ppdt')} (25)
                     </span>
                     <Eye className="w-4 h-4 text-accent-gold" />
                   </div>
@@ -986,6 +994,82 @@ export default function StudentDashboardPage() {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* PPDT & Psychology Module Practice History */}
+            <div className="bg-surface border border-line rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-ink">{t('dashboard.practiceHistoryTitle')}</h3>
+                  <p className="text-xs text-ink-muted mt-0.5">{t('dashboard.practiceHistorySub')}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1 bg-elevated p-1 rounded-lg border border-line self-start">
+                  {(['ALL', 'PPDT', 'WAT', 'TAT', 'SRT', 'SCT'] as const).map((mod) => (
+                    <button
+                      key={mod}
+                      type="button"
+                      onClick={() => setPracticeFilter(mod)}
+                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition ${
+                        practiceFilter === mod ? 'bg-forest text-white' : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {mod}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {(() => {
+                const visibleLogs = practiceSessions.filter(
+                  (ps) => practiceFilter === 'ALL' || ps.moduleType === practiceFilter
+                );
+                if (visibleLogs.length === 0) {
+                  return (
+                    <div className="p-6 text-center text-sm text-ink-muted">
+                      {t('dashboard.noPracticeLogs')}
+                    </div>
+                  );
+                }
+                return (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-elevated/60 text-xs uppercase text-ink-muted border-b border-line">
+                        <tr>
+                          <th className="px-4 py-3 font-semibold">{t('dashboard.moduleCol')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('dashboard.sessionCol')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('dashboard.resultCol')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('dashboard.durationCol')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('dashboard.dateCol')}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {visibleLogs.map((ps) => {
+                          const mins = Math.floor((ps.durationSec || 0) / 60);
+                          const secs = (ps.durationSec || 0) % 60;
+                          return (
+                            <tr key={ps.id} className="hover:bg-elevated/40 transition">
+                              <td className="px-4 py-3">
+                                <span className="px-2 py-0.5 rounded bg-elevated border border-line text-[11px] font-mono font-bold text-accent-gold">
+                                  {ps.moduleType}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 font-medium text-ink">{ps.sessionTitle}</td>
+                              <td className="px-4 py-3 text-xs font-semibold text-accent-emerald">
+                                {ps.resultLabel}
+                              </td>
+                              <td className="px-4 py-3 text-xs font-mono text-ink-muted">
+                                {mins > 0 ? `${mins}m ${secs}s` : `${secs}s`}
+                              </td>
+                              <td className="px-4 py-3 text-xs text-ink-muted">
+                                {formatDateTime(ps.completedAt)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
             </div>
           </motion.div>
         )}
