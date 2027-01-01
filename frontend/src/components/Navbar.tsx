@@ -105,7 +105,7 @@ export const Navbar: React.FC = () => {
           <BravoLogo size="md" />
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-6" aria-label="Main navigation">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 shrink-0" aria-label="Main navigation">
             {navLinks.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
               return (
@@ -113,7 +113,7 @@ export const Navbar: React.FC = () => {
                   key={item.href}
                   href={item.href}
                   onClick={handleNavClick}
-                  className={`text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                  className={`text-[13px] font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                     isActive ? 'text-accent-gold font-semibold' : 'text-ink-secondary hover:text-ink'
                   }`}
                 >

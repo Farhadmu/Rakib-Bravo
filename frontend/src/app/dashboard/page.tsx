@@ -48,7 +48,7 @@ export default function StudentDashboardPage() {
   const { t } = useI18n();
 
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
-  const [issbView, setIssbView] = useState<IssbCourseView>('iq-nonverbal');
+  const [issbView, setIssbView] = useState<IssbCourseView>('iq-verbal');
   const [issbMenuOpen, setIssbMenuOpen] = useState(true);
   const [iqSubOpen, setIqSubOpen] = useState(true);
   const [psychSubOpen, setPsychSubOpen] = useState(false);
@@ -200,12 +200,12 @@ export default function StudentDashboardPage() {
 
   const openAttemptReview = (attemptId: string) => {
     setReviewAttemptId(attemptId);
-    setIssbView('iq-nonverbal');
+    setIssbView('iq-verbal');
     setActiveTab('issb');
   };
 
   const openIssbSection = (view: IssbCourseView) => {
-    if (view !== 'iq-nonverbal') setReviewAttemptId(null);
+    if (view !== 'iq-verbal') setReviewAttemptId(null);
     setIssbView(view);
     setActiveTab('issb');
     if (view.startsWith('iq')) setIqSubOpen(true);
@@ -455,7 +455,7 @@ export default function StudentDashboardPage() {
                       type="button"
                       onClick={() => {
                         setIqSubOpen((v) => !v);
-                        openIssbSection('iq-nonverbal');
+                        openIssbSection('iq-verbal');
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition ${
                         activeTab === 'issb' && issbView.startsWith('iq')
@@ -483,22 +483,6 @@ export default function StudentDashboardPage() {
                         >
                           <button
                             type="button"
-                            onClick={() => openIssbSection('iq-nonverbal')}
-                            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
-                              activeTab === 'issb' && issbView === 'iq-nonverbal'
-                                ? 'bg-forest text-white'
-                                : 'text-ink-muted hover:text-ink hover:bg-elevated/60'
-                            }`}
-                          >
-                            <span className="flex items-center gap-2">
-                              <Layers className="w-3.5 h-3.5" />
-                              <span>{t('dashboard.nav.nonVerbal')}</span>
-                            </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/15">10</span>
-                          </button>
-
-                          <button
-                            type="button"
                             onClick={() => openIssbSection('iq-verbal')}
                             className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
                               activeTab === 'issb' && issbView === 'iq-verbal'
@@ -509,6 +493,22 @@ export default function StudentDashboardPage() {
                             <span className="flex items-center gap-2">
                               <FileText className="w-3.5 h-3.5" />
                               <span>{t('dashboard.nav.verbal')}</span>
+                            </span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/15">17</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openIssbSection('iq-nonverbal')}
+                            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
+                              activeTab === 'issb' && issbView === 'iq-nonverbal'
+                                ? 'bg-forest text-white'
+                                : 'text-ink-muted hover:text-ink hover:bg-elevated/60'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <Layers className="w-3.5 h-3.5" />
+                              <span>{t('dashboard.nav.nonVerbal')}</span>
                             </span>
                           </button>
                         </motion.div>
@@ -689,7 +689,7 @@ export default function StudentDashboardPage() {
                 </div>
               </div>
               <button
-                onClick={() => openIssbSection('iq-nonverbal')}
+                onClick={() => openIssbSection('iq-verbal')}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-sm font-semibold transition shrink-0"
               >
                 <PlayCircle className="w-4 h-4 text-gold-400" />
@@ -741,12 +741,12 @@ export default function StudentDashboardPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <button
                   type="button"
-                  onClick={() => openIssbSection('iq-nonverbal')}
+                  onClick={() => openIssbSection('iq-verbal')}
                   className="text-left p-4 rounded-xl bg-surface border border-line hover:border-line-strong transition space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
-                      01 · {t('dashboard.nav.nonVerbal')}
+                      01 · {t('dashboard.nav.verbal')}
                     </span>
                     <Brain className="w-4 h-4 text-accent-emerald" />
                   </div>
@@ -908,7 +908,7 @@ export default function StudentDashboardPage() {
                 <div className="px-5 py-4 border-b border-line flex items-center justify-between">
                   <h3 className="text-base font-bold text-ink">{t('dashboard.testHistory')}</h3>
                   <button
-                    onClick={() => openIssbSection('iq-nonverbal')}
+                    onClick={() => openIssbSection('iq-verbal')}
                     className="text-xs text-accent-gold hover:underline font-medium"
                   >
                     {t('dashboard.viewNonVerbal')}

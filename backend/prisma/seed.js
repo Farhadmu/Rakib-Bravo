@@ -242,7 +242,7 @@ async function main() {
   const rawData = fs.readFileSync(seedDataPath, 'utf-8');
   const bankData = JSON.parse(rawData);
 
-  console.log(`📦 Seeding ${bankData.banks.length} Bravo Academy Non-Verbal IQ Question Banks...`);
+  console.log(`📦 Seeding ${bankData.banks.length} Bravo Academy Verbal IQ Level 1 Question Banks...`);
   const categoryMap = {};
   for (let bIdx = 0; bIdx < bankData.banks.length; bIdx++) {
     const bank = bankData.banks[bIdx];
@@ -251,7 +251,8 @@ async function main() {
         name: bank.title,
         slug: bank.slug,
         description: bank.description,
-        quizType: 'IQ_NONVERBAL',
+        quizType: 'IQ',
+        level: 1,
         isFree: bIdx === 0,
         order: bIdx + 1
       }
@@ -305,7 +306,69 @@ async function main() {
   for (let i = 0; i < optionRows.length; i += chunkSize) {
     await prisma.questionOption.createMany({ data: optionRows.slice(i, i + chunkSize) });
   }
-  console.log(`✅ Successfully seeded ${bankData.questions.length} authentic questions.`);
+  console.log(`✅ Successfully seeded ${bankData.questions.length} Level 1 authentic questions.`);
+
+  // 5b. Load and Seed Level 2 Verbal IQ Sets (7 deduplicated officer-grade banks, 700 Questions)
+  const level2Path = path.join(__dirname, 'bravo-iq-level2.json');
+  if (fs.existsSync(level2Path)) {
+    const level2Sets = JSON.parse(fs.readFileSync(level2Path, 'utf-8'));
+    const l2QuestionRows = [];
+    const l2OptionRows = [];
+    for (const s of level2Sets) {
+      const n = s.testNumber;
+      const cat = await prisma.examCategory.create({
+        data: {
+          name: `Level 2 · IQ Practice Test ${n}`,
+          slug: `level-2-iq-practice-test-${n}`,
+          description: `Verbal IQ Level 2 · Set ${n} (${s.questions.length} verified officer-grade reasoning, mathematics, and verbal intelligence questions)`,
+          quizType: 'IQ',
+          level: 2,
+          durationMinutes: 30,
+          isActive: true,
+          isFree: false,
+          isRestricted: false,
+          order: 100 + n
+        }
+      });
+
+      for (const q of s.questions) {
+        const qId = crypto.randomUUID();
+        const createdAt = new Date(Date.now() - (800 - n * 100 - q.num) * 1000);
+        l2QuestionRows.push({
+          id: qId,
+          questionText: q.questionText,
+          categoryId: cat.id,
+          iqSection: 'VERBAL',
+          subcategory: `Verbal IQ Level 2 · Test ${n}`,
+          difficulty: n >= 4 && n <= 5 ? 'HARD' : 'MEDIUM',
+          questionType: 'MCQ',
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation || '',
+          timeLimitSec: 30,
+          sourceInfo: `ISSB_PDF_${String(s.sourceHeader || `SET_${n}`).replace(/\s+/g, '_').toUpperCase()}`,
+          isPublished: true,
+          order: q.num,
+          createdAt,
+          updatedAt: createdAt
+        });
+        for (const opt of q.options) {
+          l2OptionRows.push({
+            id: crypto.randomUUID(),
+            questionId: qId,
+            key: opt.key,
+            text: String(opt.text)
+          });
+        }
+      }
+    }
+    for (let i = 0; i < l2QuestionRows.length; i += chunkSize) {
+      await prisma.question.createMany({ data: l2QuestionRows.slice(i, i + chunkSize) });
+    }
+    for (let i = 0; i < l2OptionRows.length; i += chunkSize) {
+      await prisma.questionOption.createMany({ data: l2OptionRows.slice(i, i + chunkSize) });
+    }
+    console.log(`✅ Successfully seeded ${level2Sets.length} Level 2 banks (${l2QuestionRows.length} verified questions).`);
+  }
 
   // 6. Create Standard Mock Exams
   const mockExams = [
@@ -425,7 +488,7 @@ async function main() {
       orderIndex: 1
     },
     {
-      question: 'Can I access the 1000+ IQ Question Bank on mobile devices?',
+      question: 'Can I access the 1,699+ IQ Question Bank on mobile devices?',
       answer: 'Yes! Bravo Academy is 100% responsive, optimized for both desktop and mobile devices with high-speed touch navigation, auto-save, and dark/light modes.',
       category: 'EXAM',
       orderIndex: 2

@@ -13,10 +13,10 @@ export const BravoLogo: React.FC<BravoLogoProps> = ({ size = 'md', showSubtitle 
   const { t } = useI18n();
 
   const iconDimensions = {
-    sm: { w: 32, h: 32 },
-    md: { w: 40, h: 40 },
-    lg: { w: 54, h: 54 },
-    xl: { w: 68, h: 68 },
+    sm: { w: 28, h: 28, cls: 'w-7 h-7' },
+    md: { w: 40, h: 40, cls: 'w-8 h-8 sm:w-10 sm:h-10' },
+    lg: { w: 54, h: 54, cls: 'w-11 h-11 sm:w-14 sm:h-14' },
+    xl: { w: 68, h: 68, cls: 'w-14 h-14 sm:w-16 sm:h-16' },
   }[size];
 
   const titleSizes = {
@@ -28,14 +28,14 @@ export const BravoLogo: React.FC<BravoLogoProps> = ({ size = 'md', showSubtitle 
 
   return (
     <Link href="/" className="inline-flex items-center gap-2 sm:gap-2.5 group select-none shrink-0">
-      <div className="relative flex items-center justify-center shrink-0">
+      <div className={`relative flex items-center justify-center shrink-0 overflow-hidden ${iconDimensions.cls}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/bravo-emblem-transparent.png"
           alt="Bravo Academy Crest"
           width={iconDimensions.w}
           height={iconDimensions.h}
-          className="relative object-contain w-7 h-7 sm:w-auto sm:h-auto transition-transform duration-200 group-hover:scale-105"
+          className="relative w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
         />
       </div>
 

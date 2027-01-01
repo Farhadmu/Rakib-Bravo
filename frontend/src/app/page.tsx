@@ -38,7 +38,7 @@ const FALLBACK_COURSES = [
     regularPrice: 7500,
     discountPrice: 4499,
     validityDays: 120,
-    features: ['10 Non-Verbal IQ Sets (999+ Q)', '30 Blurred PPDT Slides', 'WAT, TAT, SRT & SCT Suite'],
+    features: ['17 Verbal IQ Sets (Level 1 & 2)', '30 Blurred PPDT Slides', 'WAT, TAT, SRT & SCT Suite'],
   },
   {
     id: 'course-navy-bna',
@@ -103,7 +103,7 @@ const FALLBACK_FAQS = [
     id: 'faq-1',
     question: 'What is included inside the Candidate ISSB Dashboard?',
     answer:
-      'Inside your dashboard under ISSB Course, you get 10 Non-Verbal IQ sets (999+ questions), 30 blurred PPDT perception slides with 30s + 4m timers, and the complete Psychology Test suite (WAT, TAT, SRT, and Incomplete Sentence).',
+      'Inside your dashboard under ISSB Course, you get 17 Verbal IQ sets across Level 1 and Level 2 (1,699+ questions), 30 blurred PPDT perception slides with 30s + 4m timers, and the complete Psychology Test suite (WAT, TAT, SRT, and Incomplete Sentence).',
   },
   {
     id: 'faq-2',
@@ -130,7 +130,7 @@ const FALLBACK_FAQS_BN = [
     id: 'faq-bn-1',
     question: 'প্রার্থীর আইএসএসবি ড্যাশবোর্ডে কী কী অন্তর্ভুক্ত রয়েছে?',
     answer:
-      'আপনার ড্যাশবোর্ডের আইএসএসবি কোর্সের অধীনে রয়েছে ১০টি নন-ভার্বাল আইকিউ সেট (৯৯৯+ প্রশ্ন), ৩০টি ঝাপসা পিপিডিটি স্লাইড (৩০ সেকেন্ড + ৪ মিনিট টাইমারসহ) এবং পূর্ণাঙ্গ সাইকোলজি স্যুইট (WAT, TAT, SRT ও Incomplete Sentence)।',
+      'আপনার ড্যাশবোর্ডের আইএসএসবি কোর্সের অধীনে রয়েছে লেভেল ১ ও লেভেল ২ সহ ১৭টি ভার্বাল আইকিউ সেট (১,৬৯৯+ প্রশ্ন), ৩০টি ঝাপসা পিপিডিটি স্লাইড (৩০ সেকেন্ড + ৪ মিনিট টাইমারসহ) এবং পূর্ণাঙ্গ সাইকোলজি স্যুইট (WAT, TAT, SRT ও Incomplete Sentence)।',
   },
   {
     id: 'faq-bn-2',
@@ -232,7 +232,7 @@ export default function HomePage() {
   const stats = data?.stats || {
     totalStudents: 0,
     availableCourses: 0,
-    totalQuestions: 999,
+    totalQuestions: 1699,
     successfulCandidates: 0,
   };
 
@@ -306,8 +306,8 @@ export default function HomePage() {
           aria-hidden="true"
           className="
             absolute inset-0 z-[3] pointer-events-none
-            bg-gradient-to-r from-canvas/95 via-canvas/85 to-canvas/20
-            dark:from-[#090B0D]/95 dark:via-[#090B0D]/75 dark:to-[#090B0D]/20
+            bg-gradient-to-r from-canvas/[0.97] via-canvas/[0.88] to-canvas/60 sm:to-canvas/25
+            dark:from-[#090B0D]/95 dark:via-[#090B0D]/80 dark:to-[#090B0D]/45 sm:dark:to-[#090B0D]/20
           "
         />
         <div

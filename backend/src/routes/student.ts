@@ -15,11 +15,14 @@ async function buildProgressionRows(userId: string | null, isAdmin: boolean) {
     include: {
       _count: { select: { questions: true } }
     },
-    orderBy: [{ order: 'asc' }, { name: 'asc' }]
+    orderBy: [{ level: 'asc' }, { order: 'asc' }, { name: 'asc' }]
   });
 
-  // Sort naturally if order matches 0
+  // Sort by level first, then order, then numeric name
   const sortedQuizzes = [...quizzes].sort((a, b) => {
+    const la = a.level || 1;
+    const lb = b.level || 1;
+    if (la !== lb) return la - lb;
     if (a.order !== b.order) return a.order - b.order;
     return a.name.localeCompare(b.name, undefined, { numeric: true });
   });
@@ -63,21 +66,48 @@ async function buildProgressionRows(userId: string | null, isAdmin: boolean) {
     }
   }
 
+  // Compute Level 1 completion progress per quizType before assigning lock states
+  const level1TotalByType: Record<string, number> = { IQ: 0, IQ_NONVERBAL: 0, MODEL: 0 };
+  const level1DoneByType: Record<string, number> = { IQ: 0, IQ_NONVERBAL: 0, MODEL: 0 };
+  for (const quiz of sortedQuizzes) {
+    const qType = level1TotalByType[quiz.quizType] !== undefined ? quiz.quizType : 'IQ';
+    if ((quiz.level || 1) === 1) {
+      level1TotalByType[qType] += 1;
+      if (statsByQuiz.has(quiz.id)) {
+        level1DoneByType[qType] += 1;
+      }
+    }
+  }
+
   // Group by quizType so progression applies per quizType (IQ, IQ_NONVERBAL, MODEL)
   const grouped: Record<string, any[]> = { IQ: [], IQ_NONVERBAL: [], MODEL: [] };
   const prevCompletedByType: Record<string, boolean> = { IQ: true, IQ_NONVERBAL: true, MODEL: true };
   const stepByType: Record<string, number> = { IQ: 0, IQ_NONVERBAL: 0, MODEL: 0 };
+  const stepByTypeAndLevel: Record<string, number> = {};
 
   for (const quiz of sortedQuizzes) {
     const qType = grouped[quiz.quizType] ? quiz.quizType : 'IQ';
+    const quizLevel = quiz.level || 1;
     stepByType[qType] += 1;
+    const levelKey = `${qType}_${quizLevel}`;
+    stepByTypeAndLevel[levelKey] = (stepByTypeAndLevel[levelKey] || 0) + 1;
+
     const stats = statsByQuiz.get(quiz.id);
     const isCompleted = Boolean(stats);
     const isGranted = grantedIds.has(quiz.id);
     const prevDone = prevCompletedByType[qType];
 
+    const l1Total = level1TotalByType[qType] || 0;
+    const l1Done = level1DoneByType[qType] || 0;
+    const level1Completed = l1Total === 0 || l1Done >= l1Total;
+    const requiresLevel1 = quizLevel > 1 && !level1Completed;
+
     let isUnlocked = false;
-    if (isAdmin || quiz.isFree) {
+    if (isAdmin) {
+      isUnlocked = true;
+    } else if (requiresLevel1) {
+      isUnlocked = false;
+    } else if (quiz.isFree) {
       isUnlocked = true;
     } else if (quiz.isRestricted) {
       isUnlocked = isGranted;
@@ -85,10 +115,30 @@ async function buildProgressionRows(userId: string | null, isAdmin: boolean) {
       isUnlocked = isGranted || prevDone;
     }
 
+    let lockReason: 'FINISH_LEVEL_1' | 'ENROLLED_ONLY' | 'FINISH_PREV' | null = null;
+    if (!isUnlocked) {
+      if (requiresLevel1) {
+        lockReason = 'FINISH_LEVEL_1';
+      } else if (quiz.isRestricted) {
+        lockReason = 'ENROLLED_ONLY';
+      } else {
+        lockReason = 'FINISH_PREV';
+      }
+    }
+
+    const displayTitle = quiz.name.replace(/^Level\s+\d+\s*[·\-–:]\s*/i, '').trim() || quiz.name;
+
     grouped[qType].push({
-      step: stepByType[qType],
+      step: stepByTypeAndLevel[levelKey],
+      overallStep: stepByType[qType],
+      level: quizLevel,
+      level1Done: l1Done,
+      level1Total: l1Total,
+      level1Completed,
+      lockReason,
       id: quiz.id,
-      title: quiz.name,
+      title: displayTitle,
+      fullTitle: quiz.name,
       slug: quiz.slug,
       description: quiz.description,
       quizType: quiz.quizType,
@@ -367,9 +417,12 @@ router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) =>
     if (row && !row.isUnlocked) {
       return res.status(403).json({
         success: false,
-        error: row.isRestricted
-          ? 'This test is for enrolled/authorized students only.'
-          : 'Finish the previous test first — practice tests unlock in order.'
+        error:
+          row.lockReason === 'FINISH_LEVEL_1'
+            ? 'Complete all Level 1 sets first to unlock Level 2.'
+            : row.isRestricted
+            ? 'This test is for enrolled/authorized students only.'
+            : 'Finish the previous test first — practice tests unlock in order.'
       });
     }
 

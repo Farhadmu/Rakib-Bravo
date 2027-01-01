@@ -46,7 +46,7 @@ export default function IQPracticePortalPage() {
           </Link>
         </div>
 
-        <PracticeCenter user={user} trackFilter="NON_VERBAL" />
+        <PracticeCenter user={user} trackFilter="VERBAL" />
       </div>
     </div>
   );

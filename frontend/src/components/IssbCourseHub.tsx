@@ -405,7 +405,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
               type="button"
               onClick={() => {
                 tacticalAudio.playInterfaceClick();
-                onSelectView('iq-nonverbal');
+                onSelectView('iq-verbal');
               }}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 ${
                 isIqView ? 'bg-forest text-white shadow-sm' : 'text-ink-muted hover:text-ink'
@@ -456,21 +456,6 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                 type="button"
                 onClick={() => {
                   tacticalAudio.playInterfaceClick();
-                  onSelectView('iq-nonverbal');
-                }}
-                className={`px-4 py-2 rounded-lg text-xs font-bold border transition flex items-center gap-2 ${
-                  activeView === 'iq-nonverbal'
-                    ? 'bg-forest text-white border-forest'
-                    : 'bg-surface border-line text-ink-muted hover:text-ink'
-                }`}
-              >
-                <Layers className="w-4 h-4" />
-                <span>{t('dashboard.nav.nonVerbal')} (10)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  tacticalAudio.playInterfaceClick();
                   onSelectView('iq-verbal');
                 }}
                 className={`px-4 py-2 rounded-lg text-xs font-bold border transition flex items-center gap-2 ${
@@ -480,13 +465,28 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                 }`}
               >
                 <FileText className="w-4 h-4" />
-                <span>{t('dashboard.nav.verbal')}</span>
+                <span>{t('dashboard.nav.verbal')} (17)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  tacticalAudio.playInterfaceClick();
+                  onSelectView('iq-nonverbal');
+                }}
+                className={`px-4 py-2 rounded-lg text-xs font-bold border transition flex items-center gap-2 ${
+                  activeView === 'iq-nonverbal'
+                    ? 'bg-forest text-white border-forest'
+                    : 'bg-surface border-line text-ink-muted hover:text-ink'
+                }`}
+              >
+                <Layers className="w-4 h-4" />
+                <span>{t('dashboard.nav.nonVerbal')}</span>
               </button>
             </div>
 
-            {activeView === 'iq-nonverbal' ? (
+            {activeView === 'iq-verbal' ? (
               <PracticeCenter
-                trackFilter="NON_VERBAL"
+                trackFilter="VERBAL"
                 hideHeader
                 initialReviewAttemptId={initialReviewAttemptId}
                 onClearInitialReview={onClearInitialReview}
@@ -498,14 +498,14 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                 <div className="w-12 h-12 rounded-xl bg-elevated border border-line flex items-center justify-center text-accent-gold mx-auto">
                   <Brain className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-bold text-ink">{t('iq.verbalEmptyTitle')}</h3>
-                <p className="text-sm text-ink-muted max-w-md mx-auto">{t('iq.verbalEmptyBody')}</p>
+                <h3 className="text-lg font-bold text-ink">{t('iq.nonVerbalEmptyTitle')}</h3>
+                <p className="text-sm text-ink-muted max-w-md mx-auto">{t('iq.nonVerbalEmptyBody')}</p>
                 <button
                   type="button"
-                  onClick={() => onSelectView('iq-nonverbal')}
+                  onClick={() => onSelectView('iq-verbal')}
                   className="px-5 py-2.5 rounded-lg bg-forest text-white text-xs font-bold"
                 >
-                  {t('iq.goNonVerbal')}
+                  {t('iq.goVerbal')}
                 </button>
               </div>
             )}

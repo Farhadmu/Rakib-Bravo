@@ -145,6 +145,7 @@ model ExamCategory {
   slug            String            @unique
   description     String?
   quizType        String            @default("IQ") // "IQ" | "IQ_NONVERBAL" | "MODEL"
+  level           Int               @default(1) // 1 = Level 1, 2 = Level 2
   durationMinutes Int               @default(30)
   isActive        Boolean           @default(true)
   isFree          Boolean           @default(false)

@@ -1029,137 +1029,234 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
     );
   }
 
+  const renderCardList = (items: any[]) => (
+    <div
+      className={
+        viewMode === 'grid'
+          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
+          : viewMode === 'column'
+          ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
+          : 'space-y-3'
+      }
+    >
+      {items.map((row) => (
+        <div
+          key={row.id}
+          className={`rounded-xl p-5 border transition flex ${
+            viewMode === 'list'
+              ? 'flex-col sm:flex-row sm:items-center justify-between gap-4'
+              : 'flex-col justify-between gap-4'
+          } ${
+            !row.isUnlocked
+              ? 'bg-surface/60 border-line opacity-80'
+              : row.isCompleted
+              ? 'bg-surface border-accent-emerald/50'
+              : 'bg-surface border-line hover:border-line-strong'
+          }`}
+        >
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="w-7 h-7 rounded-lg bg-elevated border border-line text-ink text-xs font-bold flex items-center justify-center">
+                {row.step}
+              </span>
+              {row.isFree && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-elevated border border-line text-accent-gold">
+                  ★ {t('iq.freeBadge')}
+                </span>
+              )}
+              {row.isRestricted && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-elevated text-ink-muted">
+                  {t('iq.membersBadge')}
+                </span>
+              )}
+              {!row.isUnlocked ? (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-elevated text-ink-muted flex items-center gap-1">
+                  <Lock className="w-3 h-3" /> {t('iq.lockedBadge')}
+                </span>
+              ) : row.isCompleted ? (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-forest-soft text-accent-emerald flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" /> {t('iq.completedBadge')}
+                </span>
+              ) : null}
+            </div>
+
+            <div>
+              <h4 className="text-base font-bold text-ink">{row.title}</h4>
+              {row.description && (
+                <p className="text-xs text-ink-muted mt-1 line-clamp-2">{row.description}</p>
+              )}
+            </div>
+
+            <div className="text-xs text-ink-muted flex flex-wrap items-center gap-2.5">
+              <span>
+                {row.questionCount} {t('common.questions')}
+              </span>
+              <span>·</span>
+              <span>
+                {row.durationMinutes} {t('common.minutes')}
+              </span>
+              {row.isCompleted && (
+                <>
+                  <span>·</span>
+                  <span className="text-accent-emerald font-semibold">
+                    {t('iq.bestScore', { score: row.bestScore, total: row.bestTotal })}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!row.isUnlocked ? (
+              <div className="text-xs text-ink-muted flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" />
+                <span>
+                  {row.lockReason === 'FINISH_LEVEL_1'
+                    ? t('iq.finishLevel1Hint', {
+                        done: row.level1Done ?? 0,
+                        total: row.level1Total ?? 10,
+                      })
+                    : row.isRestricted
+                    ? t('iq.enrolledOnlyHint')
+                    : t('iq.finishPrevHint')}
+                </span>
+              </div>
+            ) : !row.isFree && !isAuthenticated ? (
+              <Link
+                href="/login"
+                className="px-4 py-2 rounded-lg bg-forest text-white text-xs font-bold"
+              >
+                {t('iq.loginToStart')}
+              </Link>
+            ) : row.isCompleted ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleOpenQuizStart(row)}
+                  className="px-4 py-2 rounded-lg bg-forest text-white text-xs font-bold"
+                >
+                  {t('iq.retake')}
+                </button>
+                {row.lastAttemptId && (
+                  <button
+                    type="button"
+                    onClick={() => openReview(row.lastAttemptId)}
+                    className="px-4 py-2 rounded-lg border border-line hover:border-line-strong text-ink-secondary hover:text-ink text-xs font-semibold"
+                  >
+                    {t('iq.review')}
+                  </button>
+                )}
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleOpenQuizStart(row)}
+                className="px-5 py-2 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold"
+              >
+                {row.isFree ? t('iq.startFree') : t('iq.start')}
+              </button>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   /* ========================================================
      VIEW 0: PRACTICE PROGRESSION LIST
      ======================================================== */
   const renderTrack = (title: string, rows: any[]) => {
     if (!rows || rows.length === 0) return null;
+
+    const level1Rows = rows.filter((r) => (r.level || 1) === 1);
+    const level2Rows = rows.filter((r) => (r.level || 1) === 2);
+    const hasLevels = level2Rows.length > 0;
+
+    if (!hasLevels) {
+      return (
+        <div className="space-y-4">
+          <h3 className="text-lg font-bold text-ink border-b border-line pb-2">{title}</h3>
+          {renderCardList(rows)}
+        </div>
+      );
+    }
+
+    const l1Done = level1Rows.filter((r) => r.isCompleted).length;
+    const l1Total = level1Rows.length;
+    const level2Unlocked = level2Rows.some((r) => r.isUnlocked);
+    const l1Pct = l1Total > 0 ? Math.round((l1Done / l1Total) * 100) : 0;
+
     return (
-      <div className="space-y-4">
-        <h3 className="text-lg font-bold text-ink border-b border-line pb-2">{title}</h3>
-        <div
-          className={
-            viewMode === 'grid'
-              ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
-              : viewMode === 'column'
-              ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
-              : 'space-y-3'
-          }
-        >
-          {rows.map((row) => (
-            <div
-              key={row.id}
-              className={`rounded-xl p-5 border transition flex ${
-                viewMode === 'list'
-                  ? 'flex-col sm:flex-row sm:items-center justify-between gap-4'
-                  : 'flex-col justify-between gap-4'
-              } ${
-                !row.isUnlocked
-                  ? 'bg-surface/60 border-line opacity-80'
-                  : row.isCompleted
-                  ? 'bg-surface border-accent-emerald/50'
-                  : 'bg-surface border-line hover:border-line-strong'
-              }`}
-            >
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-7 h-7 rounded-lg bg-elevated border border-line text-ink text-xs font-bold flex items-center justify-center">
-                    {row.step}
-                  </span>
-                  {row.isFree && (
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-elevated border border-line text-accent-gold">
-                      ★ {t('iq.freeBadge')}
-                    </span>
-                  )}
-                  {row.isRestricted && (
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-elevated text-ink-muted">
-                      {t('iq.membersBadge')}
-                    </span>
-                  )}
-                  {!row.isUnlocked ? (
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-elevated text-ink-muted flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> {t('iq.lockedBadge')}
-                    </span>
-                  ) : row.isCompleted ? (
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-forest-soft text-accent-emerald flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> {t('iq.completedBadge')}
-                    </span>
-                  ) : null}
-                </div>
-
-                <div>
-                  <h4 className="text-base font-bold text-ink">{row.title}</h4>
-                  {row.description && (
-                    <p className="text-xs text-ink-muted mt-1 line-clamp-2">{row.description}</p>
-                  )}
-                </div>
-
-                <div className="text-xs text-ink-muted flex flex-wrap items-center gap-2.5">
-                  <span>
-                    {row.questionCount} {t('common.questions')}
-                  </span>
-                  <span>·</span>
-                  <span>
-                    {row.durationMinutes} {t('common.minutes')}
-                  </span>
-                  {row.isCompleted && (
-                    <>
-                      <span>·</span>
-                      <span className="text-accent-emerald font-semibold">
-                        {t('iq.bestScore', { score: row.bestScore, total: row.bestTotal })}
-                      </span>
-                    </>
-                  )}
-                </div>
+      <div className="space-y-8">
+        {/* Level 1 Section */}
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-line pb-3">
+            <div>
+              <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-accent-emerald">
+                LEVEL 01 · FOUNDATION
               </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {!row.isUnlocked ? (
-                  <div className="text-xs text-ink-muted flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>
-                      {row.isRestricted ? t('iq.enrolledOnlyHint') : t('iq.finishPrevHint')}
-                    </span>
-                  </div>
-                ) : !row.isFree && !isAuthenticated ? (
-                  <Link
-                    href="/login"
-                    className="px-4 py-2 rounded-lg bg-forest text-white text-xs font-bold"
-                  >
-                    {t('iq.loginToStart')}
-                  </Link>
-                ) : row.isCompleted ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenQuizStart(row)}
-                      className="px-4 py-2 rounded-lg bg-forest text-white text-xs font-bold"
-                    >
-                      {t('iq.retake')}
-                    </button>
-                    {row.lastAttemptId && (
-                      <button
-                        type="button"
-                        onClick={() => openReview(row.lastAttemptId)}
-                        className="px-4 py-2 rounded-lg border border-line hover:border-line-strong text-ink-secondary hover:text-ink text-xs font-semibold"
-                      >
-                        {t('iq.review')}
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleOpenQuizStart(row)}
-                    className="px-5 py-2 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold"
-                  >
-                    {row.isFree ? t('iq.startFree') : t('iq.start')}
-                  </button>
-                )}
+              <h3 className="text-lg sm:text-xl font-bold text-ink mt-0.5">{t('iq.level1Title')}</h3>
+              <p className="text-xs text-ink-muted mt-0.5">{t('iq.level1Subtitle')}</p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="text-right">
+                <div className="text-xs font-semibold text-ink">
+                  {t('iq.levelProgress', { done: l1Done, total: l1Total })}
+                </div>
+                <div className="w-36 h-1.5 rounded-full bg-elevated overflow-hidden mt-1 border border-line">
+                  <div
+                    className="h-full bg-accent-emerald transition-all duration-300"
+                    style={{ width: `${l1Pct}%` }}
+                  />
+                </div>
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+          {renderCardList(level1Rows)}
+        </section>
+
+        {/* Level 2 Section */}
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-line pb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-accent-gold">
+                  LEVEL 02 · OFFICER SERIES
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                    level2Unlocked
+                      ? 'bg-forest-soft border-accent-emerald/40 text-accent-emerald'
+                      : 'bg-elevated border-line text-ink-muted'
+                  }`}
+                >
+                  {level2Unlocked ? (
+                    <>
+                      <CheckCircle2 className="w-3 h-3" /> {t('iq.level2UnlockedBadge')}
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-3 h-3" /> {t('iq.level2LockedBadge')}
+                    </>
+                  )}
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-ink mt-1">{t('iq.level2Title')}</h3>
+              <p className="text-xs text-ink-muted mt-0.5">{t('iq.level2Subtitle')}</p>
+            </div>
+          </div>
+
+          {!level2Unlocked && (
+            <div className="rounded-xl p-4 bg-elevated/70 border border-line-strong flex items-start sm:items-center gap-3 text-xs sm:text-sm text-ink-secondary">
+              <div className="w-8 h-8 rounded-lg bg-surface border border-line flex items-center justify-center text-accent-gold shrink-0">
+                <Lock className="w-4 h-4" />
+              </div>
+              <span>{t('iq.level2LockedBanner', { done: l1Done, total: l1Total })}</span>
+            </div>
+          )}
+
+          {renderCardList(level2Rows)}
+        </section>
       </div>
     );
   };
