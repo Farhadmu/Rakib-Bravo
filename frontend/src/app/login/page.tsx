@@ -116,7 +116,7 @@ function LoginContent() {
     setError('');
   };
 
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP || '8801711223344';
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP || '8801979486096';
   const recoveryEmailParam = email.trim() ? ` (${email.trim()})` : '';
   const recoveryWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     `Assalamu Alaikum Bravo Academy Command Desk, I need password recovery assistance for my candidate account${recoveryEmailParam}.`
@@ -336,7 +336,7 @@ function LoginContent() {
 
               <div className="p-3 rounded-lg bg-surface border border-line flex items-center gap-2.5 text-xs font-mono text-ink-secondary">
                 <Phone className="w-4 h-4 text-accent-emerald shrink-0" />
-                <span>Command Desk: +880 1711-223344</span>
+                <span>WhatsApp Help: +880 1979-486096</span>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2.5 pt-1">

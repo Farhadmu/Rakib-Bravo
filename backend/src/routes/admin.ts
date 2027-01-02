@@ -1,6 +1,12 @@
-import { Router, Request, Response } from 'express';
+import express, { Router, Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
 import prisma, { containsInsensitive } from '../lib/prisma';
 import { extractAuthUser, hashPassword } from '../lib/auth';
+import crypto from 'crypto';
+
+const GALLERY_UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'gallery');
+fs.mkdirSync(GALLERY_UPLOAD_DIR, { recursive: true });
 
 const router = Router();
 
@@ -1781,8 +1787,54 @@ router.delete('/notices/:id', async (req: Request, res: Response) => {
 });
 
 // ========================================================
-// GALLERY ADMIN CRUD
+// GALLERY ADMIN CRUD + DIRECT IMAGE FILE UPLOAD
 // ========================================================
+const GALLERY_MIME_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+router.post(
+  '/gallery/upload',
+  express.raw({ type: ['image/*'], limit: '15mb' }),
+  async (req: Request, res: Response) => {
+    try {
+      const auth = requireAdmin(req, res);
+      if (!auth) return;
+
+      const rawMime = String(req.headers['content-type'] || '')
+        .split(';')[0]
+        .trim()
+        .toLowerCase();
+      const ext = GALLERY_MIME_EXT[rawMime];
+      if (!ext) {
+        return res.status(400).json({
+          success: false,
+          error: 'Unsupported image format. Please upload JPG, PNG, or WebP (max 15MB).'
+        });
+      }
+
+      const buf = req.body as Buffer;
+      if (!Buffer.isBuffer(buf) || buf.length === 0) {
+        return res.status(400).json({ success: false, error: 'Empty image file.' });
+      }
+
+      const fileName = `${crypto.randomUUID()}.${ext}`;
+      const fullPath = path.join(GALLERY_UPLOAD_DIR, fileName);
+      await fs.promises.writeFile(fullPath, buf);
+
+      return res.status(201).json({
+        success: true,
+        imageUrl: `/api/uploads/gallery/${fileName}`
+      });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err.message });
+    }
+  }
+);
+
 router.get('/gallery', async (req: Request, res: Response) => {
   try {
     const auth = requireAdmin(req, res);

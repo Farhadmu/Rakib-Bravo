@@ -68,16 +68,15 @@ export const ThemeLangControls: React.FC<ThemeLangControlsProps> = ({
           onClick={cycleTheme}
           title={`${t('common.theme.label')}: ${t(`common.theme.${theme}`)}`}
           aria-label={`${t('common.theme.label')}: ${t(`common.theme.${theme}`)}`}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-elevated border border-line hover:border-line-strong text-ink text-xs font-medium transition"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-elevated border border-line hover:border-line-strong text-ink transition shrink-0"
         >
           {theme === 'light' ? (
-            <Sun className="w-3.5 h-3.5 text-accent-gold" />
+            <Sun className="w-4 h-4 text-accent-gold" />
           ) : theme === 'dark' ? (
-            <Moon className="w-3.5 h-3.5 text-accent-gold" />
+            <Moon className="w-4 h-4 text-accent-gold" />
           ) : (
-            <Monitor className="w-3.5 h-3.5 text-accent-gold" />
+            <Monitor className="w-4 h-4 text-accent-gold" />
           )}
-          <span className="hidden xl:inline text-[11px]">{t(`common.theme.${theme}`)}</span>
         </button>
       ) : (
         <div

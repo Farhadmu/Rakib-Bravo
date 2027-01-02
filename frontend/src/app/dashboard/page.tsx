@@ -767,7 +767,7 @@ export default function StudentDashboardPage() {
                             : 'bg-elevated text-accent-gold'
                         }`}
                       >
-                        25
+                        40
                       </span>
                     )}
                   </button>

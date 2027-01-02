@@ -115,12 +115,14 @@ export const Navbar: React.FC = () => {
           : 'bg-canvas/85 backdrop-blur-sm border-b border-line py-2.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 h-12">
-          <BravoLogo size="md" />
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 xl:px-8">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 h-12">
+          <div className="shrink-0">
+            <BravoLogo size="md" />
+          </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 shrink-0" aria-label="Main navigation">
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-5 shrink-0" aria-label="Main navigation">
             {navLinks.map((item) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
               return (
@@ -128,20 +130,23 @@ export const Navbar: React.FC = () => {
                   key={item.href}
                   href={item.href}
                   onClick={handleNavClick}
-                  className={`text-[13px] font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  className={`relative py-1 text-xs xl:text-[13px] font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                     isActive ? 'text-accent-gold font-semibold' : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
-                  {item.dot && <span className="w-1.5 h-1.5 rounded-full bg-accent-crimson" />}
+                  {item.dot && <span className="w-1.5 h-1.5 rounded-full bg-accent-crimson shrink-0" />}
                   <span>{item.label}</span>
+                  {isActive && (
+                    <span className="absolute -bottom-0.5 inset-x-0 h-[2px] rounded-full bg-accent-goldBg" />
+                  )}
                 </Link>
               );
             })}
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:block">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden sm:flex items-center shrink-0">
               <ThemeLangControls compact />
             </div>
 

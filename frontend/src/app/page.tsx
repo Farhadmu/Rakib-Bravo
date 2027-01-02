@@ -20,6 +20,7 @@ import {
   Eye,
   Zap,
   Layers,
+  Facebook,
 } from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
 import { useI18n } from '@/lib/i18n';
@@ -374,6 +375,16 @@ export default function HomePage() {
                 <span>{t('home.ctaFreeTest')}</span>
                 <ChevronRight className="w-4 h-4 text-accent-gold" />
               </Link>
+              <a
+                href={cms.facebookLink || 'https://www.facebook.com/share/1bsgnmdu2m/'}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleSound}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded bg-[#1877F2]/15 hover:bg-[#1877F2]/25 border border-[#1877F2]/40 text-ink dark:text-white font-bold uppercase tracking-wider text-xs sm:text-sm transition-colors backdrop-blur-md"
+              >
+                <Facebook className="w-4 h-4 text-[#1877F2]" />
+                <span>{lang === 'bn' ? 'ফেসবুক পেজ' : 'Facebook Page'}</span>
+              </a>
             </div>
           </motion.div>
         </div>
@@ -385,7 +396,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-center text-center sm:text-left">
             {[
               { value: `${stats.totalQuestions}+`, label: t('home.statsSection.questions') },
-              { value: '25', label: t('home.metrics.ppdtSlides') },
+              { value: '40', label: t('home.metrics.ppdtSlides') },
               { value: '4', label: t('home.metrics.psychSuites') },
               {
                 value: `${stats.successfulCandidates > 0 ? stats.successfulCandidates : 3}+`,

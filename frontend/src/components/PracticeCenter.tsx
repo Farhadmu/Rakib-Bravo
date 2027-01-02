@@ -68,6 +68,11 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
 
   const [reviewMeta, setReviewMeta] = useState<any | null>(null);
   const [reviewItems, setReviewItems] = useState<any[]>([]);
+  const [nvZoom, setNvZoom] = useState<{ active: boolean; x: number; y: number }>({
+    active: false,
+    x: 50,
+    y: 50,
+  });
 
   const fetchPractice = useCallback(async () => {
     setLoading(true);
@@ -432,7 +437,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
   const iqAllowed = Boolean(hasIqAccess || (user && (user.role === 'ADMIN' || user.iqAccess)));
 
   if (!iqAllowed) {
-    const whatsappNum = process.env.NEXT_PUBLIC_WHATSAPP || '8801711223344';
+    const whatsappNum = process.env.NEXT_PUBLIC_WHATSAPP || '8801979486096';
     const waText = user
       ? `Assalamu Alaikum Bravo Academy Admin, I registered with ${user.email} (${user.phone || 'no phone'}). Please approve my ISSB IQ Course access.`
       : 'Assalamu Alaikum Bravo Academy Admin, I need access to the ISSB IQ Course.';
@@ -655,13 +660,30 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                     <p className="text-xs font-medium text-ink-secondary leading-snug">
                       {currentQ.questionText}
                     </p>
-                    <div className="flex-1 flex items-center justify-center bg-white rounded-lg border border-line-strong p-1.5 min-h-[200px]">
+                    <div
+                      onMouseEnter={() => setNvZoom((z) => ({ ...z, active: true }))}
+                      onMouseLeave={() => setNvZoom({ active: false, x: 50, y: 50 })}
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                        const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                        setNvZoom({ active: true, x, y });
+                      }}
+                      className="group relative flex-1 flex items-center justify-center bg-white rounded-lg border border-line-strong p-1.5 min-h-[200px] overflow-hidden cursor-zoom-in"
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={currentQ.imageUrl}
                         alt="Question diagram"
-                        className="max-h-[42vh] md:max-h-[50vh] w-full object-contain"
+                        style={{
+                          transformOrigin: `${nvZoom.x}% ${nvZoom.y}%`,
+                          transform: nvZoom.active ? 'scale(1.42)' : 'scale(1)',
+                        }}
+                        className="max-h-[42vh] md:max-h-[50vh] w-full object-contain transition-transform duration-200 ease-out will-change-transform"
                       />
+                      <span className="pointer-events-none absolute bottom-1.5 right-2 px-2 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono tracking-wider opacity-75 group-hover:opacity-0 transition-opacity">
+                        Hover to zoom
+                      </span>
                     </div>
                   </div>
 

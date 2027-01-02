@@ -48,8 +48,8 @@ function CheckoutContent() {
   const [submittedData, setSubmittedData] = useState<any | null>(null);
 
   const OFFICIAL_NUMBERS = {
-    BKASH: '01711-223344',
-    NAGAD: '01711-223344',
+    BKASH: '01979-486096',
+    NAGAD: '01979-486096',
   };
 
   useEffect(() => {

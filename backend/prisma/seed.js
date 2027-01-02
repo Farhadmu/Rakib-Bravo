@@ -474,7 +474,9 @@ async function main() {
       primaryCtaLink: '/exam/iq',
       secondaryCtaText: 'EXPLORE COURSES',
       secondaryCtaLink: '/courses',
-      announcementText: '🔥 New Batch for 93 BMA Long Course & 84 BAFA Course is Now Open!'
+      announcementText: '🔥 New Batch for 93 BMA Long Course & 84 BAFA Course is Now Open!',
+      whatsappNumber: '+880 1979-486096',
+      facebookLink: 'https://www.facebook.com/share/1bsgnmdu2m/'
     }
   });
 
@@ -518,7 +520,7 @@ async function main() {
       candidateName: 'Sub-Lieutenant S. M. Rayhan',
       forceSelected: 'Bangladesh Navy',
       cadetCourse: 'BNA 2024A Batch',
-      reviewText: 'The maritime reasoning scenarios and full 4-day ISSB mock simulation gave me the exact atmosphere of the real board at Dhaka Cantonment. Highly recommended for every serious defense aspirant.',
+      reviewText: 'The maritime reasoning scenarios and full 4-day ISSB mock simulation gave me the exact atmosphere of the real board. Our Farmgate classes kept our discipline locked in.',
       rating: 5,
       avatarUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=200'
     },

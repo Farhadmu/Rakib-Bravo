@@ -32,7 +32,9 @@ import {
   Clock,
   GraduationCap,
   Eye,
-  EyeOff
+  EyeOff,
+  Camera,
+  Upload
 } from 'lucide-react';
 
 type AdminTab =
@@ -47,7 +49,8 @@ type AdminTab =
   | 'settings'
   | 'security'
   | 'notifications'
-  | 'notices';
+  | 'notices'
+  | 'gallery';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -286,6 +289,17 @@ export default function AdminDashboardPage() {
   });
   const [noticeSaving, setNoticeSaving] = useState(false);
 
+  // Gallery Manager
+  const [galleryList, setGalleryList] = useState<any[]>([]);
+  const [galleryForm, setGalleryForm] = useState({
+    title: '',
+    caption: '',
+    category: 'ACADEMY',
+    imageUrl: ''
+  });
+  const [galleryUploading, setGalleryUploading] = useState(false);
+  const [gallerySaving, setGallerySaving] = useState(false);
+
   // Security & Devices
   const [devices, setDevices] = useState<any[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
@@ -326,6 +340,12 @@ export default function AdminDashboardPage() {
     const res = await fetch('/api/admin/notices', { credentials: 'include' });
     const data = await res.json();
     if (data.success) setNoticeList(data.notices || []);
+  }, []);
+
+  const loadGallery = useCallback(async () => {
+    const res = await fetch('/api/admin/gallery', { credentials: 'include' });
+    const data = await res.json();
+    if (data.success) setGalleryList(data.items || []);
   }, []);
 
   const loadStudents = useCallback(async () => {
@@ -497,6 +517,7 @@ export default function AdminDashboardPage() {
     }
     if (activeTab === 'notifications') loadNotifications();
     if (activeTab === 'notices') loadNotices();
+    if (activeTab === 'gallery') loadGallery();
     if (activeTab === 'security') loadSecurity();
   }, [
     adminUser,
@@ -514,6 +535,7 @@ export default function AdminDashboardPage() {
     loadCmsAll,
     loadNotifications,
     loadNotices,
+    loadGallery,
     loadSecurity
   ]);
 
@@ -1185,6 +1207,7 @@ export default function AdminDashboardPage() {
       badge: stats.unresolvedAlerts > 0 ? stats.unresolvedAlerts : undefined
     },
     { key: 'notices', label: 'Notice Board (Broadcast)', icon: <FileText className="w-4 h-4" /> },
+    { key: 'gallery', label: 'Gallery Manager', icon: <Camera className="w-4 h-4" /> },
     { key: 'notifications', label: 'Notifications & Receipts', icon: <Bell className="w-4 h-4" /> }
   ];
 
@@ -3839,6 +3862,196 @@ export default function AdminDashboardPage() {
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* GALLERY MANAGER (ADMIN UPLOAD & CURATE /gallery) */}
+        {activeTab === 'gallery' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-white">Academy Gallery Manager</h2>
+                <p className="text-sm text-slate-400">
+                  Upload campus, training, Army, Navy &amp; Air Force photographs directly to the public /gallery page.
+                </p>
+              </div>
+              <Link
+                href="/gallery"
+                target="_blank"
+                className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-400 border border-slate-700"
+              >
+                Open Public /gallery →
+              </Link>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!galleryForm.imageUrl.trim()) {
+                  showToast('error', 'Please upload an image file or provide an image URL first.');
+                  return;
+                }
+                setGallerySaving(true);
+                try {
+                  const res = await fetch('/api/admin/gallery', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(galleryForm)
+                  });
+                  const data = await res.json();
+                  if (data.success) {
+                    showToast('success', 'Photo published to Gallery!');
+                    setGalleryForm({ title: '', caption: '', category: 'ACADEMY', imageUrl: '' });
+                    loadGallery();
+                  } else {
+                    showToast('error', data.error || 'Failed to add gallery photo.');
+                  }
+                } finally {
+                  setGallerySaving(false);
+                }
+              }}
+              className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 max-w-2xl"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-400">Photo Title</label>
+                  <input
+                    required
+                    value={galleryForm.title}
+                    onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })}
+                    placeholder="e.g. Farmgate Campus Command Orientation"
+                    className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-400">Category</label>
+                  <select
+                    value={galleryForm.category}
+                    onChange={(e) => setGalleryForm({ ...galleryForm, category: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
+                  >
+                    <option value="ACADEMY">ACADEMY</option>
+                    <option value="ARMY">ARMY</option>
+                    <option value="NAVY">NAVY</option>
+                    <option value="AIR_FORCE">AIR_FORCE</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-400">Caption (Optional)</label>
+                <input
+                  value={galleryForm.caption}
+                  onChange={(e) => setGalleryForm({ ...galleryForm, caption: e.target.value })}
+                  placeholder="Short description shown under the photo..."
+                  className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-400 block">
+                  Upload Image File (JPG, PNG, WebP · max 15MB)
+                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer transition">
+                    <Upload className="w-4 h-4" />
+                    <span>{galleryUploading ? 'Uploading image...' : 'Choose Image from Device'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      disabled={galleryUploading}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setGalleryUploading(true);
+                        try {
+                          const res = await fetch('/api/admin/gallery/upload', {
+                            method: 'POST',
+                            credentials: 'include',
+                            headers: { 'Content-Type': file.type || 'image/jpeg' },
+                            body: file
+                          });
+                          const data = await res.json();
+                          if (data.success && data.imageUrl) {
+                            setGalleryForm((prev) => ({ ...prev, imageUrl: data.imageUrl }));
+                            showToast('success', 'Image uploaded! Fill title and click Publish.');
+                          } else {
+                            showToast('error', data.error || 'Upload failed.');
+                          }
+                        } catch {
+                          showToast('error', 'Network error uploading photo.');
+                        } finally {
+                          setGalleryUploading(false);
+                        }
+                      }}
+                    />
+                  </label>
+                  <input
+                    value={galleryForm.imageUrl}
+                    onChange={(e) => setGalleryForm({ ...galleryForm, imageUrl: e.target.value })}
+                    placeholder="Or paste /images/... or https://... URL"
+                    className="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+                {galleryForm.imageUrl && (
+                  <div className="mt-2 rounded-lg overflow-hidden border border-slate-700 bg-black max-w-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={galleryForm.imageUrl} alt="Upload preview" className="w-full h-36 object-cover" />
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={gallerySaving || galleryUploading}
+                  className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50"
+                >
+                  {gallerySaving ? 'Publishing...' : 'Publish Photo to Gallery'}
+                </button>
+              </div>
+            </form>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {galleryList.length === 0 ? (
+                <div className="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-sm text-slate-400">
+                  No gallery items yet. Upload your first photo above.
+                </div>
+              ) : (
+                galleryList.map((item) => (
+                  <div key={item.id} className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+                    <div className="relative h-44 bg-black">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/75 text-amber-400 text-[10px] font-mono font-bold uppercase">
+                        {item.category}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!confirm('Delete this gallery photo?')) return;
+                          await fetch(`/api/admin/gallery/${item.id}`, {
+                            method: 'DELETE',
+                            credentials: 'include'
+                          });
+                          loadGallery();
+                        }}
+                        className="absolute top-2.5 right-2.5 p-1.5 rounded bg-black/75 text-red-400 hover:bg-red-600 hover:text-white transition"
+                        title="Delete photo"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="p-3.5 space-y-1">
+                      <h3 className="text-sm font-bold text-white truncate">{item.title}</h3>
+                      {item.caption && <p className="text-xs text-slate-400 line-clamp-2">{item.caption}</p>}
                     </div>
                   </div>
                 ))

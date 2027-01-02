@@ -249,6 +249,156 @@
       "tips": "Emphasize calm wind judgment, communication with rear support, and decisive containment.",
       "difficulty": "HARD",
       "orderIndex": 25
+    },
+    {
+      "title": "Foggy Railway Crossing Grain Cart",
+      "imageUrl": "/images/ppdt/ppdt-26.jpg",
+      "description": "At twilight fog near an unmanned rail crossing, two men argue beside a jammed grain handcart on the track while a youth runs gesturing toward a distant locomotive light.",
+      "characterHints": "[{\"age\": 22, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Alert Youth\"}, {\"age\": 35, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Cart Puller\"}, {\"age\": 40, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Helper\"}, {\"age\": 55, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Bystander\"}]",
+      "modelStory": "Returning home near sunset, mechanical apprenticeTariq spotted a loaded handcart wedged on the unmanned tracks just as an express horn echoed through fog. Stopping the argument immediately, he had bystanders unlash half the sacks to lighten the axle, coordinated everyone to heave the frame clear, warned the trackman upstream, and prevented a derailment seconds before the train passed.",
+      "tips": "Ambiguous crisis with panicked bystanders—show rapid triage (unload weight + clear tracks) without superhuman feats.",
+      "difficulty": "HARD",
+      "orderIndex": 26
+    },
+    {
+      "title": "Stormy River Ghat Medical Boat",
+      "imageUrl": "/images/ppdt/ppdt-27.jpg",
+      "description": "Rain lashes a rural ferry ghat at dusk as three anxious travelers with an elderly patient on a bamboo stretcher negotiate beside a crowded wooden boat.",
+      "characterHints": "[{\"age\": 24, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Caregiver\"}, {\"age\": 44, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Boatman\"}, {\"age\": 66, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Patient\"}]",
+      "modelStory": "Taking his grandfather for urgent cardiac care during squally dusk, Arif realized the regular ferry was already overloaded for safe crossing. Rather than forcing onto an unsafe hull, he requested healthy non-emergency passengers to await the engine trawler arriving ten minutes behind, fitted life jackets for the patient and nurse, and reached the upazila clinic safely.",
+      "tips": "Avoid overloading an unsafe boat—balance urgency with maritime safety judgment.",
+      "difficulty": "HARD",
+      "orderIndex": 27
+    },
+    {
+      "title": "Night Hospital Corridor Diagnosis",
+      "imageUrl": "/images/ppdt/ppdt-28.jpg",
+      "description": "Inside a dimly lit hospital hallway late at night, a tense young man holding X-ray films confers earnestly with an exhausted doctor while an elderly woman waits silently on a steel bench.",
+      "characterHints": "[{\"age\": 25, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Son\"}, {\"age\": 38, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Doctor\"}, {\"age\": 60, \"sex\": \"F\", \"mood\": \"-\", \"role\": \"Patient\"}]",
+      "modelStory": "When his mother's late-night trauma films showed a hairline pelvic fracture requiring specialized fixation not available locally, Imran consulted the duty registrar calmly. Recording every referral parameter cleanly, arranging ambulance oxygen and hospital pre-admission by phone, and keeping his mother reassuringly informed, he ensured seamless surgical care by dawn.",
+      "tips": "Do not blame hospital staff—demonstrate composure, clear medical coordination, and filial responsibility.",
+      "difficulty": "HARD",
+      "orderIndex": 28
+    },
+    {
+      "title": "Cyclone-Damaged Village Schoolroom",
+      "imageUrl": "/images/ppdt/ppdt-29.jpg",
+      "description": "Morning mist filters into a village classroom with torn tin roofing where a teacher and three older students inspect soaked books and tilted wooden desks.",
+      "characterHints": "[{\"age\": 48, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Headmaster\"}, {\"age\": 18, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Senior Student\"}, {\"age\": 17, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Student\"}]",
+      "modelStory": "After a night squall ripped off two tin sheets above the Grade 10 exam room, senior student Nabil arrived early with neighbors carrying tarpaulin sheets and rope. Separating salvageable library books to dry in the courtyard, shifting undamaged benches into the adjacent veranda, and lodging an emergency union council repair request, classes resumed smoothly the same morning.",
+      "tips": "Strong leadership turns post-disaster gloom into organized community continuity.",
+      "difficulty": "HARD",
+      "orderIndex": 29
+    },
+    {
+      "title": "Flooded Foundation Shuttering Audit",
+      "imageUrl": "/images/ppdt/ppdt-30.jpg",
+      "description": "At misty sunrise amid bamboo scaffolding, an engineer with blueprints speaks firmly to two helmeted masons beside a flooded excavation pit where timber bracing has shifted.",
+      "characterHints": "[{\"age\": 26, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Site Engineer\"}, {\"age\": 35, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Head Mason\"}, {\"age\": 29, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Worker\"}]",
+      "modelStory": "Overnight rain seeped into a basement trench, tilting timber shuttering hours before a scheduled concrete pour. Rather than rushing the pour under contractor pressure, junior site engineer Tanvir ordered an immediate hold, brought in two dewatering pumps, re-plumbed steel props with the senior mason, and documented safe verification before casting.",
+      "tips": "Show professional integrity and engineering safety over shortcut deadlines.",
+      "difficulty": "HARD",
+      "orderIndex": 30
+    },
+    {
+      "title": "Foggy Highway Produce Spill & Crash",
+      "imageUrl": "/images/ppdt/ppdt-31.jpg",
+      "description": "In dense morning highway mist, a motorcycle lies overturned beside scattered crates while an injured rider grips his shoulder and three passersby crouch and scan opposite directions.",
+      "characterHints": "[{\"age\": 24, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Rider\"}, {\"age\": 27, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Rescuer\"}, {\"age\": 48, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Cyclist\"}]",
+      "modelStory": "Witnessing a delivery rider skid on oil-slick asphalt in thick fog, commuter Farhan halted safely upstream and placed bright cloth warning markers 50 yards back to stop oncoming trucks. Stabilizing the rider's suspected collarbone fracture in a sling, flagging down a passing clinic van, and securing the spilled vendor crates with a witness list protected both life and livelihood.",
+      "tips": "Scene safety (securing oncoming foggy traffic first!) separates sharp candidates in road accident slides.",
+      "difficulty": "HARD",
+      "orderIndex": 31
+    },
+    {
+      "title": "Exam Hall Threshold Identity Dispute",
+      "imageUrl": "/images/ppdt/ppdt-32.jpg",
+      "description": "Outside an arched university corridor, two invigilators scrutinize documents with a tense examinee while fellow students glance back nervously.",
+      "characterHints": "[{\"age\": 21, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Examinee\"}, {\"age\": 45, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Invigilator\"}, {\"age\": 34, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Proctor\"}]",
+      "modelStory": "When a spelling discrepancy between Safwan's national ID and admit slip risked barring him from an admission test, he avoided argument and politely requested verification against the registrar's digital photo roster. Providing his verified institution ID and signing the provisional verification undertaking calmly allowed him inside within five minutes.",
+      "tips": "Do not portray authorities as corrupt—resolve bureaucratic friction constructively through procedure.",
+      "difficulty": "HARD",
+      "orderIndex": 32
+    },
+    {
+      "title": "Nocturnal Pond Rope Rescue",
+      "imageUrl": "/images/ppdt/ppdt-33.jpg",
+      "description": "Under lantern glow and drifting mist along a slippery mud bank, four villagers grip coiled rope and bamboo poles peering into dark pond ripples.",
+      "characterHints": "[{\"age\": 25, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Lead Rescuer\"}, {\"age\": 32, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Helper\"}, {\"age\": 45, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Witness\"}]",
+      "modelStory": "Hearing cries near the village tank at night after a child slipped off a wet ghat step chasing a calf, Rashed stopped panicked onlookers from diving blindly into deep weeds. Shining focused torch beams across the ripples, anchoring a human chain on dry turf, and extending a linked bamboo pole with a rope loop pulled both safely ashore for warming first aid.",
+      "tips": "Highlight controlled reach-throw rescue discipline rather than reckless heroic plunging.",
+      "difficulty": "HARD",
+      "orderIndex": 33
+    },
+    {
+      "title": "Solar Grid Wiring Fault Check",
+      "imageUrl": "/images/ppdt/ppdt-34.jpg",
+      "description": "Across sprawling rows of solar panels under brooding clouds, a lone helmeted technician crouches urgently inspecting junction cabling between arrays.",
+      "characterHints": "[{\"age\": 28, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Field Technician\"}]",
+      "modelStory": "During a sudden pre-monsoon voltage drop across a rural mini-grid, field engineer Kamrul isolated the affected sector before inspecting weather-sealed junction boxes along Sector 4. Identifying moisture ingress in a cracked conduit seal, he logged GPS fault coordinates, bypassed clean strings to restore village clinic power, and replaced the damaged coupler.",
+      "tips": "Even single-character technical scenes show systematic isolation, safety gear, and community impact.",
+      "difficulty": "HARD",
+      "orderIndex": 34
+    },
+    {
+      "title": "High Ridge Fog & Narrow Trail Hazard",
+      "imageUrl": "/images/ppdt/ppdt-35.jpg",
+      "description": "Along a sheer cliff-side mountain footpath disappearing into dense cloud, two trekkers carrying packs pause cautiously along exposed rocky terrain.",
+      "characterHints": "[{\"age\": 23, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Lead Trekker\"}, {\"age\": 22, \"sex\": \"F\", \"mood\": \"0\", \"role\": \"Partner\"}]",
+      "modelStory": "Caught by fast-moving ridge fog above 3,000 meters with visibility dropping to ten paces, lead trekker Hasan halted his partner on a sheltered rock ledge rather than pushing blindly across loose scree. Checking compass bearings and elevation against their map, pacing slowly between cairn markers, and alerting ranger shelter on VHF radio guided both down safely.",
+      "tips": "Restraint and navigation discipline under poor visibility demonstrate mature tactical judgment.",
+      "difficulty": "HARD",
+      "orderIndex": 35
+    },
+    {
+      "title": "Riverbank Jute Scale Weight Dispute",
+      "imageUrl": "/images/ppdt/ppdt-36.jpg",
+      "description": "At misty dawn beside stacked burlap sacks and a hanging beam scale, a young grower negotiates firmly with two older traders while a woman holding an umbrella stands aside.",
+      "characterHints": "[{\"age\": 24, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Young Grower\"}, {\"age\": 50, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Middleman\"}, {\"age\": 42, \"sex\": \"F\", \"mood\": \"0\", \"role\": \"Observer\"}]",
+      "modelStory": "Noticing moisture deduction claims far exceeding actual dampness on his family's harvest sacks, agricultural graduate Mahin proposed testing a standardized 10-kg calibrated block from the union market committee on the beam scale. Establishing fair moisture grading transparently in front of co-op members earned proper payment for all neighboring growers.",
+      "tips": "Avoid physical confrontation in trade disputes—resolve with verifiable calibration and calm negotiation.",
+      "difficulty": "HARD",
+      "orderIndex": 36
+    },
+    {
+      "title": "Cyclone Shelter Rooftop Ration Distribution",
+      "imageUrl": "/images/ppdt/ppdt-37.jpg",
+      "description": "On a rain-drenched rooftop shelter stairwell, a young volunteer hands dry parcels and blankets to a tense mother, child, and elderly grandfather.",
+      "characterHints": "[{\"age\": 23, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Volunteer\"}, {\"age\": 34, \"sex\": \"F\", \"mood\": \"-\", \"role\": \"Mother\"}, {\"age\": 68, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Grandfather\"}, {\"age\": 7, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Child\"}]",
+      "modelStory": "As flash-flood water rose around a cyclone center stairwell, volunteer lead Sajjad prioritized elderly, infants, and expectant mothers inside dry upper classrooms first. Maintaining a numbered household tally sheet, distributing clean water purification tablets alongside dry rations, and clearing rooftop drains kept everyone calm until relief boats arrived.",
+      "tips": "Notice age/mood mix (4 distinct characters) and prioritize equitable distribution logistics.",
+      "difficulty": "HARD",
+      "orderIndex": 37
+    },
+    {
+      "title": "Doorstep Departure Before Dawn",
+      "imageUrl": "/images/ppdt/ppdt-38.jpg",
+      "description": "In a dimly lit brick veranda beside an open wooden door, a young person holding a packed canvas backpack glances back at two seated older parents illuminated by lamp light.",
+      "characterHints": "[{\"age\": 21, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Son / Aspirant\"}, {\"age\": 54, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Father\"}, {\"age\": 49, \"sex\": \"F\", \"mood\": \"-\", \"role\": \"Mother\"}]",
+      "modelStory": "Leaving home for the first time to attend cadet training while his aging parents managed a small shop, Sajib felt torn between duty abroad and care at home. Having arranged digital billing records, pre-stocked monthly medicine, and connected a trusted cousin nearby for emergencies, he sought his parents' blessings calmly and departed with quiet resolve.",
+      "tips": "High-emotion personal slides test emotional balance: honor family care practically without abandoning duty.",
+      "difficulty": "HARD",
+      "orderIndex": 38
+    },
+    {
+      "title": "Collapsed Brick Culvert Canal Crossing",
+      "imageUrl": "/images/ppdt/ppdt-39.jpg",
+      "description": "In overcast dawn mist, a cyclist, a student with books, and two farmers inspect a partially washed-out brick culvert spanning a swollen village canal.",
+      "characterHints": "[{\"age\": 22, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Student / Leader\"}, {\"age\": 40, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Cyclist\"}, {\"age\": 48, \"sex\": \"M\", \"mood\": \"-\", \"role\": \"Farmer\"}]",
+      "modelStory": "Finding their only school and clinic footbridge eroded after overnight discharge, college student Rafi stopped cyclists from risking the undermined edge. Coordinating villagers to rope off the broken span with red markers, temporarily bridging the shallow bank using lashed bamboo planks over firm masonry piers, and lodging a priority repair brief with the union engineer restored safe passage.",
+      "tips": "Combine immediate safety cordoning with practical local engineering coordination.",
+      "difficulty": "HARD",
+      "orderIndex": 39
+    },
+    {
+      "title": "Lost Ridge Compass & Twilight Watch",
+      "imageUrl": "/images/ppdt/ppdt-40.jpg",
+      "description": "On a fog-bound rocky mountain ridge at twilight, four trekkers cluster around a torch-lit paper map while one points toward a distant glow and another checks his watch.",
+      "characterHints": "[{\"age\": 23, \"sex\": \"M\", \"mood\": \"+\", \"role\": \"Navigator\"}, {\"age\": 22, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Timekeeper\"}, {\"age\": 21, \"sex\": \"F\", \"mood\": \"-\", \"role\": \"Teammate\"}, {\"age\": 24, \"sex\": \"M\", \"mood\": \"0\", \"role\": \"Scout\"}]",
+      "modelStory": "When thick mist obscured their descent fork an hour before total darkness, team navigator Farhan resisted chasing an uncertain valley light straight down steep cliffs. Cross-referencing altimeter readings, ridgeline contours, and backtrack times on their map, setting a conservative compass azimuth to the established forest shelter, and rationing torch batteries brought the team down intact.",
+      "tips": "Show calm verification using map + watch + compass rather than impulsive guessing.",
+      "difficulty": "HARD",
+      "orderIndex": 40
     }
   ],
   "psychologyItems": [

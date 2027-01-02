@@ -652,7 +652,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   const isIqView = activeView === 'iq-nonverbal' || activeView === 'iq-verbal';
   const isPsychView = activeView.startsWith('psych');
 
-  const whatsappNum = process.env.NEXT_PUBLIC_WHATSAPP || '8801711223344';
+  const whatsappNum = process.env.NEXT_PUBLIC_WHATSAPP || '8801979486096';
   const renderLockedOverlay = (requestedLabel: string) => {
     const waText = user
       ? `Assalamu Alaikum Bravo Academy Admin, I registered with ${user.email} (${user.phone || 'no phone'}). Please approve my ISSB Course access for: ${requestedLabel}.`

@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BravoLogo } from './BravoLogo';
-import { Shield, Phone, Mail, MapPin } from 'lucide-react';
+import { Shield, Phone, Mail, MapPin, Facebook } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 
 export const Footer: React.FC = () => {
@@ -124,7 +124,25 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-accent-gold shrink-0" />
-                <span>+880 1711-223344</span>
+                <a
+                  href="https://wa.me/8801979486096"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-accent-gold transition-colors"
+                >
+                  +880 1979-486096 (WhatsApp)
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Facebook className="w-4 h-4 text-accent-gold shrink-0" />
+                <a
+                  href="https://www.facebook.com/share/1bsgnmdu2m/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-accent-gold transition-colors"
+                >
+                  Bravo Academy Facebook Page
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-accent-gold shrink-0" />
