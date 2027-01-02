@@ -84,58 +84,59 @@ export default function EngineersPage() {
             <span>{t('engineersPage.teamHeading')}</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {engineers.map((eng, idx) => (
               <motion.article
                 key={eng.name}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: idx * 0.08 }}
-                className="rounded-xl bg-surface border border-line-strong overflow-hidden shadow-lg hover:border-accent-gold transition-colors flex flex-col"
+                transition={{ duration: 0.3, delay: idx * 0.06 }}
+                className="rounded-xl bg-surface border border-line-strong overflow-hidden shadow-md hover:border-accent-gold transition-colors flex flex-col sm:flex-row"
               >
-                <div className="aspect-[4/3] sm:aspect-[16/11] bg-[#0B0D0F] relative overflow-hidden">
+                {/* Left: Compact Portrait */}
+                <div className="w-full sm:w-44 md:w-48 h-56 sm:h-auto shrink-0 bg-[#0B0D0F] relative overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={eng.photo}
                     alt={eng.name}
                     className="w-full h-full object-cover object-top"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#090B0D] via-transparent to-transparent opacity-80" />
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <span className="inline-block px-2.5 py-0.5 rounded bg-[#F2BA1D] text-[#090B0D] text-[10px] font-mono font-bold uppercase tracking-wider">
-                      {eng.role}
-                    </span>
-                  </div>
                 </div>
 
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
-                  <div className="space-y-2">
-                    <h2 className="font-military text-2xl font-bold uppercase text-ink">
+                {/* Right: Details Next to Image */}
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <span className="inline-block px-2 py-0.5 rounded bg-[#F2BA1D] text-[#090B0D] text-[10px] font-mono font-bold uppercase tracking-wider">
+                      {eng.role}
+                    </span>
+                    <h2 className="font-military text-lg sm:text-xl font-bold uppercase text-ink leading-tight">
                       {eng.name}
                     </h2>
-                    <p className="text-sm text-ink-secondary leading-relaxed">{eng.bio}</p>
+                    <p className="text-xs sm:text-[13px] text-ink-secondary leading-relaxed">
+                      {eng.bio}
+                    </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-line">
+                  <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-line">
                     <a
                       href={eng.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0A66C2] hover:brightness-110 text-white text-xs font-bold transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A66C2] hover:brightness-110 text-white text-[11px] font-bold transition"
                     >
                       <Linkedin className="w-3.5 h-3.5" />
                       <span>LinkedIn</span>
-                      <ExternalLink className="w-3 h-3 opacity-80" />
+                      <ExternalLink className="w-2.5 h-2.5 opacity-80" />
                     </a>
                     <a
                       href={eng.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-xs font-bold transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-[11px] font-bold transition"
                     >
                       <Facebook className="w-3.5 h-3.5" />
                       <span>Facebook</span>
-                      <ExternalLink className="w-3 h-3 opacity-80" />
+                      <ExternalLink className="w-2.5 h-2.5 opacity-80" />
                     </a>
                   </div>
                 </div>
@@ -145,50 +146,50 @@ export default function EngineersPage() {
         </section>
 
         {/* Collaborator Software Company: ItFlor */}
-        <section className="space-y-5">
+        <section className="space-y-4">
           <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-accent-emerald">
             <Building2 className="w-4 h-4" />
             <span>{t('engineersPage.companyHeading')}</span>
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.12 }}
-            className="rounded-xl bg-surface border border-line-strong overflow-hidden shadow-xl grid grid-cols-1 md:grid-cols-12"
+            transition={{ duration: 0.35, delay: 0.1 }}
+            className="rounded-xl bg-surface border border-line-strong overflow-hidden shadow-md flex flex-col sm:flex-row"
           >
-            <div className="md:col-span-4 bg-white p-8 flex items-center justify-center border-b md:border-b-0 md:border-r border-line">
+            <div className="w-full sm:w-44 md:w-48 bg-white p-5 flex items-center justify-center shrink-0 border-b sm:border-b-0 sm:border-r border-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/team/itflor.jpg"
                 alt="ItFlor Software Company"
-                className="w-44 h-44 object-contain"
+                className="w-28 h-28 object-contain"
               />
             </div>
 
-            <div className="md:col-span-8 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-5">
-              <div className="space-y-2.5">
-                <span className="inline-block px-2.5 py-0.5 rounded bg-forest-soft border border-accent-emerald/40 text-accent-emerald text-[10px] font-mono font-bold uppercase tracking-wider">
+            <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <span className="inline-block px-2 py-0.5 rounded bg-forest-soft border border-accent-emerald/40 text-accent-emerald text-[10px] font-mono font-bold uppercase tracking-wider">
                   {t('engineersPage.partnerBadge')}
                 </span>
-                <h2 className="font-military text-3xl sm:text-4xl font-black uppercase text-ink">
+                <h2 className="font-military text-2xl sm:text-3xl font-black uppercase text-ink leading-tight">
                   ItFlor
                 </h2>
-                <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
                   {t('engineersPage.itflorDesc')}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-line">
+              <div className="flex flex-wrap items-center gap-2.5 pt-2.5 border-t border-line">
                 <a
                   href="https://www.facebook.com/share/1HymM3bUMo/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider transition"
                 >
-                  <Facebook className="w-4 h-4" />
+                  <Facebook className="w-3.5 h-3.5" />
                   <span>{t('engineersPage.visitItflorFb')}</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                  <ExternalLink className="w-3 h-3 opacity-80" />
                 </a>
               </div>
             </div>
