@@ -5,8 +5,10 @@ import { extractAuthUser, validateAuthSession } from '../lib/auth';
 const router = Router();
 
 const MAX_ACTIVE_DEVICES = 2;
-const EXAM_DURATION_CHOICES = [20, 25, 30];
-const DEFAULT_EXAM_DURATION = 20;
+const VERBAL_DURATION_CHOICES = [22, 15];
+const NONVERBAL_DURATION_CHOICES = [20, 25];
+const DEFAULT_VERBAL_DURATION = 22;
+const DEFAULT_NONVERBAL_DURATION = 20;
 
 // Helper: calculate sequential progression rows for a list of ExamCategory quizzes
 async function buildProgressionRows(userId: string | null, isAdmin: boolean, hasIqAccess: boolean) {
@@ -463,9 +465,6 @@ router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) =>
 
     const { categoryId } = req.params;
     const requestedDuration = Number(req.body?.duration);
-    const durationMinutes = EXAM_DURATION_CHOICES.includes(requestedDuration)
-      ? requestedDuration
-      : DEFAULT_EXAM_DURATION;
 
     const quiz = await prisma.examCategory.findUnique({
       where: { id: categoryId },
@@ -475,6 +474,13 @@ router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) =>
     if (!quiz || !quiz.isActive) {
       return res.status(404).json({ success: false, error: 'Question bank not found or inactive.' });
     }
+
+    const isNonVerbal = quiz.quizType === 'IQ_NONVERBAL';
+    const allowedChoices = isNonVerbal ? NONVERBAL_DURATION_CHOICES : VERBAL_DURATION_CHOICES;
+    const defaultDuration = isNonVerbal ? DEFAULT_NONVERBAL_DURATION : DEFAULT_VERBAL_DURATION;
+    const durationMinutes = allowedChoices.includes(requestedDuration)
+      ? requestedDuration
+      : defaultDuration;
 
     const isAdmin = auth.role === 'ADMIN';
     const dbUser = isAdmin

@@ -177,7 +177,6 @@ export default function HomePage() {
   const { t, dict, lang } = useI18n();
   const [data, setData] = useState<any>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [ppdtBlur, setPpdtBlur] = useState(5);
   const [ppdtPreviewIdx, setPpdtPreviewIdx] = useState(0);
   const [studioTab, setStudioTab] = useState<'ppdt' | 'wat' | 'psych'>('ppdt');
   const [watIdx, setWatIdx] = useState(0);
@@ -927,7 +926,7 @@ export default function HomePage() {
                         src={`/images/ppdt/ppdt-0${ppdtPreviewIdx + 1}.jpg`}
                         alt={`ISSB PPDT Projection Slide #0${ppdtPreviewIdx + 1}`}
                         className="w-full h-full object-cover transition-all duration-300 scale-[1.03]"
-                        style={{ filter: `blur(${ppdtBlur}px)` }}
+                        style={{ filter: 'blur(15px)' }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/35 pointer-events-none" />
 
@@ -937,15 +936,12 @@ export default function HomePage() {
                           SLIDE #0{ppdtPreviewIdx + 1} / 40
                         </span>
                         <span className="px-2 py-1 rounded bg-black/65 backdrop-blur-sm border border-white/15 text-gray-200 font-bold">
-                          BLUR {ppdtBlur}PX
+                          BLUR 15PX
                         </span>
                       </div>
 
-                      {/* Bottom Protagonist Box & Sample Switcher */}
-                      <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded bg-black/75 backdrop-blur-sm border border-[#F2BA1D]/40 text-[11px] font-mono text-white">
-                          {t('home.workbench.protagonistLabel')}
-                        </span>
+                      {/* Bottom Sample Switcher */}
+                      <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-end gap-2">
                         <div className="flex items-center gap-1.5">
                           {[0, 1, 2].map((sIdx) => (
                             <button
@@ -968,23 +964,13 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-lg bg-elevated/70 border border-line flex flex-col sm:flex-row sm:items-center gap-3">
-                      <div className="flex items-center justify-between sm:justify-start gap-2 min-w-fit">
-                        <label className="text-xs font-semibold text-ink">
-                          {t('home.workbench.ppdtHazeLabel')}
-                        </label>
-                        <span className="text-[11px] font-mono font-bold text-accent-gold px-2 py-0.5 rounded bg-surface border border-line">
-                          {ppdtBlur}px
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={9}
-                        value={ppdtBlur}
-                        onChange={(e) => setPpdtBlur(Number(e.target.value))}
-                        className="w-full accent-gold-500 cursor-pointer"
-                      />
+                    <div className="p-3.5 rounded-lg bg-elevated/70 border border-line flex items-center justify-between gap-3">
+                      <span className="text-xs font-semibold text-ink">
+                        {t('home.workbench.ppdtHazeLabel')}
+                      </span>
+                      <span className="text-[11px] font-mono font-bold text-accent-gold px-2 py-0.5 rounded bg-surface border border-line">
+                        15px (Fixed)
+                      </span>
                     </div>
                   </motion.div>
                 )}

@@ -73,6 +73,55 @@ class TacticalAudioEngine {
   }
 
   /**
+   * Unlock AudioContext on user gesture (needed for scheduled WAT ticks)
+   */
+  public unlock() {
+    const ctx = this.initContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  }
+
+  /**
+   * Loud, high-clarity Word Transition Bell for 10s WAT & timed board drills
+   */
+  public playWordTransitionBeep() {
+    const ctx = this.initContext();
+    if (!ctx) return;
+
+    try {
+      const now = ctx.currentTime;
+      // Primary loud dual-oscillator attention chime
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const masterGain = ctx.createGain();
+
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(1180, now);
+      osc2.frequency.setValueAtTime(1760, now);
+      osc1.frequency.setValueAtTime(980, now + 0.14);
+      osc2.frequency.setValueAtTime(1480, now + 0.14);
+
+      masterGain.gain.setValueAtTime(0.001, now);
+      masterGain.gain.exponentialRampToValueAtTime(0.85, now + 0.015);
+      masterGain.gain.setValueAtTime(0.75, now + 0.18);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+      osc1.connect(masterGain);
+      osc2.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.43);
+      osc2.stop(now + 0.43);
+    } catch (e) {
+      // AudioContext policy
+    }
+  }
+
+  /**
    * Tactical Interface Button Click
    */
   public playInterfaceClick() {

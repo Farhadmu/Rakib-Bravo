@@ -15,15 +15,12 @@ import {
   RotateCcw,
   Play,
   Shield,
-  Search,
-  Layers,
-  Edit3,
   ArrowLeft,
-  SlidersHorizontal,
   Clock,
   Lock,
   BookOpen,
   Save,
+  Volume2,
 } from 'lucide-react';
 import { PracticeCenter } from '@/components/PracticeCenter';
 import { tacticalAudio } from '@/lib/audio';
@@ -131,29 +128,12 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   );
 
   /* ========================================================
-     PPDT STATE (40 SLIDES + INSTRUCTIONS FIRST + SIDE TIMER)
+     PPDT STATE (40 SLIDES · FIXED 15PX BLUR · NO STORY FORM OR CARD DETAILS)
      ======================================================== */
   const [ppdtList, setPpdtList] = useState<PpdtScenario[]>([]);
   const [ppdtLoading, setPpdtLoading] = useState(false);
-  const [ppdtSearch, setPpdtSearch] = useState('');
-  const [ppdtDiffFilter, setPpdtDiffFilter] = useState<'ALL' | 'EASY' | 'MEDIUM' | 'HARD'>('ALL');
-  const [ppdtStage, setPpdtStage] = useState<'INSTRUCTIONS' | 'GALLERY' | 'VIEW' | 'WRITE' | 'RESULT'>(
-    'INSTRUCTIONS'
-  );
+  const [ppdtStage, setPpdtStage] = useState<'INSTRUCTIONS' | 'GALLERY' | 'VIEW'>('INSTRUCTIONS');
   const [ppdtIndex, setPpdtIndex] = useState(0);
-  const [ppdtViewSec, setPpdtViewSec] = useState(30);
-  const [ppdtWriteSec, setPpdtWriteSec] = useState(240);
-  const [ppdtBlurPx, setPpdtBlurPx] = useState(7);
-  const [ppdtChars, setPpdtChars] = useState({
-    count: '3',
-    age: '24',
-    sex: 'M',
-    mood: '+',
-    action: 'Coordinating rescue & team action',
-  });
-  const [ppdtStory, setPpdtStory] = useState('');
-  const [ppdtEvaluating, setPpdtEvaluating] = useState(false);
-  const [ppdtEval, setPpdtEval] = useState<any | null>(null);
   const [practicedPpdtIds, setPracticedPpdtIds] = useState<Set<string>>(new Set());
 
   /* ========================================================
@@ -162,45 +142,32 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   const [psychItems, setPsychItems] = useState<Record<string, PsychItem[]>>({});
   const [psychLoading, setPsychLoading] = useState(false);
 
-  /* WAT: 10 Sets x 80 Words, Strict 10s Auto Advance (NO Manual Skip) */
+  /* WAT: 10 Sets x 80 Words, Strict 10s Auto Advance + Loud Bell (NO typing / NO sample answers) */
   const [watSelectedSet, setWatSelectedSet] = useState<number>(1);
   const [watActive, setWatActive] = useState(false);
   const [watFinished, setWatFinished] = useState(false);
   const [watIdx, setWatIdx] = useState(0);
   const [watSec, setWatSec] = useState(10);
-  const [watInput, setWatInput] = useState('');
-  const [watLockedCurrent, setWatLockedCurrent] = useState(false);
-  const [watResponses, setWatResponses] = useState<{ word: string; sentence: string; sample?: string }[]>([]);
-  const watInputValueRef = useRef('');
-  const watResponsesRef = useRef<{ word: string; sentence: string; sample?: string }[]>([]);
+  const [watTotalFlashed, setWatTotalFlashed] = useState(0);
   const watStartedAtRef = useRef<number>(Date.now());
-  const watInputRef = useRef<HTMLInputElement | null>(null);
 
-  /* TAT: 20 Custom Images + Instructions First + Manual Navigation + Side Countdown */
-  const [tatPhase, setTatPhase] = useState<'INSTRUCTIONS' | 'VIEW' | 'WRITE' | 'REVIEW'>('INSTRUCTIONS');
+  /* TAT: 20 Real Pictures, Clear Image Only, Strict 2.5 min (150s) per Picture -> Auto Advance */
+  const [tatPhase, setTatPhase] = useState<'INSTRUCTIONS' | 'ACTIVE' | 'DONE'>('INSTRUCTIONS');
   const [tatIdx, setTatIdx] = useState(0);
-  const [tatViewSec, setTatViewSec] = useState(30);
-  const [tatWriteSec, setTatWriteSec] = useState(240);
-  const [tatStories, setTatStories] = useState<Record<number, string>>({});
-  const [tatRevealModel, setTatRevealModel] = useState(false);
+  const [tatSec, setTatSec] = useState(150);
   const [tatLoggedToast, setTatLoggedToast] = useState(false);
   const tatStartedAtRef = useRef<number>(Date.now());
 
-  /* SRT: 60 Mixed Situations (30 EN + 30 BN) + Instructions First + 30m Side Countdown */
+  /* SRT: 60 Mixed Situations (30 EN + 30 BN), NO Timer, NO Typing, NO Sample Answers */
   const [srtStage, setSrtStage] = useState<'INSTRUCTIONS' | 'ACTIVE'>('INSTRUCTIONS');
-  const [srtSec, setSrtSec] = useState(1800); // 30 minutes
   const [srtPage, setSrtPage] = useState(0); // 6 pages x 10 = 60
-  const [srtAnswers, setSrtAnswers] = useState<Record<string, string>>({});
-  const [srtRevealed, setSrtRevealed] = useState<Record<string, boolean>>({});
   const [srtLoggedToast, setSrtLoggedToast] = useState(false);
 
-  /* SCT: 10 Sets x 25 Stems (5 EN + 5 BN) + Instructions First + Side Countdown + Elapsed Time */
-  const [sctStage, setSctStage] = useState<'INSTRUCTIONS' | 'ACTIVE'>('INSTRUCTIONS');
+  /* SCT: 10 Sets x 25 Stems (5 EN + 5 BN), Strict 5 Min (300s) Countdown / Set, NO Typing */
+  const [sctStage, setSctStage] = useState<'INSTRUCTIONS' | 'ACTIVE' | 'DONE'>('INSTRUCTIONS');
   const [sctSelectedSet, setSctSelectedSet] = useState<number>(1);
-  const [sctSec, setSctSec] = useState(600);
+  const [sctSec, setSctSec] = useState(300);
   const [sctElapsedSec, setSctElapsedSec] = useState(0);
-  const [sctAnswers, setSctAnswers] = useState<Record<string, string>>({});
-  const [sctRevealed, setSctRevealed] = useState<Record<string, boolean>>({});
   const [sctLoggedToast, setSctLoggedToast] = useState(false);
 
   useEffect(() => {
@@ -266,119 +233,28 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   }, [activeView, hasPsychAccess, psychItems]);
 
   /* ========================================================
-     PPDT LOGIC & TIMERS
+     PPDT LOGIC (FIXED 15PX BLUR PICTURE VIEW ONLY)
      ======================================================== */
   const activePpdt = ppdtList[ppdtIndex] || ppdtList[0];
 
-  const finishPpdtDrill = useCallback(async () => {
-    setPpdtStage('RESULT');
-    tacticalAudio.playRadarPing();
-    if (activePpdt?.id) {
+  const openPpdtSlide = (index: number) => {
+    tacticalAudio.playInterfaceClick();
+    const clamped = Math.max(0, Math.min(ppdtList.length - 1, index));
+    setPpdtIndex(clamped);
+    setPpdtStage('VIEW');
+    const slide = ppdtList[clamped];
+    if (slide?.id) {
       const next = new Set(practicedPpdtIds);
-      next.add(activePpdt.id);
+      next.add(slide.id);
       setPracticedPpdtIds(next);
       try {
         localStorage.setItem('bravo_practiced_ppdt', JSON.stringify(Array.from(next)));
       } catch {}
     }
-
-    let evalScore: number | null = null;
-    if (ppdtStory.trim().length > 10 && activePpdt) {
-      setPpdtEvaluating(true);
-      try {
-        const res = await fetch('/api/ai/evaluate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            taskType: 'PPDT_STORY',
-            prompt: `${activePpdt.title}: ${activePpdt.description}`,
-            studentResponse: `Characters: ${JSON.stringify(ppdtChars)}\nStory: ${ppdtStory}`,
-            targetForce: user?.targetForce || 'ARMY',
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          setPpdtEval(data.evaluation);
-          if (typeof data.evaluation?.score === 'number') {
-            evalScore = data.evaluation.score;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setPpdtEvaluating(false);
-      }
-    }
-
-    const wordsCount = ppdtStory.split(/\s+/).filter(Boolean).length;
-    const elapsedSec = Math.max(10, 30 - ppdtViewSec + (240 - ppdtWriteSec));
-    await savePracticeSession({
-      moduleType: 'PPDT',
-      sessionTitle: `PPDT Slide #${ppdtIndex + 1} — ${activePpdt?.title || 'Scenario'}`,
-      setNumber: ppdtIndex + 1,
-      completedCount: 1,
-      totalItems: 25,
-      scorePercent: evalScore,
-      resultLabel: evalScore !== null ? `OLQ ${evalScore}/100 (${wordsCount}w)` : `${wordsCount} words written`,
-      durationSec: elapsedSec,
-      summaryJson: { slideIndex: ppdtIndex + 1, wordsCount, evalScore },
-    });
-  }, [activePpdt, practicedPpdtIds, ppdtStory, ppdtChars, user, ppdtIndex, ppdtViewSec, ppdtWriteSec, savePracticeSession]);
-
-  useEffect(() => {
-    if (activeView !== 'ppdt' || ppdtStage !== 'VIEW') return;
-    const id = setInterval(() => {
-      setPpdtViewSec((s) => {
-        if (s <= 1) {
-          clearInterval(id);
-          setPpdtStage('WRITE');
-          tacticalAudio.playRadarPing();
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [activeView, ppdtStage]);
-
-  useEffect(() => {
-    if (activeView !== 'ppdt' || ppdtStage !== 'WRITE') return;
-    const id = setInterval(() => {
-      setPpdtWriteSec((s) => {
-        if (s <= 1) {
-          clearInterval(id);
-          finishPpdtDrill();
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [activeView, ppdtStage, finishPpdtDrill]);
-
-  const filteredPpdt = useMemo(() => {
-    return ppdtList.filter((sc) => {
-      const matchDiff = ppdtDiffFilter === 'ALL' || (sc.difficulty || 'MEDIUM') === ppdtDiffFilter;
-      const q = ppdtSearch.trim().toLowerCase();
-      const matchSearch =
-        !q || sc.title.toLowerCase().includes(q) || (sc.description || '').toLowerCase().includes(q);
-      return matchDiff && matchSearch;
-    });
-  }, [ppdtList, ppdtDiffFilter, ppdtSearch]);
-
-  const startPpdtDrill = (index: number) => {
-    tacticalAudio.playInterfaceClick();
-    setPpdtIndex(index);
-    setPpdtViewSec(30);
-    setPpdtWriteSec(240);
-    setPpdtStory('');
-    setPpdtEval(null);
-    setPpdtStage('VIEW');
   };
 
   /* ========================================================
-     WAT LOGIC: 10 SETS x 80 WORDS, STRICT 10s AUTO CADENCE (NO MANUAL ADVANCE)
+     WAT LOGIC: 10 SETS x 80 WORDS, STRICT 10s AUTO CADENCE + LOUD BEEP
      ======================================================== */
   const allWat = psychItems.WAT || [];
   const watBySet = useMemo(() => {
@@ -395,56 +271,43 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   const currentWatSetList = watBySet[watSelectedSet] || [];
 
   const finalizeWatSession = useCallback(
-    async (recordedRows: { word: string; sentence: string; sample?: string }[], setNum: number, totalWords: number) => {
-      const attempted = recordedRows.filter((r) => r.sentence.trim().length > 0).length;
+    async (flashedCount: number, setNum: number, totalWords: number) => {
       const durationSec = Math.max(1, Math.round((Date.now() - watStartedAtRef.current) / 1000));
-      const pct = totalWords > 0 ? Math.round((attempted / totalWords) * 100) : 0;
+      const pct = totalWords > 0 ? Math.round((flashedCount / totalWords) * 100) : 100;
       await savePracticeSession({
         moduleType: 'WAT',
         sessionTitle: `WAT Set ${setNum} (${totalWords} Words · 10s Auto)`,
         setNumber: setNum,
-        completedCount: attempted,
+        completedCount: flashedCount,
         totalItems: totalWords,
         scorePercent: pct,
-        resultLabel: `${attempted}/${totalWords} Recorded (${pct}%)`,
+        resultLabel: `${flashedCount}/${totalWords} Words Flashed`,
         durationSec,
       });
     },
     [savePracticeSession]
   );
 
-  // Strict 10s auto-advance timer (DOES NOT depend on watInput so typing never resets the clock!)
+  // Strict 10s auto-advance timer with loud transition bell
   useEffect(() => {
     if (activeView !== 'psych-wat' || !watActive || watFinished || currentWatSetList.length === 0) return;
 
     const id = setInterval(() => {
       setWatSec((prev) => {
         if (prev <= 1) {
-          const item = currentWatSetList[watIdx];
-          const nextEntry = {
-            word: item?.promptText || '',
-            sentence: watInputValueRef.current,
-            sample: item?.sampleAnswer,
-          };
-          const updatedResponses = [...watResponsesRef.current, nextEntry];
-          watResponsesRef.current = updatedResponses;
-          setWatResponses(updatedResponses);
-
-          watInputValueRef.current = '';
-          setWatInput('');
-          setWatLockedCurrent(false);
-
           if (watIdx < currentWatSetList.length - 1) {
             setWatIdx((i) => i + 1);
-            tacticalAudio.playInterfaceClick();
-            setTimeout(() => watInputRef.current?.focus(), 40);
+            setWatTotalFlashed((n) => n + 1);
+            tacticalAudio.playWordTransitionBeep();
             return 10;
           } else {
             clearInterval(id);
+            const totalFlashed = currentWatSetList.length;
+            setWatTotalFlashed(totalFlashed);
             setWatFinished(true);
             setWatActive(false);
-            tacticalAudio.playRadarPing();
-            finalizeWatSession(updatedResponses, watSelectedSet, currentWatSetList.length);
+            tacticalAudio.playWordTransitionBeep();
+            finalizeWatSession(totalFlashed, watSelectedSet, currentWatSetList.length);
             return 0;
           }
         }
@@ -453,141 +316,108 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
     }, 1000);
 
     return () => clearInterval(id);
-  }, [activeView, watActive, watFinished, watIdx, currentWatSetList, watSelectedSet, finalizeWatSession]);
+  }, [activeView, watActive, watFinished, watIdx, currentWatSetList.length, watSelectedSet, finalizeWatSession]);
 
   const startWatSet = (setNum: number) => {
-    tacticalAudio.playInterfaceClick();
+    tacticalAudio.unlock();
+    tacticalAudio.playWordTransitionBeep();
     setWatSelectedSet(setNum);
     setWatIdx(0);
     setWatSec(10);
-    setWatInput('');
-    watInputValueRef.current = '';
-    watResponsesRef.current = [];
-    setWatResponses([]);
-    setWatLockedCurrent(false);
+    setWatTotalFlashed(1);
     setWatFinished(false);
     setWatActive(true);
     watStartedAtRef.current = Date.now();
-    setTimeout(() => watInputRef.current?.focus(), 80);
-  };
-
-  // Enter only locks/confirms the current draft WITHOUT skipping ahead manually!
-  const handleWatFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!watActive || watFinished) return;
-    setWatLockedCurrent(true);
   };
 
   const endWatEarly = () => {
-    const snap = [...watResponsesRef.current];
-    if (watIdx < currentWatSetList.length && (watInputValueRef.current.trim() || snap.length === 0)) {
-      const item = currentWatSetList[watIdx];
-      snap.push({ word: item?.promptText || '', sentence: watInputValueRef.current, sample: item?.sampleAnswer });
-    }
-    watResponsesRef.current = snap;
-    setWatResponses(snap);
+    const completed = Math.max(1, watIdx + 1);
+    setWatTotalFlashed(completed);
     setWatActive(false);
     setWatFinished(true);
-    finalizeWatSession(snap, watSelectedSet, currentWatSetList.length || 80);
+    tacticalAudio.playRadarPing();
+    finalizeWatSession(completed, watSelectedSet, currentWatSetList.length || 80);
   };
 
   /* ========================================================
-     TAT LOGIC: 20 SLIDES + INSTRUCTIONS + MANUAL CHANGE + SIDE COUNTDOWN
+     TAT LOGIC: 20 REAL PICTURES, 2.5 MIN (150s) EACH -> AUTO ADVANCE
      ======================================================== */
   const tatList = psychItems.TAT || [];
   const currentTat = tatList[tatIdx];
 
+  const logTatSession = useCallback(
+    async (slidesSeen: number) => {
+      const total = tatList.length || 20;
+      const durationSec = Math.max(5, Math.round((Date.now() - tatStartedAtRef.current) / 1000));
+      const ok = await savePracticeSession({
+        moduleType: 'TAT',
+        sessionTitle: `TAT (${slidesSeen}/${total} Pictures · 2.5m Each)`,
+        setNumber: slidesSeen,
+        completedCount: slidesSeen,
+        totalItems: total,
+        scorePercent: Math.round((slidesSeen / total) * 100),
+        resultLabel: `${slidesSeen}/${total} Pictures Completed`,
+        durationSec,
+      });
+      if (ok) {
+        setTatLoggedToast(true);
+        setTimeout(() => setTatLoggedToast(false), 3500);
+      }
+    },
+    [tatList.length, savePracticeSession]
+  );
+
   useEffect(() => {
-    if (activeView !== 'psych-tat') return;
-    if (tatPhase === 'VIEW') {
-      const id = setInterval(() => {
-        setTatViewSec((prev) => {
-          if (prev <= 1) {
-            clearInterval(id);
-            setTatPhase('WRITE');
-            tacticalAudio.playRadarPing();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(id);
-    }
-    if (tatPhase === 'WRITE') {
-      const id = setInterval(() => {
-        setTatWriteSec((prev) => {
-          if (prev <= 1) {
-            clearInterval(id);
-            setTatPhase('REVIEW');
-            tacticalAudio.playRadarPing();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(id);
-    }
-  }, [activeView, tatPhase]);
+    if (activeView !== 'psych-tat' || tatPhase !== 'ACTIVE' || tatList.length === 0) return;
 
-  const jumpTatSlide = (newIdx: number) => {
-    if (newIdx < 0 || newIdx >= tatList.length) return;
+    const id = setInterval(() => {
+      setTatSec((prev) => {
+        if (prev <= 1) {
+          if (tatIdx < tatList.length - 1) {
+            tacticalAudio.playWordTransitionBeep();
+            setTatIdx((i) => i + 1);
+            return 150;
+          } else {
+            clearInterval(id);
+            tacticalAudio.playWordTransitionBeep();
+            setTatPhase('DONE');
+            logTatSession(tatList.length);
+            return 0;
+          }
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(id);
+  }, [activeView, tatPhase, tatIdx, tatList.length, logTatSession]);
+
+  const startTatSequence = () => {
+    tacticalAudio.unlock();
     tacticalAudio.playInterfaceClick();
-    setTatIdx(newIdx);
-    setTatPhase('VIEW');
-    setTatViewSec(30);
-    setTatWriteSec(240);
-    setTatRevealModel(false);
-  };
-
-  const logTatSession = async () => {
-    const writtenSlides = Object.values(tatStories).filter((s) => s.trim().length > 10).length;
-    const totalWords = Object.values(tatStories)
-      .map((s) => s.split(/\s+/).filter(Boolean).length)
-      .reduce((a, b) => a + b, 0);
-    const durationSec = Math.max(10, Math.round((Date.now() - tatStartedAtRef.current) / 1000));
-    const ok = await savePracticeSession({
-      moduleType: 'TAT',
-      sessionTitle: `TAT (${writtenSlides}/20 Stories · Slide #${tatIdx + 1})`,
-      setNumber: tatIdx + 1,
-      completedCount: Math.max(1, writtenSlides),
-      totalItems: tatList.length || 20,
-      scorePercent: Math.round((Math.max(1, writtenSlides) / (tatList.length || 20)) * 100),
-      resultLabel: `${writtenSlides}/${tatList.length || 20} Stories (${totalWords} words)`,
-      durationSec,
-    });
-    if (ok) {
-      setTatLoggedToast(true);
-      setTimeout(() => setTatLoggedToast(false), 3500);
-    }
+    tatStartedAtRef.current = Date.now();
+    setTatIdx(0);
+    setTatSec(150);
+    setTatLoggedToast(false);
+    setTatPhase('ACTIVE');
   };
 
   /* ========================================================
-     SRT LOGIC: 60 MIXED (30 EN + 30 BN) + INSTRUCTIONS + SIDE COUNTDOWN
+     SRT LOGIC: 60 MIXED (30 EN + 30 BN), NO TIMER, NO INPUT, NO SAMPLE ANSWERS
      ======================================================== */
   const srtList = psychItems.SRT || [];
 
-  useEffect(() => {
-    if (activeView !== 'psych-srt' || srtStage !== 'ACTIVE') return;
-    const id = setInterval(() => {
-      setSrtSec((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [activeView, srtStage]);
-
   const submitSrtSession = async () => {
-    const answered = Object.values(srtAnswers).filter((v) => v.trim().length > 0).length;
     const total = srtList.length || 60;
-    const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
-    const elapsed = Math.max(5, 1800 - srtSec);
     await savePracticeSession({
       moduleType: 'SRT',
       sessionTitle: 'SRT (60 Mixed EN + বাংলা Situations)',
       setNumber: 1,
-      completedCount: answered,
+      completedCount: total,
       totalItems: total,
-      scorePercent: pct,
-      resultLabel: `${answered}/${total} Completed (${pct}%)`,
-      durationSec: elapsed,
+      scorePercent: 100,
+      resultLabel: `60 Situations Practiced`,
+      durationSec: 60,
     });
     setSrtLoggedToast(true);
     tacticalAudio.playRadarPing();
@@ -595,7 +425,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   };
 
   /* ========================================================
-     SCT LOGIC: 10 SETS (5 EN + 5 BN) x 25 STEMS + COUNTDOWN & ELAPSED TIME
+     SCT LOGIC: 10 SETS (5 EN + 5 BN) x 25 STEMS · 5 MIN (300s) COUNTDOWN · NO TYPING
      ======================================================== */
   const allSct = psychItems.SCT || [];
   const sctBySet = useMemo(() => {
@@ -611,42 +441,52 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
 
   const currentSctList = sctBySet[sctSelectedSet] || [];
 
+  const submitSctSession = useCallback(
+    async (markDone = true) => {
+      const total = currentSctList.length || 25;
+      const langTag = sctSelectedSet <= 5 ? 'EN' : 'বাংলা';
+      await savePracticeSession({
+        moduleType: 'SCT',
+        sessionTitle: `SCT Set ${sctSelectedSet} (${langTag} · ${total} Stems · 5:00)`,
+        setNumber: sctSelectedSet,
+        completedCount: total,
+        totalItems: total,
+        scorePercent: 100,
+        resultLabel: `Completed in ${formatMMSS(sctElapsedSec)}`,
+        durationSec: Math.max(1, sctElapsedSec),
+      });
+      setSctLoggedToast(true);
+      tacticalAudio.playRadarPing();
+      if (markDone) setSctStage('DONE');
+    },
+    [currentSctList.length, sctSelectedSet, sctElapsedSec, savePracticeSession]
+  );
+
   useEffect(() => {
     if (activeView !== 'psych-sct' || sctStage !== 'ACTIVE') return;
     const id = setInterval(() => {
-      setSctSec((prev) => (prev <= 1 ? 0 : prev - 1));
+      setSctSec((prev) => {
+        if (prev <= 1) {
+          clearInterval(id);
+          tacticalAudio.playWordTransitionBeep();
+          setSctStage('DONE');
+          return 0;
+        }
+        return prev - 1;
+      });
       setSctElapsedSec((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(id);
   }, [activeView, sctStage]);
 
   const startSctSet = (setNum: number) => {
+    tacticalAudio.unlock();
     tacticalAudio.playInterfaceClick();
     setSctSelectedSet(setNum);
-    setSctSec(600);
+    setSctSec(300);
     setSctElapsedSec(0);
     setSctLoggedToast(false);
     setSctStage('ACTIVE');
-  };
-
-  const submitSctSession = async () => {
-    const answered = currentSctList.filter((item) => (sctAnswers[item.id] || '').trim().length > 0).length;
-    const total = currentSctList.length || 25;
-    const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
-    const langTag = sctSelectedSet <= 5 ? 'EN' : 'বাংলা';
-    await savePracticeSession({
-      moduleType: 'SCT',
-      sessionTitle: `SCT Set ${sctSelectedSet} (${langTag} · ${total} Stems)`,
-      setNumber: sctSelectedSet,
-      completedCount: answered,
-      totalItems: total,
-      scorePercent: pct,
-      resultLabel: `${answered}/${total} Completed (${formatMMSS(sctElapsedSec)})`,
-      durationSec: Math.max(1, sctElapsedSec),
-    });
-    setSctLoggedToast(true);
-    tacticalAudio.playRadarPing();
-    setTimeout(() => setSctLoggedToast(false), 4000);
   };
 
   const isIqView = activeView === 'iq-nonverbal' || activeView === 'iq-verbal';
@@ -775,7 +615,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>2. {t('dashboard.nav.ppdt')} (25)</span>
+              <span>2. {t('dashboard.nav.ppdt')} ({ppdtList.length || 40})</span>
             </button>
             <button
               type="button"
@@ -886,41 +726,15 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
 
             {ppdtStage === 'GALLERY' && (
               <>
-                <div className="rounded-xl bg-surface border border-line p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="relative">
-                      <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={ppdtSearch}
-                        onChange={(e) => setPpdtSearch(e.target.value)}
-                        placeholder={t('ppdt.searchPlaceholder')}
-                        className="pl-9 pr-3 py-2 rounded-lg bg-canvas border border-line text-xs text-ink focus:border-line-strong focus:outline-none w-56"
-                      />
-                    </div>
-                    <div className="flex items-center gap-1 bg-elevated p-1 rounded-lg border border-line">
-                      {(['ALL', 'EASY', 'MEDIUM', 'HARD'] as const).map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => setPpdtDiffFilter(d)}
-                          className={`px-2.5 py-1 rounded text-[11px] font-bold transition ${
-                            ppdtDiffFilter === d ? 'bg-forest text-white' : 'text-ink-muted hover:text-ink'
-                          }`}
-                        >
-                          {d}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                <div className="rounded-xl bg-surface border border-line p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs font-mono text-accent-emerald font-semibold">
+                    {t('ppdt.practicedCount', {
+                      done: practicedPpdtIds.size,
+                      total: ppdtList.length || 40,
+                    })}
+                  </span>
 
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-xs font-mono text-accent-emerald font-semibold">
-                      {t('ppdt.practicedCount', {
-                        done: practicedPpdtIds.size,
-                        total: ppdtList.length || 40,
-                      })}
-                    </span>
                     <button
                       type="button"
                       onClick={() => setPpdtStage('INSTRUCTIONS')}
@@ -931,7 +745,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                     <button
                       type="button"
                       disabled={ppdtList.length === 0}
-                      onClick={() => startPpdtDrill(Math.floor(Math.random() * ppdtList.length))}
+                      onClick={() => openPpdtSlide(Math.floor(Math.random() * ppdtList.length))}
                       className="px-4 py-2 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition"
                     >
                       {t('ppdt.randomBtn')}
@@ -943,53 +757,30 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                   <div className="p-12 text-center text-sm text-ink-muted">{t('common.loading')}</div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredPpdt.map((sc) => {
-                      const realIdx = ppdtList.findIndex((p) => p.id === sc.id);
+                    {ppdtList.map((sc, realIdx) => {
                       const isDone = practicedPpdtIds.has(sc.id);
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={sc.id}
-                          onClick={() => startPpdtDrill(realIdx >= 0 ? realIdx : 0)}
-                          className={`group cursor-pointer rounded-xl bg-surface border overflow-hidden transition flex flex-col justify-between ${
-                            isDone ? 'border-accent-emerald/50' : 'border-line hover:border-line-strong'
+                          onClick={() => openPpdtSlide(realIdx)}
+                          className={`group text-left cursor-pointer rounded-xl bg-surface border overflow-hidden transition ${
+                            isDone ? 'border-accent-emerald/50' : 'border-line hover:border-accent-gold'
                           }`}
                         >
                           <div className="relative aspect-[16/10] bg-black overflow-hidden">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={sc.imageUrl}
-                              alt={sc.title}
-                              className="w-full h-full object-cover filter blur-[4px] group-hover:blur-[2px] transition-all duration-300"
+                              alt={`PPDT Slide #${realIdx + 1}`}
+                              style={{ filter: 'blur(15px)' }}
+                              className="w-full h-full object-cover scale-105"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
                             <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono text-white font-bold">
                               {t('ppdt.slideLabel', { num: String(realIdx + 1).padStart(2, '0') })}
                             </div>
-                            <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                              {isDone && (
-                                <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1">
-                                  <CheckCircle2 className="w-3 h-3" /> {t('ppdt.doneBadge')}
-                                </span>
-                              )}
-                              <span className="px-2 py-0.5 rounded bg-black/75 text-gold-400 text-[10px] font-mono font-bold">
-                                {sc.difficulty}
-                              </span>
-                            </div>
                           </div>
-
-                          <div className="p-4 space-y-2">
-                            <h3 className="text-sm font-bold text-ink group-hover:text-accent-gold transition line-clamp-1">
-                              {sc.title}
-                            </h3>
-                            <p className="text-xs text-ink-muted line-clamp-2">{sc.description}</p>
-                            <div className="pt-2 flex items-center justify-between text-xs font-semibold text-accent-emerald">
-                              <span>{t('ppdt.observeMeta')}</span>
-                              <span className="inline-flex items-center gap-1">
-                                {t('ppdt.practiceAction')} <ChevronRight className="w-3.5 h-3.5" />
-                              </span>
-                            </div>
-                          </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -997,270 +788,49 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
               </>
             )}
 
-            {(ppdtStage === 'VIEW' || ppdtStage === 'WRITE') && activePpdt && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* LEFT 9 COLS: PICTURE OBSERVATION OR STORY EDITOR */}
-                <div className="lg:col-span-9 order-2 lg:order-1">
-                  {ppdtStage === 'VIEW' ? (
-                    <div className="rounded-xl bg-surface border border-line-strong p-5 sm:p-7 space-y-5 shadow-md">
-                      <div className="flex items-center gap-2 text-xs font-mono font-bold text-accent-gold uppercase border-b border-line pb-3">
-                        <Eye className="w-4 h-4" />
-                        <span>{t('ppdt.phase1Header', { num: ppdtIndex + 1 })}</span>
-                      </div>
-
-                      <div className="relative max-w-3xl mx-auto aspect-[16/10] rounded-xl overflow-hidden border border-line bg-black">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={activePpdt.imageUrl}
-                          alt={activePpdt.title}
-                          className="w-full h-full object-cover transition-all duration-300"
-                          style={{ filter: `blur(${ppdtBlurPx}px) contrast(0.9)` }}
-                        />
-                      </div>
-
-                      <div className="max-w-md mx-auto flex items-center justify-center gap-3 text-xs text-ink-muted">
-                        <SlidersHorizontal className="w-3.5 h-3.5 text-accent-gold" />
-                        <span>{t('ppdt.blurIntensity')}:</span>
-                        <input
-                          type="range"
-                          min={2}
-                          max={10}
-                          value={ppdtBlurPx}
-                          onChange={(e) => setPpdtBlurPx(Number(e.target.value))}
-                          className="accent-accent-gold"
-                        />
-                        <span className="font-mono text-accent-gold">{ppdtBlurPx}px</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl bg-surface border border-line-strong p-5 sm:p-6 space-y-5">
-                      <div className="border-b border-line pb-3">
-                        <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
-                          {t('ppdt.phase2Header')}
-                        </span>
-                        <h3 className="text-lg font-bold text-ink mt-0.5">{activePpdt.title}</h3>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-                        <div className="md:col-span-5 space-y-4">
-                          <div className="rounded-lg overflow-hidden border border-line aspect-[16/10] bg-black">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={activePpdt.imageUrl}
-                              alt={activePpdt.title}
-                              className="w-full h-full object-cover opacity-60 filter blur-[4px]"
-                            />
-                          </div>
-                          <div className="p-4 rounded-xl bg-elevated border border-line space-y-3 text-xs">
-                            <p className="font-mono font-bold text-accent-gold uppercase">{t('ppdt.boxTitle')}</p>
-                            <div className="grid grid-cols-2 gap-2.5">
-                              <label className="space-y-1">
-                                <span className="text-ink-muted">{t('ppdt.charCount')}</span>
-                                <input
-                                  type="text"
-                                  value={ppdtChars.count}
-                                  onChange={(e) => setPpdtChars({ ...ppdtChars, count: e.target.value })}
-                                  className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-line text-ink"
-                                />
-                              </label>
-                              <label className="space-y-1">
-                                <span className="text-ink-muted">{t('ppdt.heroAge')}</span>
-                                <input
-                                  type="text"
-                                  value={ppdtChars.age}
-                                  onChange={(e) => setPpdtChars({ ...ppdtChars, age: e.target.value })}
-                                  className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-line text-ink"
-                                />
-                              </label>
-                              <label className="space-y-1">
-                                <span className="text-ink-muted">{t('ppdt.sex')}</span>
-                                <select
-                                  value={ppdtChars.sex}
-                                  onChange={(e) => setPpdtChars({ ...ppdtChars, sex: e.target.value })}
-                                  className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-line text-ink"
-                                >
-                                  <option value="M">Male (M)</option>
-                                  <option value="F">Female (F)</option>
-                                </select>
-                              </label>
-                              <label className="space-y-1">
-                                <span className="text-ink-muted">{t('ppdt.mood')}</span>
-                                <select
-                                  value={ppdtChars.mood}
-                                  onChange={(e) => setPpdtChars({ ...ppdtChars, mood: e.target.value })}
-                                  className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-line text-ink"
-                                >
-                                  <option value="+">Positive (+)</option>
-                                  <option value="0">Neutral (0)</option>
-                                  <option value="-">Negative (-)</option>
-                                </select>
-                              </label>
-                            </div>
-                            <label className="space-y-1 block">
-                              <span className="text-ink-muted">{t('ppdt.actionLabel')}</span>
-                              <input
-                                type="text"
-                                value={ppdtChars.action}
-                                onChange={(e) => setPpdtChars({ ...ppdtChars, action: e.target.value })}
-                                className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-line text-ink"
-                              />
-                            </label>
-                          </div>
-                        </div>
-
-                        <div className="md:col-span-7 flex flex-col space-y-2">
-                          <div className="flex items-center justify-between text-xs text-ink-muted">
-                            <span className="font-mono text-accent-emerald font-bold uppercase flex items-center gap-1.5">
-                              <Edit3 className="w-3.5 h-3.5" /> {t('ppdt.writeStoryLabel')}
-                            </span>
-                            <span className="font-mono">
-                              {t('ppdt.wordsLabel')}{' '}
-                              <strong className="text-ink">{ppdtStory.split(/\s+/).filter(Boolean).length}</strong>
-                            </span>
-                          </div>
-                          <textarea
-                            rows={13}
-                            value={ppdtStory}
-                            onChange={(e) => setPpdtStory(e.target.value)}
-                            placeholder={t('ppdt.storyPlaceholder')}
-                            className="w-full flex-1 p-4 rounded-xl bg-canvas border border-line text-sm text-ink leading-relaxed focus:border-line-strong focus:outline-none resize-none"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* RIGHT 3 COLS: STICKY COUNTDOWN PANEL */}
-                <aside className="lg:col-span-3 order-1 lg:order-2 lg:sticky lg:top-20 self-start z-20">
-                  <div className="rounded-xl bg-surface/95 backdrop-blur-md border border-line-strong p-4 space-y-3 shadow-md">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">
-                      {ppdtStage === 'VIEW' ? t('ppdt.rule1Title') : t('ppdt.rule3Title')}
-                    </span>
-                    <div
-                      className={`px-3 py-2.5 rounded-lg border font-mono text-2xl sm:text-3xl font-black flex items-center justify-center gap-2 ${
-                        (ppdtStage === 'VIEW' ? ppdtViewSec : ppdtWriteSec) <= 10
-                          ? 'bg-accent-crimson/15 border-accent-crimson text-accent-crimson animate-pulse'
-                          : 'bg-elevated border-line text-accent-gold'
-                      }`}
-                    >
-                      <Clock className="w-5 h-5 shrink-0" />
-                      <span>{formatMMSS(ppdtStage === 'VIEW' ? ppdtViewSec : ppdtWriteSec)}</span>
-                    </div>
-                    <div className="text-xs text-ink-muted flex items-center justify-between pt-1 border-t border-line">
-                      <span>Slide</span>
-                      <span className="font-mono font-bold text-ink">
-                        #{ppdtIndex + 1} / {ppdtList.length || 25}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-2 pt-1">
-                      {ppdtStage === 'VIEW' ? (
-                        <button
-                          type="button"
-                          onClick={() => setPpdtStage('WRITE')}
-                          className="w-full py-2.5 rounded-lg bg-forest text-white text-xs font-bold"
-                        >
-                          {t('ppdt.skipToWrite')}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={finishPpdtDrill}
-                          className="w-full py-2.5 rounded-lg bg-forest text-white font-bold text-xs uppercase"
-                        >
-                          {t('ppdt.submitStory')}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setPpdtStage('GALLERY')}
-                        className="w-full py-2 rounded-lg border border-line text-ink-muted hover:text-ink text-xs font-semibold"
-                      >
-                        {t('ppdt.exit')}
-                      </button>
-                    </div>
+            {ppdtStage === 'VIEW' && activePpdt && (
+              <div className="rounded-xl bg-surface border border-line-strong p-5 sm:p-7 space-y-5 shadow-md">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-accent-gold uppercase">
+                    <Eye className="w-4 h-4" />
+                    <span>{t('ppdt.phase1Header', { num: ppdtIndex + 1 })}</span>
                   </div>
-                </aside>
-              </div>
-            )}
 
-            {ppdtStage === 'RESULT' && activePpdt && (
-              <div className="rounded-xl bg-surface border border-line-strong p-6 space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                  <div>
-                    <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
-                      {t('ppdt.reviewHeader', { num: ppdtIndex + 1 })}
-                    </span>
-                    <h3 className="text-xl font-bold text-ink mt-0.5">{activePpdt.title}</h3>
-                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      disabled={ppdtIndex <= 0}
+                      onClick={() => openPpdtSlide(ppdtIndex - 1)}
+                      className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
+                    >
+                      <ChevronLeft className="w-4 h-4 inline" /> {t('common.previous')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={ppdtIndex >= ppdtList.length - 1}
+                      onClick={() => openPpdtSlide(ppdtIndex + 1)}
+                      className="px-3 py-1.5 rounded-lg bg-forest text-white text-xs font-semibold disabled:opacity-40"
+                    >
+                      {t('ppdt.nextSlideBtn')}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setPpdtStage('GALLERY')}
-                      className="px-4 py-2 rounded-lg border border-line text-xs font-bold text-ink-secondary hover:text-ink"
+                      className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink-muted hover:text-ink"
                     >
                       {t('ppdt.allSlidesBtn')}
                     </button>
-                    {ppdtIndex < ppdtList.length - 1 && (
-                      <button
-                        type="button"
-                        onClick={() => startPpdtDrill(ppdtIndex + 1)}
-                        className="px-4 py-2 rounded-lg bg-forest text-white text-xs font-bold uppercase"
-                      >
-                        {t('ppdt.nextSlideBtn')}
-                      </button>
-                    )}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <div className="rounded-lg overflow-hidden border border-line aspect-[16/10] bg-black">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={activePpdt.imageUrl} alt={activePpdt.title} className="w-full h-full object-cover" />
-                    </div>
-                    {ppdtStory && (
-                      <div className="p-4 rounded-xl bg-elevated border border-line space-y-1.5">
-                        <p className="text-xs font-mono text-ink-muted uppercase">{t('ppdt.yourStory')}</p>
-                        <p className="text-xs text-ink leading-relaxed whitespace-pre-wrap">{ppdtStory}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-4">
-                    {ppdtEvaluating && (
-                      <div className="p-4 rounded-xl bg-forest-soft border border-line text-xs text-accent-emerald animate-pulse">
-                        {t('ppdt.evaluatingOlq')}
-                      </div>
-                    )}
-                    {ppdtEval && (
-                      <div className="p-4 rounded-xl bg-forest-soft border border-accent-emerald/40 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
-                            {t('ppdt.olqTitle')}
-                          </span>
-                          <span className="text-lg font-black text-accent-gold">{ppdtEval.score ?? 75}/100</span>
-                        </div>
-                        {ppdtEval.summary && <p className="text-xs text-ink-secondary leading-relaxed">{ppdtEval.summary}</p>}
-                      </div>
-                    )}
-
-                    <div className="p-5 rounded-xl bg-elevated border border-line-strong space-y-2">
-                      <span className="text-xs font-mono font-bold text-accent-gold uppercase block">
-                        {t('ppdt.modelStoryTitle')}
-                      </span>
-                      <p className="text-sm text-ink leading-relaxed">{activePpdt.modelStory}</p>
-                    </div>
-
-                    {activePpdt.tips && (
-                      <div className="p-4 rounded-xl bg-canvas border border-line space-y-1">
-                        <span className="text-xs font-mono font-bold text-accent-emerald uppercase block">
-                          {t('ppdt.keyTipTitle')}
-                        </span>
-                        <p className="text-xs text-ink-secondary">{activePpdt.tips}</p>
-                      </div>
-                    )}
-                  </div>
+                <div className="relative max-w-4xl mx-auto aspect-[16/10] rounded-xl overflow-hidden border border-line bg-black">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activePpdt.imageUrl}
+                    alt={`PPDT Slide #${ppdtIndex + 1}`}
+                    className="w-full h-full object-cover scale-105"
+                    style={{ filter: 'blur(15px)' }}
+                  />
                 </div>
               </div>
             )}
@@ -1478,21 +1048,21 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                     </div>
                   </div>
                 ) : watActive && !watFinished ? (
-                  /* LIVE WAT SESSION: STRICT 10s AUTO-ADVANCE, NO MANUAL NEXT/PREV BUTTONS, STICKY SIDE COUNTDOWN */
+                  /* LIVE WAT SESSION: STRICT 10s AUTO-ADVANCE, SOUND ALERT, NO TYPING INPUT */
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div className="lg:col-span-9 order-2 lg:order-1 rounded-xl bg-surface border border-line-strong p-6 sm:p-8 space-y-6 text-center shadow-sm">
+                    <div className="lg:col-span-9 order-2 lg:order-1 rounded-xl bg-surface border border-line-strong p-6 sm:p-10 space-y-8 text-center shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-xs font-mono">
                         <span className="px-2.5 py-1 rounded bg-elevated border border-line font-bold text-accent-gold">
                           {t('psych.wat.setLabel', { num: watSelectedSet })} · {watIdx + 1} / {currentWatSetList.length}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
-                          <Lock className="w-3.5 h-3.5 text-accent-crimson" />
+                        <span className="inline-flex items-center gap-1.5 text-[11px] text-accent-emerald font-semibold">
+                          <Volume2 className="w-3.5 h-3.5 text-accent-gold" />
                           {t('psych.wat.autoModeBadge')}
                         </span>
                       </div>
 
-                      <div className="py-6 sm:py-8 min-h-[140px] flex flex-col justify-center">
-                        <p className="text-[11px] font-mono uppercase tracking-widest text-ink-muted mb-2">
+                      <div className="py-10 sm:py-14 min-h-[200px] flex flex-col justify-center">
+                        <p className="text-[11px] font-mono uppercase tracking-widest text-ink-muted mb-4">
                           {t('psych.wat.promptHint')}
                         </p>
                         <AnimatePresence mode="wait">
@@ -1502,43 +1072,23 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -10, scale: 0.96 }}
                             transition={{ duration: 0.22 }}
-                            className="text-4xl sm:text-6xl font-black tracking-widest text-accent-gold uppercase font-military select-none"
+                            className="text-5xl sm:text-7xl font-black tracking-widest text-accent-gold uppercase font-military select-none"
                           >
                             {currentWatSetList[watIdx]?.promptText}
                           </motion.h2>
                         </AnimatePresence>
                       </div>
 
-                      <form onSubmit={handleWatFormSubmit} className="max-w-xl mx-auto space-y-3">
-                        <input
-                          ref={watInputRef}
-                          type="text"
-                          value={watInput}
-                          onChange={(e) => {
-                            watInputValueRef.current = e.target.value;
-                            setWatInput(e.target.value);
-                            if (watLockedCurrent) setWatLockedCurrent(false);
-                          }}
-                          placeholder={t('psych.wat.inputPlaceholder')}
-                          className="w-full px-5 py-3.5 rounded-lg bg-canvas border-2 border-line-strong focus:border-accent-gold text-ink text-center text-sm focus:outline-none"
-                          autoFocus
-                        />
-                        <p className="text-xs text-ink-muted">
-                          {watLockedCurrent ? (
-                            <span className="text-accent-emerald font-semibold">{t('psych.wat.lockedNote')}</span>
-                          ) : (
-                            t('psych.wat.enterHint')
-                          )}
-                        </p>
-                      </form>
-
-                      <div className="w-full h-2 rounded-full bg-elevated overflow-hidden border border-line">
-                        <div
-                          className={`h-full transition-all duration-1000 ease-linear ${
-                            watSec <= 3 ? 'bg-accent-crimson' : 'bg-accent-emerald'
-                          }`}
-                          style={{ width: `${(watSec / 10) * 100}%` }}
-                        />
+                      <div className="space-y-2">
+                        <div className="w-full h-2.5 rounded-full bg-elevated overflow-hidden border border-line">
+                          <div
+                            className={`h-full transition-all duration-1000 ease-linear ${
+                              watSec <= 3 ? 'bg-accent-crimson' : 'bg-accent-emerald'
+                            }`}
+                            style={{ width: `${(watSec / 10) * 100}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-ink-muted">{t('psych.wat.enterHint')}</p>
                       </div>
                     </div>
 
@@ -1593,61 +1143,45 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                     </aside>
                   </div>
                 ) : (
-                  /* WAT COMPLETION & RESPONSE REVIEW SHEET */
-                  <div className="rounded-xl bg-surface border border-line p-6 space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                      <div>
-                        <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
-                          {t('psych.wat.completeBadge')} · {t('psych.wat.setLabel', { num: watSelectedSet })}
-                        </span>
-                        <h3 className="text-xl font-bold text-ink mt-0.5">{t('psych.wat.sheetTitle')}</h3>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setWatFinished(false);
-                            setWatActive(false);
-                          }}
-                          className="px-4 py-2 rounded-lg border border-line text-xs font-bold text-ink-secondary hover:text-ink"
-                        >
-                          {t('psych.wat.backSets')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => startWatSet(watSelectedSet)}
-                          className="px-4 py-2 rounded-lg bg-forest text-white font-bold text-xs inline-flex items-center gap-1.5"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" /> {t('psych.wat.retake')}
-                        </button>
-                      </div>
+                  /* WAT COMPLETION SUMMARY (NO SAMPLE ANSWERS) */
+                  <div className="rounded-xl bg-surface border border-line-strong p-8 text-center space-y-5 max-w-xl mx-auto">
+                    <div className="w-12 h-12 rounded-2xl bg-forest-soft border border-accent-emerald/40 text-accent-emerald flex items-center justify-center mx-auto">
+                      <CheckCircle2 className="w-6 h-6" />
                     </div>
-                    <div className="divide-y divide-line max-h-[55vh] overflow-y-auto pr-2">
-                      {watResponses.map((r, idx) => (
-                        <div key={idx} className="py-3 space-y-1 text-xs">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono font-bold text-accent-gold">
-                              {idx + 1}. {r.word}
-                            </span>
-                            <span className={r.sentence.trim() ? 'text-accent-emerald' : 'text-ink-muted'}>
-                              {r.sentence.trim() ? t('psych.wat.recorded') : t('psych.wat.skipped')}
-                            </span>
-                          </div>
-                          <p className="text-ink">{r.sentence || '—'}</p>
-                          {r.sample && (
-                            <p className="text-ink-secondary">
-                              <strong className="text-accent-emerald">{t('psych.wat.sampleLabel')}</strong> {r.sample}
-                            </p>
-                          )}
-                        </div>
-                      ))}
+                    <div className="space-y-1">
+                      <span className="text-xs font-mono font-bold text-accent-emerald uppercase block">
+                        {t('psych.wat.completeBadge')} · {t('psych.wat.setLabel', { num: watSelectedSet })}
+                      </span>
+                      <h3 className="text-2xl font-bold text-ink font-military">{t('psych.wat.sheetTitle')}</h3>
+                      <p className="text-xs font-mono text-ink-muted pt-1">
+                        {watTotalFlashed} / {currentWatSetList.length || 80} Words Completed
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWatFinished(false);
+                          setWatActive(false);
+                        }}
+                        className="px-4 py-2.5 rounded-lg border border-line text-xs font-bold text-ink-secondary hover:text-ink"
+                      >
+                        {t('psych.wat.backSets')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startWatSet(watSelectedSet)}
+                        className="px-5 py-2.5 rounded-lg bg-forest text-white font-bold text-xs inline-flex items-center gap-1.5"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" /> {t('psych.wat.retake')}
+                      </button>
                     </div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* 3B. TAT: INSTRUCTIONS FIRST + 20 CUSTOM ILLUSTRATIONS + MANUAL NAV + SIDE COUNTDOWN */}
+            {/* 3B. TAT: INSTRUCTIONS FIRST + 20 CLEAR PICTURES + 2.5 MIN (150s) PER PICTURE AUTO ADVANCE */}
             {activeView === 'psych-tat' && (
               <div>
                 {psychLoading && tatList.length === 0 ? (
@@ -1686,146 +1220,89 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                       <button
                         type="button"
                         disabled={tatList.length === 0}
-                        onClick={() => {
-                          tatStartedAtRef.current = Date.now();
-                          jumpTatSlide(0);
-                        }}
+                        onClick={startTatSequence}
                         className="px-6 py-3 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider"
                       >
                         {t('psych.tat.startTatBtn')}
                       </button>
                     </div>
                   </div>
+                ) : tatPhase === 'DONE' ? (
+                  <div className="rounded-xl bg-surface border border-line-strong p-8 text-center space-y-5 max-w-xl mx-auto">
+                    <div className="w-12 h-12 rounded-2xl bg-forest-soft border border-accent-emerald/40 text-accent-emerald flex items-center justify-center mx-auto">
+                      <CheckCircle2 className="w-6 h-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs font-mono font-bold text-accent-emerald uppercase block">
+                        TAT · {tatList.length || 20} Pictures Completed
+                      </span>
+                      <h3 className="text-2xl font-bold text-ink font-military">{t('psych.tat.title')}</h3>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setTatPhase('INSTRUCTIONS')}
+                        className="px-4 py-2.5 rounded-lg border border-line text-xs font-bold text-ink-secondary hover:text-ink"
+                      >
+                        {t('psych.tat.instructionsBtn')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={startTatSequence}
+                        className="px-5 py-2.5 rounded-lg bg-forest text-white font-bold text-xs inline-flex items-center gap-1.5"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" /> Restart TAT
+                      </button>
+                    </div>
+                  </div>
                 ) : currentTat ? (
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    {/* LEFT 9 COLS: SLIDE NAVIGATOR + MANUAL CONTROLS + IMAGE & STORY */}
-                    <div className="lg:col-span-9 order-2 lg:order-1 rounded-xl bg-surface border border-line p-5 sm:p-6 space-y-5">
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                        <div>
-                          <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
-                            {t('psych.tat.slideOf', { current: tatIdx + 1, total: tatList.length })}
-                          </span>
-                          <h3 className="text-lg font-bold text-ink mt-0.5">{t('psych.tat.title')}</h3>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={tatIdx <= 0}
-                            onClick={() => jumpTatSlide(tatIdx - 1)}
-                            className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
-                          >
-                            <ChevronLeft className="w-4 h-4 inline" /> {t('common.previous')}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={tatIdx >= tatList.length - 1}
-                            onClick={() => jumpTatSlide(tatIdx + 1)}
-                            className="px-3 py-1.5 rounded-lg bg-forest text-white text-xs font-semibold disabled:opacity-40"
-                          >
-                            {t('common.next')} <ChevronRight className="w-4 h-4 inline" />
-                          </button>
-                        </div>
+                    {/* LEFT 9 COLS: CLEAN CLEAR TAT PICTURE ONLY */}
+                    <div className="lg:col-span-9 order-2 lg:order-1 rounded-xl bg-surface border border-line-strong p-5 sm:p-6 space-y-4">
+                      <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+                        <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
+                          {t('psych.tat.slideOf', { current: tatIdx + 1, total: tatList.length })}
+                        </span>
+                        <span className="text-[11px] font-mono text-ink-muted">2:30 AUTO ADVANCE</span>
                       </div>
 
-                      {/* Manual 1..20 Slide Selector Pills */}
-                      <div className="grid grid-cols-10 sm:grid-cols-[repeat(20,minmax(0,1fr))] gap-1">
-                        {tatList.map((item, idx) => {
-                          const hasStory = (tatStories[idx] || '').trim().length > 10;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => jumpTatSlide(idx)}
-                              className={`h-7 rounded text-[11px] font-bold transition ${
-                                idx === tatIdx
-                                  ? 'ring-2 ring-accent-gold bg-elevated text-ink'
-                                  : hasStory
-                                  ? 'bg-forest text-white'
-                                  : 'bg-canvas border border-line text-ink-muted hover:border-line-strong'
-                              }`}
-                            >
-                              {idx + 1}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div className="space-y-3">
-                          <div className="relative aspect-[16/10] rounded-lg overflow-hidden border border-line bg-black">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={currentTat.imageUrl || `/images/tat/tat-${String(tatIdx + 1).padStart(2, '0')}.svg`}
-                              alt={`TAT Slide ${tatIdx + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <p className="text-xs text-ink-secondary p-3 rounded-lg bg-elevated border border-line">
-                            {currentTat.promptText}
-                          </p>
-                        </div>
-
-                        <div className="space-y-3 flex flex-col justify-between">
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between text-xs text-ink-muted">
-                              <span className="font-mono font-bold text-accent-emerald uppercase">
-                                {t('psych.tat.yourStory')}
-                              </span>
-                              <span>
-                                {t('ppdt.wordsLabel')} {(tatStories[tatIdx] || '').split(/\s+/).filter(Boolean).length}
-                              </span>
-                            </div>
-                            <textarea
-                              rows={9}
-                              value={tatStories[tatIdx] || ''}
-                              onChange={(e) => setTatStories({ ...tatStories, [tatIdx]: e.target.value })}
-                              placeholder={t('ppdt.storyPlaceholder')}
-                              className="w-full p-3.5 rounded-lg bg-canvas border border-line text-xs text-ink leading-relaxed focus:border-line-strong focus:outline-none resize-none"
-                            />
-                          </div>
-
-                          {currentTat.sampleAnswer && (
-                            <div className="space-y-2">
-                              <button
-                                type="button"
-                                onClick={() => setTatRevealModel((v) => !v)}
-                                className="text-xs font-bold text-accent-gold hover:underline"
-                              >
-                                {tatRevealModel ? t('psych.tat.hideModel') : t('psych.tat.revealModel')}
-                              </button>
-                              {tatRevealModel && (
-                                <div className="p-3.5 rounded-lg bg-elevated border border-line text-xs text-ink-secondary leading-relaxed">
-                                  {currentTat.sampleAnswer}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                      <div className="relative max-w-4xl mx-auto aspect-[16/10] rounded-xl overflow-hidden border border-line bg-black">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={currentTat.imageUrl || `/images/tat/tat-${String(tatIdx + 1).padStart(2, '0')}.jpg`}
+                          alt={`TAT Slide ${tatIdx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                     </div>
 
-                    {/* RIGHT 3 COLS: STICKY SIDE COUNTDOWN PANEL */}
+                    {/* RIGHT 3 COLS: STICKY 2.5 MINUTE COUNTDOWN PANEL */}
                     <aside className="lg:col-span-3 order-1 lg:order-2 lg:sticky lg:top-20 self-start z-20">
                       <div className="rounded-xl bg-surface/95 backdrop-blur-md border border-line-strong p-4 space-y-3 shadow-md">
                         <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">
-                          {tatPhase === 'VIEW' ? t('psych.tat.observePrefix') : t('psych.tat.writePrefix')}
+                          {t('psych.tat.observePrefix')}
                         </span>
                         <div
                           className={`px-3 py-2.5 rounded-lg border font-mono text-2xl sm:text-3xl font-black flex items-center justify-center gap-2 ${
-                            (tatPhase === 'VIEW' ? tatViewSec : tatWriteSec) <= 10
+                            tatSec <= 15
                               ? 'bg-accent-crimson/15 border-accent-crimson text-accent-crimson animate-pulse'
                               : 'bg-elevated border-line text-accent-gold'
                           }`}
                         >
                           <Clock className="w-5 h-5" />
-                          <span>{formatMMSS(tatPhase === 'VIEW' ? tatViewSec : tatWriteSec)}</span>
+                          <span>{formatMMSS(tatSec)}</span>
                         </div>
                         <div className="text-xs text-ink-muted flex items-center justify-between pt-1 border-t border-line">
                           <span>Picture</span>
                           <span className="font-mono font-bold text-ink">
                             {tatIdx + 1} / {tatList.length}
                           </span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
+                          <div
+                            className="h-full bg-accent-emerald transition-all duration-300"
+                            style={{ width: `${Math.round(((tatIdx + 1) / Math.max(1, tatList.length)) * 100)}%` }}
+                          />
                         </div>
                         {tatLoggedToast && (
                           <div className="p-2.5 rounded-lg bg-forest-soft border border-accent-emerald/40 text-[11px] text-accent-emerald font-semibold">
@@ -1835,7 +1312,10 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                         <div className="flex flex-col gap-2 pt-1">
                           <button
                             type="button"
-                            onClick={logTatSession}
+                            onClick={() => {
+                              logTatSession(tatIdx + 1);
+                              setTatPhase('DONE');
+                            }}
                             className="w-full py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
                           >
                             <Save className="w-3.5 h-3.5" />
@@ -1856,7 +1336,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
               </div>
             )}
 
-            {/* 3C. SRT: INSTRUCTIONS FIRST + 60 MIXED (30 EN + 30 BN) + 30m STICKY SIDE COUNTDOWN */}
+            {/* 3C. SRT: INSTRUCTIONS FIRST + 60 MIXED QUESTIONS (NO TIMER, NO TYPING, NO SAMPLE ANSWERS) */}
             {activeView === 'psych-srt' && (
               <div>
                 {psychLoading && srtList.length === 0 ? (
@@ -1897,7 +1377,6 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                         disabled={srtList.length === 0}
                         onClick={() => {
                           tacticalAudio.playInterfaceClick();
-                          setSrtSec(1800);
                           setSrtPage(0);
                           setSrtStage('ACTIVE');
                         }}
@@ -1908,17 +1387,16 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    {/* LEFT 9 COLS: MIXED 60 SRT PAGINATED IN GROUPS OF 10 */}
-                    <div className="lg:col-span-9 order-2 lg:order-1 rounded-xl bg-surface border border-line p-5 sm:p-6 space-y-5">
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                        <div>
-                          <span className="text-xs font-mono font-bold text-accent-gold uppercase">
-                            {t('psych.srt.meta')}
-                          </span>
-                          <h3 className="text-xl font-bold text-ink mt-0.5">{t('psych.srt.title')}</h3>
-                        </div>
+                  <div className="rounded-xl bg-surface border border-line p-5 sm:p-6 space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                      <div>
+                        <span className="text-xs font-mono font-bold text-accent-gold uppercase">
+                          {t('psych.srt.meta')}
+                        </span>
+                        <h3 className="text-xl font-bold text-ink mt-0.5">{t('psych.srt.title')}</h3>
+                      </div>
 
+                      <div className="flex flex-wrap items-center gap-2">
                         <div className="flex flex-wrap items-center gap-1 bg-elevated p-1 rounded-lg border border-line">
                           {[0, 1, 2, 3, 4, 5].map((p) => (
                             <button
@@ -1933,146 +1411,73 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                             </button>
                           ))}
                         </div>
-                      </div>
-
-                      <div className="space-y-4">
-                        {srtList.slice(srtPage * 10, srtPage * 10 + 10).map((item, localIdx) => {
-                          const globalIdx = srtPage * 10 + localIdx;
-                          const isBn = item.category?.endsWith('_BN');
-                          return (
-                            <div key={item.id} className="p-4 sm:p-5 rounded-xl bg-canvas border border-line space-y-3">
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                                <span className="text-accent-gold font-bold">
-                                  {t('psych.srt.situationNum', { num: globalIdx + 1 })}
-                                </span>
-                                <div className="flex items-center gap-1.5">
-                                  <span className="px-2 py-0.5 rounded bg-elevated border border-line text-[10px] font-bold text-accent-emerald">
-                                    {isBn ? 'বাংলা' : 'EN'}
-                                  </span>
-                                  <span className="px-2 py-0.5 rounded bg-elevated border border-line text-ink-muted">
-                                    {(item.category || 'CRISIS').replace(/_(EN|BN)$/, '')}
-                                  </span>
-                                </div>
-                              </div>
-                              <p className="text-sm font-semibold text-ink leading-relaxed">{item.promptText}</p>
-                              <textarea
-                                rows={2}
-                                value={srtAnswers[item.id] || ''}
-                                onChange={(e) => setSrtAnswers({ ...srtAnswers, [item.id]: e.target.value })}
-                                placeholder={t('psych.srt.placeholder')}
-                                className="w-full p-3 rounded-lg bg-surface border border-line text-xs text-ink focus:border-line-strong focus:outline-none"
-                              />
-                              {item.sampleAnswer && (
-                                <div>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setSrtRevealed({ ...srtRevealed, [item.id]: !srtRevealed[item.id] })
-                                    }
-                                    className="text-xs font-bold text-accent-gold hover:underline"
-                                  >
-                                    {srtRevealed[item.id] ? t('psych.srt.hideModel') : t('psych.srt.viewModel')}
-                                  </button>
-                                  {srtRevealed[item.id] && (
-                                    <div className="mt-2 p-3 rounded-lg bg-forest-soft border border-accent-emerald/30 text-xs text-ink-secondary leading-relaxed">
-                                      <strong className="text-accent-emerald block mb-0.5">
-                                        {t('psych.srt.officerSolution')}
-                                      </strong>
-                                      {item.sampleAnswer}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-line">
                         <button
                           type="button"
-                          disabled={srtPage === 0}
-                          onClick={() => setSrtPage((p) => Math.max(0, p - 1))}
-                          className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary disabled:opacity-40"
+                          onClick={submitSrtSession}
+                          className="px-3.5 py-1.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase"
                         >
-                          <ChevronLeft className="w-4 h-4 inline" /> {t('common.previous')}
+                          {t('psych.srt.submitSrtBtn')}
                         </button>
                         <button
                           type="button"
-                          disabled={(srtPage + 1) * 10 >= srtList.length}
-                          onClick={() => setSrtPage((p) => p + 1)}
-                          className="px-4 py-2 rounded-lg bg-forest text-white text-xs font-semibold disabled:opacity-40"
+                          onClick={() => setSrtStage('INSTRUCTIONS')}
+                          className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink"
                         >
-                          {t('common.next')} <ChevronRight className="w-4 h-4 inline" />
+                          {t('psych.tat.instructionsBtn')}
                         </button>
                       </div>
                     </div>
 
-                    {/* RIGHT 3 COLS: STICKY SIDE COUNTDOWN PANEL */}
-                    <aside className="lg:col-span-3 order-1 lg:order-2 lg:sticky lg:top-20 self-start z-20">
-                      <div className="rounded-xl bg-surface/95 backdrop-blur-md border border-line-strong p-4 space-y-3 shadow-md">
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">
-                          {t('iq.timeLeft')}
-                        </span>
-                        <div
-                          className={`px-3 py-2.5 rounded-lg border font-mono text-2xl sm:text-3xl font-black flex items-center justify-center gap-2 ${
-                            srtSec <= 120
-                              ? 'bg-accent-crimson/15 border-accent-crimson text-accent-crimson animate-pulse'
-                              : 'bg-elevated border-line text-accent-gold'
-                          }`}
-                        >
-                          <Clock className="w-5 h-5" />
-                          <span>{formatMMSS(srtSec)}</span>
-                        </div>
-                        {(() => {
-                          const doneCount = Object.values(srtAnswers).filter((v) => v.trim().length > 0).length;
-                          const totalCount = srtList.length || 60;
-                          return (
-                            <>
-                              <div className="text-xs flex items-center justify-between pt-2 border-t border-line">
-                                <span className="text-ink-muted">{t('iq.answered')}</span>
-                                <span className="font-mono font-bold text-accent-emerald">
-                                  {doneCount} / {totalCount}
-                                </span>
-                              </div>
-                              <div className="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
-                                <div
-                                  className="h-full bg-accent-emerald transition-all duration-300"
-                                  style={{ width: `${Math.round((doneCount / totalCount) * 100)}%` }}
-                                />
-                              </div>
-                              {srtLoggedToast && (
-                                <div className="p-2.5 rounded-lg bg-forest-soft border border-accent-emerald/40 text-[11px] text-accent-emerald font-semibold">
-                                  {t('psych.srt.loggedNotice', { done: doneCount })}
-                                </div>
-                              )}
-                            </>
-                          );
-                        })()}
-                        <div className="flex flex-col gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={submitSrtSession}
-                            className="w-full py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase"
-                          >
-                            {t('psych.srt.submitSrtBtn')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSrtStage('INSTRUCTIONS')}
-                            className="w-full py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink"
-                          >
-                            {t('psych.tat.instructionsBtn')}
-                          </button>
-                        </div>
+                    {srtLoggedToast && (
+                      <div className="p-3 rounded-lg bg-forest-soft border border-accent-emerald/40 text-xs text-accent-emerald font-semibold">
+                        {t('psych.srt.loggedNotice')}
                       </div>
-                    </aside>
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {srtList.slice(srtPage * 10, srtPage * 10 + 10).map((item, localIdx) => {
+                        const globalIdx = srtPage * 10 + localIdx;
+                        const isBn = item.category?.endsWith('_BN');
+                        return (
+                          <div key={item.id} className="p-4 sm:p-5 rounded-xl bg-canvas border border-line space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                              <span className="text-accent-gold font-bold">
+                                {t('psych.srt.situationNum', { num: globalIdx + 1 })}
+                              </span>
+                              <span className="px-2 py-0.5 rounded bg-elevated border border-line text-[10px] font-bold text-accent-emerald">
+                                {isBn ? 'বাংলা' : 'EN'}
+                              </span>
+                            </div>
+                            <p className="text-sm font-semibold text-ink leading-relaxed">{item.promptText}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-line">
+                      <button
+                        type="button"
+                        disabled={srtPage === 0}
+                        onClick={() => setSrtPage((p) => Math.max(0, p - 1))}
+                        className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary disabled:opacity-40"
+                      >
+                        <ChevronLeft className="w-4 h-4 inline" /> {t('common.previous')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={(srtPage + 1) * 10 >= srtList.length}
+                        onClick={() => setSrtPage((p) => p + 1)}
+                        className="px-4 py-2 rounded-lg bg-forest text-white text-xs font-semibold disabled:opacity-40"
+                      >
+                        {t('common.next')} <ChevronRight className="w-4 h-4 inline" />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* 3D. INCOMPLETE SENTENCE (SCT): INSTRUCTIONS + 10 SETS (5 EN + 5 BN) x 25 + COUNTDOWN & ELAPSED */}
+            {/* 3D. INCOMPLETE SENTENCE (SCT): INSTRUCTIONS + 10 SETS x 25 · 5 MIN (300s) COUNTDOWN · NO TYPING */}
             {activeView === 'psych-sct' && (
               <div>
                 {psychLoading && allSct.length === 0 ? (
@@ -2159,6 +1564,37 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                       </div>
                     </div>
                   </div>
+                ) : sctStage === 'DONE' ? (
+                  <div className="rounded-xl bg-surface border border-line-strong p-8 text-center space-y-5 max-w-xl mx-auto">
+                    <div className="w-12 h-12 rounded-2xl bg-forest-soft border border-accent-emerald/40 text-accent-emerald flex items-center justify-center mx-auto">
+                      <CheckCircle2 className="w-6 h-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs font-mono font-bold text-accent-emerald uppercase block">
+                        {t('psych.sct.setLabel', { num: sctSelectedSet })} · {currentSctList.length || 25} Questions
+                      </span>
+                      <h3 className="text-2xl font-bold text-ink font-military">{t('psych.sct.title')}</h3>
+                      <p className="text-xs font-mono text-ink-muted pt-1">
+                        {t('psych.sct.elapsedLabel')}: {formatMMSS(sctElapsedSec)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setSctStage('INSTRUCTIONS')}
+                        className="px-4 py-2.5 rounded-lg border border-line text-xs font-bold text-ink-secondary hover:text-ink"
+                      >
+                        {t('psych.sct.backSets')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startSctSet(sctSelectedSet)}
+                        className="px-5 py-2.5 rounded-lg bg-forest text-white font-bold text-xs inline-flex items-center gap-1.5"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" /> Retake Set {sctSelectedSet}
+                      </button>
+                    </div>
+                  </div>
                 ) : (
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     <div className="lg:col-span-9 order-2 lg:order-1 rounded-xl bg-surface border border-line p-5 sm:p-6 space-y-5">
@@ -2183,50 +1619,27 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         {currentSctList.map((item, idx) => (
-                          <div key={item.id} className="p-4 rounded-xl bg-canvas border border-line space-y-2.5">
-                            <p className="text-xs font-semibold text-ink leading-relaxed">
-                              <span className="text-accent-gold font-mono mr-1.5">{idx + 1}.</span>
+                          <div key={item.id} className="p-4 rounded-xl bg-canvas border border-line">
+                            <p className="text-sm font-semibold text-ink leading-relaxed">
+                              <span className="text-accent-gold font-mono mr-2">{idx + 1}.</span>
                               {item.promptText}
                             </p>
-                            <input
-                              type="text"
-                              value={sctAnswers[item.id] || ''}
-                              onChange={(e) => setSctAnswers({ ...sctAnswers, [item.id]: e.target.value })}
-                              placeholder={t('psych.sct.placeholder')}
-                              className="w-full px-3 py-2 rounded-lg bg-surface border border-line text-xs text-ink focus:border-line-strong focus:outline-none"
-                            />
-                            {item.sampleAnswer && (
-                              <div>
-                                <button
-                                  type="button"
-                                  onClick={() => setSctRevealed({ ...sctRevealed, [item.id]: !sctRevealed[item.id] })}
-                                  className="text-[11px] font-semibold text-accent-emerald hover:underline"
-                                >
-                                  {sctRevealed[item.id] ? t('psych.sct.hideEnding') : t('psych.sct.showEnding')}
-                                </button>
-                                {sctRevealed[item.id] && (
-                                  <p className="mt-1 text-[11px] text-ink-secondary bg-forest-soft border border-accent-emerald/25 rounded-lg px-2.5 py-1.5">
-                                    {item.sampleAnswer}
-                                  </p>
-                                )}
-                              </div>
-                            )}
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    {/* RIGHT 3 COLS: STICKY COUNTDOWN + ELAPSED TIME PANEL */}
+                    {/* RIGHT 3 COLS: STICKY 5 MINUTE (05:00) COUNTDOWN PANEL */}
                     <aside className="lg:col-span-3 order-1 lg:order-2 lg:sticky lg:top-20 self-start z-20">
                       <div className="rounded-xl bg-surface/95 backdrop-blur-md border border-line-strong p-4 space-y-3 shadow-md">
                         <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">
-                          {t('iq.timeLeft')}
+                          {t('iq.timeLeft')} (5 MIN)
                         </span>
                         <div
                           className={`px-3 py-2.5 rounded-lg border font-mono text-2xl sm:text-3xl font-black flex items-center justify-center gap-2 ${
-                            sctSec <= 60
+                            sctSec <= 45
                               ? 'bg-accent-crimson/15 border-accent-crimson text-accent-crimson animate-pulse'
                               : 'bg-elevated border-line text-accent-gold'
                           }`}
@@ -2238,28 +1651,12 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                           <span className="text-ink-muted">{t('psych.sct.elapsedLabel')}</span>
                           <span className="font-mono font-bold text-ink">{formatMMSS(sctElapsedSec)}</span>
                         </div>
-                        {(() => {
-                          const doneCount = currentSctList.filter(
-                            (item) => (sctAnswers[item.id] || '').trim().length > 0
-                          ).length;
-                          const totalCount = currentSctList.length || 25;
-                          return (
-                            <>
-                              <div className="text-xs flex items-center justify-between pt-2 border-t border-line">
-                                <span className="text-ink-muted">{t('iq.answered')}</span>
-                                <span className="font-mono font-bold text-accent-emerald">
-                                  {doneCount} / {totalCount}
-                                </span>
-                              </div>
-                              <div className="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
-                                <div
-                                  className="h-full bg-accent-emerald transition-all duration-300"
-                                  style={{ width: `${Math.round((doneCount / totalCount) * 100)}%` }}
-                                />
-                              </div>
-                            </>
-                          );
-                        })()}
+                        <div className="text-xs flex items-center justify-between pt-1 border-t border-line">
+                          <span className="text-ink-muted">Stems</span>
+                          <span className="font-mono font-bold text-accent-emerald">
+                            {currentSctList.length || 25} / 25
+                          </span>
+                        </div>
                         {sctLoggedToast && (
                           <div className="p-2.5 rounded-lg bg-forest-soft border border-accent-emerald/40 text-[11px] text-accent-emerald font-semibold">
                             {t('psych.sct.loggedNotice', { num: sctSelectedSet })}
@@ -2268,7 +1665,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                         <div className="flex flex-col gap-2 pt-1">
                           <button
                             type="button"
-                            onClick={submitSctSession}
+                            onClick={() => submitSctSession(true)}
                             className="w-full py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase"
                           >
                             {t('psych.sct.submitSctBtn', { num: sctSelectedSet })}

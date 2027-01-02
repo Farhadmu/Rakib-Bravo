@@ -1122,7 +1122,7 @@ export default function StudentDashboardPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-accent-gold uppercase">
-                      02 · {t('dashboard.nav.ppdt')} (25)
+                      02 · {t('dashboard.nav.ppdt')} (40)
                     </span>
                     <Eye className="w-4 h-4 text-accent-gold" />
                   </div>

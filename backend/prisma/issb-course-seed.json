@@ -7607,7 +7607,7 @@
       "setNumber": 1,
       "orderIndex": 1,
       "promptText": "Midnight Study & Family Resolve: A student studying at a dimly lit table while his mother stands nearby looking concerned.",
-      "imageUrl": "/images/tat/tat-01.svg",
+      "imageUrl": "/images/tat/tat-01.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Rafiq, an engineering undergraduate whose father had recently been hospitalized, noticed household anxiety mounting before finals. He reassured his mother warmly, drew up a structured hospital duty schedule with his elder cousin, studied from 10 PM to 2 AM daily, tutored two juniors to cover medicine costs, and topped his semester examination.",
       "category": "ACADEMIC_GRIT"
@@ -7617,7 +7617,7 @@
       "setNumber": 1,
       "orderIndex": 2,
       "promptText": "Monsoon Embankment Defense: Villagers stacking sandbags along a weakening earthen dike beside swollen floodwaters.",
-      "imageUrl": "/images/tat/tat-02.svg",
+      "imageUrl": "/images/tat/tat-02.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Karim, a final-year civil engineering student visiting his village in Kurigram, noticed seepage cracks in the embankment before dusk. He organized local youths into human chains for sandbagging, called the upazila engineer with exact GPS breach coordinates, built a bamboo reinforcement mattress, and saved over 400 acres of standing Aman paddy.",
       "category": "CRISIS_LEADERSHIP"
@@ -7627,7 +7627,7 @@
       "setNumber": 1,
       "orderIndex": 3,
       "promptText": "High-Altitude Trail Rescue: An injured trekker seated on a rocky ledge while two companions plan assistance.",
-      "imageUrl": "/images/tat/tat-03.svg",
+      "imageUrl": "/images/tat/tat-03.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "During a college expedition in Bandarban, Tanvir noticed his teammate sprained his ankle badly near a steep ridge. Tanvir immobilized the ankle using triangular bandages and trekking poles, divided the injured member's rucksack weight among healthy hikers, signaled the base camp early, and brought the entire group safely down before dark.",
       "category": "TEAM_CARE"
@@ -7637,7 +7637,7 @@
       "setNumber": 1,
       "orderIndex": 4,
       "promptText": "Calm Mediation at Factory Gate: A young supervisor speaking calmly with restless workers outside a workshop gate.",
-      "imageUrl": "/images/tat/tat-04.svg",
+      "imageUrl": "/images/tat/tat-04.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Faced with an abrupt shift-allowance rumor at his uncle's textile unit, Tariq stepped outside to address workers directly. He listened patiently to representatives, displayed signed payroll vouchers transparently, corrected the clerical delay the same afternoon, and restored peaceful full production within two hours.",
       "category": "CONFLICT_RESOLUTION"
@@ -7647,7 +7647,7 @@
       "setNumber": 1,
       "orderIndex": 5,
       "promptText": "Highway Twilight Accident Aid: A damaged vehicle along an evening road with an onlooker seeking emergency help.",
-      "imageUrl": "/images/tat/tat-05.svg",
+      "imageUrl": "/images/tat/tat-05.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "While returning from an inter-college debate, Farhan spotted a minor highway collision at dusk. He set reflective warning triangles 50 metres ahead to prevent secondary crashes, checked injured passengers' breathing without moving neck-injury cases unnecessarily, called highway police and emergency ambulance, and escorted the driver's family to the hospital.",
       "category": "CIVIC_DUTY"
@@ -7657,7 +7657,7 @@
       "setNumber": 1,
       "orderIndex": 6,
       "promptText": "Laboratory Apparatus Setback: A tired researcher sitting beside cracked laboratory glassware and lit desk lamp.",
-      "imageUrl": "/images/tat/tat-06.svg",
+      "imageUrl": "/images/tat/tat-06.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Two days before the national science fair, Nadia discovered moisture had ruined her water-purification sensor prototype. Instead of giving up, she systematically tested each spare circuit stage, improvised an affordable charcoal-membrane housing, calibrated readings overnight, and presented a reliable live unit that won first prize.",
       "category": "PERSISTENCE"
@@ -7667,7 +7667,7 @@
       "setNumber": 1,
       "orderIndex": 7,
       "promptText": "Final-Lap Athletics Recovery: Runners nearing a stadium finish marker where one contestant recovers stride.",
-      "imageUrl": "/images/tat/tat-07.svg",
+      "imageUrl": "/images/tat/tat-07.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Halfway through the inter-cadet 1500m race, Adnan stumbled on damp turf and dropped to sixth place. Maintaining steady rhythmic breathing instead of panicking, he regained form curve by curve, accelerated cleanly over the final 300 metres, finished second overall, and congratulated the gold medalist warmly.",
       "category": "SPORTSMANSHIP"
@@ -7677,7 +7677,7 @@
       "setNumber": 1,
       "orderIndex": 8,
       "promptText": "Tactical Map Orientation: Three candidates gathered around a field table pointing toward sectors on a map.",
-      "imageUrl": "/images/tat/tat-08.svg",
+      "imageUrl": "/images/tat/tat-08.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Assigned as squad leader during a simulated relief-route exercise, Mahmud noted conflicting route estimates from his teammates. He aligned compass grid bearings together with both members, evaluated bridge weight limits objectively, assigned clear recon and communication roles, and delivered the model supplies ahead of time.",
       "category": "PLANNING"
@@ -7687,7 +7687,7 @@
       "setNumber": 1,
       "orderIndex": 9,
       "promptText": "Bazaar Fire Bucket Chain: Shopkeepers and youths passing water buckets near smoke rising above market stalls.",
-      "imageUrl": "/images/tat/tat-09.svg",
+      "imageUrl": "/images/tat/tat-09.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "When an electrical short triggered flames near the vegetable lane, Sajib shouted clearly for everyone to cut main breaker switches first. He formed a dual human chain passing sand and water buckets from the nearby pond, evacuated gas cylinders outward safely, and contained the blaze until firefighters arrived.",
       "category": "EMERGENCY_INITIATIVE"
@@ -7697,7 +7697,7 @@
       "setNumber": 1,
       "orderIndex": 10,
       "promptText": "Station Farewell & Commission: A young man carrying a trunk at a railway platform waving to parents.",
-      "imageUrl": "/images/tat/tat-10.svg",
+      "imageUrl": "/images/tat/tat-10.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Leaving home in Sylhet for his officer cadet training course, Arif comforted his parents with quiet reassurance. He settled smoothly into academy life, shared study timetables with roommates struggling in mathematics, maintained weekly letters home, and returned on term break with top drill honours.",
       "category": "DUTY_EMOTIONS"
@@ -7707,7 +7707,7 @@
       "setNumber": 1,
       "orderIndex": 11,
       "promptText": "Stormy River Boat Crossing: Passengers seated low in a wooden boat while the helmsman steers across choppy currents.",
-      "imageUrl": "/images/tat/tat-11.svg",
+      "imageUrl": "/images/tat/tat-11.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Caught in a sudden Kalboishakhi squall mid-river on a ferry mission, Rasel calmed anxious passengers immediately, asked everyone to balance weight low near the floorboards, redistributed spare life buoys, helped bail incoming water rhythmically, and guided the boat cleanly into a sheltered cove.",
       "category": "COMPOSURЕ"
@@ -7717,7 +7717,7 @@
       "setNumber": 1,
       "orderIndex": 12,
       "promptText": "Crossroads Navigation Decision: Two hikers debating split signposted paths at a forested intersection.",
-      "imageUrl": "/images/tat/tat-12.svg",
+      "imageUrl": "/images/tat/tat-12.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "When dense mist hid trail markers in Lawachara forest, Imran halted his scouting pair at the fork rather than guessing blindly. He compared altimeter contour drops against their starting azimuth, identified the correct logging stream direction, and reached checkpoint zero cleanly ten minutes under limit.",
       "category": "JUDGMENT"
@@ -7727,7 +7727,7 @@
       "setNumber": 1,
       "orderIndex": 13,
       "promptText": "Rural Health Camp Triage: A medical organizer seated beside villagers under a field tent banner.",
-      "imageUrl": "/images/tat/tat-13.svg",
+      "imageUrl": "/images/tat/tat-13.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Seeing long disorderly queues at a weekend char health camp, Dr. Samira reorganized screening into separate pediatric, maternal, and fever counters. She trained college volunteers to record vital signs rapidly, ensured clean oral-rehydration stations, and served 340 villagers calmly before sunset.",
       "category": "SERVICE_MINDSET"
@@ -7737,7 +7737,7 @@
       "setNumber": 1,
       "orderIndex": 14,
       "promptText": "Bailey Bridge Structural Check: Crew inspecting steel trusses and loading timber planks along a girder bridge.",
-      "imageUrl": "/images/tat/tat-14.svg",
+      "imageUrl": "/images/tat/tat-14.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Inspecting a temporary rural bailey span after heavy trucks passed, Engineer Hasan noticed two loosened transom bolts. He halted heavy traffic safely at both approaches, coordinated tightening jacks with his maintenance crew, verified deflection levels under a test jeep, and reopened safe passage within forty minutes.",
       "category": "ACCOUNTABILITY"
@@ -7747,7 +7747,7 @@
       "setNumber": 1,
       "orderIndex": 15,
       "promptText": "Dawn Reflection Before Selection: A lone figure gazing from an open window toward rising sun over hills.",
-      "imageUrl": "/images/tat/tat-15.svg",
+      "imageUrl": "/images/tat/tat-15.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Waking at 5:00 AM after reviewing tough mock test feedback, Zia stood by the hostel window organizing his priorities calmly. Rather than brooding over low marks in spatial speed, he wrote a focused two-week drill schedule, practiced 30 minutes daily, and passed his screening comfortably.",
       "category": "SELF_GROWTH"
@@ -7757,7 +7757,7 @@
       "setNumber": 1,
       "orderIndex": 16,
       "promptText": "Rooftop Helicopter Extraction: Rescuers lowering a line from a hovering helicopter toward stranded citizens on a roof.",
-      "imageUrl": "/images/tat/tat-16.svg",
+      "imageUrl": "/images/tat/tat-16.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "During severe flash floods in Sylhet, Flight Lieutenant Nabil coordinated roof extraction with local civil volunteers. Establishing clear hand-signals so elderly residents moved one by one without crowding the hoist harness, he lifted 18 stranded villagers safely before nightfall.",
       "category": "COORDINATION"
@@ -7767,7 +7767,7 @@
       "setNumber": 1,
       "orderIndex": 17,
       "promptText": "Rural Youth Literacy Workshop: An educator pointing at a chalkboard before attentive village learners.",
-      "imageUrl": "/images/tat/tat-17.svg",
+      "imageUrl": "/images/tat/tat-17.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Noticing seasonal dropouts in his home union, Sakib started free evening bridge classes in the primary school courtyard. He tailored lessons around practical farm accounting and mobile banking literacy, helping 28 adults and adolescents pass basic numeracy certification.",
       "category": "SOCIAL_INITIATIVE"
@@ -7777,7 +7777,7 @@
       "setNumber": 1,
       "orderIndex": 18,
       "promptText": "Dusk Highway Bicycle Fix: A young traveler kneeling beside a bicycle chain far from an upcoming milepost.",
-      "imageUrl": "/images/tat/tat-18.svg",
+      "imageUrl": "/images/tat/tat-18.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "Five kilometres from town before sunset with a snapped bicycle chain before an evening coaching test, Tariq stayed composed. Using a stone pin and spare link carried in his saddle pouch, he rejoined the chain in eight minutes, arrived on time, and later taught repair kits to friends.",
       "category": "RESOURCEFULNESS"
@@ -7787,7 +7787,7 @@
       "setNumber": 1,
       "orderIndex": 19,
       "promptText": "Wall Obstacle Team Boost: Three team members clearing a tall brick obstacle wall together through mutual support.",
-      "imageUrl": "/images/tat/tat-19.svg",
+      "imageUrl": "/images/tat/tat-19.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "During a timed group obstacle course, the tallest candidate cleared the 10-foot wall first while the shortest hesitated. The leader quickly formed a steady shoulder-step cradle below and coached grip placement from above, helping all eight members cross cleanly within 3 minutes.",
       "category": "COOPERATION"
@@ -7797,7 +7797,7 @@
       "setNumber": 1,
       "orderIndex": 20,
       "promptText": "Summit Dawn Flag Triumph: Two climbers standing beside a hoisted emblem banner atop a mountain ridge at sunrise.",
-      "imageUrl": "/images/tat/tat-20.svg",
+      "imageUrl": "/images/tat/tat-20.jpg",
       "timeLimitSec": 240,
       "sampleAnswer": "After three weather-aborted attempts on Keokradong, Captain-elect Faisal adjusted gear weight, trained juniors on paced hydration, and led his university mountaineering team cleanly to the ridge by 6:15 AM, capturing ecological notes for forestry officials before descending responsibly.",
       "category": "DETERMINATION"
