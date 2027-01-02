@@ -657,7 +657,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                   <img
                     src={currentQ.imageUrl}
                     alt="Question diagram"
-                    className="max-h-60 sm:max-h-64 w-full max-w-2xl rounded-lg border border-line-strong object-contain bg-[#F8F7F3] p-1"
+                    className="max-h-[420px] sm:max-h-[480px] w-full max-w-xl rounded-lg border border-line-strong object-contain bg-white p-1.5"
                   />
                 )}
               </div>
@@ -1057,7 +1057,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                 <img
                   src={item.imageUrl}
                   alt={`Question ${item.number} diagram`}
-                  className="max-h-56 w-full max-w-xl rounded-lg border border-line-strong object-contain bg-[#F8F7F3] p-1"
+                  className="max-h-[380px] w-full max-w-lg rounded-lg border border-line-strong object-contain bg-white p-1.5"
                 />
               )}
 

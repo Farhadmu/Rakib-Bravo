@@ -1,0 +1,2756 @@
+{
+  "sets": [
+    {
+      "title": "Non-Verbal IQ Practice Set 1 (IQ Matrix Model Test 1)",
+      "slug": "non-verbal-iq-practice-set-1",
+      "description": "50 official IQ Matrix & Visual Pattern questions from ISSB Non-Verbal Model Test 1 with Answer Sheet-1 verified solutions.",
+      "quizType": "IQ_NONVERBAL",
+      "level": 1,
+      "durationMinutes": 25,
+      "isFree": true,
+      "order": 1,
+      "questions": [
+        {
+          "order": 1,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q01.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 2,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q02.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 3,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q03.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 4,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q04.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 6."
+        },
+        {
+          "order": 5,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q05.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 6,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q06.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 7,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q07.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 8,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q08.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 9,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q09.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 10,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q10.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 11,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q11.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 12,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q12.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 13,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q13.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 14,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q14.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 15,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q15.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 1."
+        },
+        {
+          "order": 16,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q16.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 17,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q17.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "5",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 5."
+        },
+        {
+          "order": 18,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q18.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 1."
+        },
+        {
+          "order": 19,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q19.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 20,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q20.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 21,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q21.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 22,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q22.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 1."
+        },
+        {
+          "order": 23,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q23.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 24,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q24.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 25,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q25.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 26,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q26.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 27,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q27.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 28,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q28.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 29,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q29.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 6."
+        },
+        {
+          "order": 30,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q30.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 31,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q31.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 32,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q32.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 33,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q33.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 34,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q34.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 35,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q35.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 36,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q36.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 37,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q37.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 38,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q38.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 39,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q39.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 40,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q40.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 41,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q41.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 1."
+        },
+        {
+          "order": 42,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q42.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 43,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q43.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 44,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q44.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 3."
+        },
+        {
+          "order": 45,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q45.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 46,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q46.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 47,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q47.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 4."
+        },
+        {
+          "order": 48,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q48.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 49,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q49.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        },
+        {
+          "order": 50,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set1/s1-q50.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 1 Answer Key: Pattern 2."
+        }
+      ]
+    },
+    {
+      "title": "Non-Verbal IQ Practice Set 2 (IQ Matrix Model Test 2)",
+      "slug": "non-verbal-iq-practice-set-2",
+      "description": "50 official IQ Matrix & Visual Pattern questions from ISSB Non-Verbal Model Test 2 with Answer Sheet-2 verified solutions.",
+      "quizType": "IQ_NONVERBAL",
+      "level": 1,
+      "durationMinutes": 25,
+      "isFree": false,
+      "order": 2,
+      "questions": [
+        {
+          "order": 1,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q01.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 1."
+        },
+        {
+          "order": 2,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q02.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 1."
+        },
+        {
+          "order": 3,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q03.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 4,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q04.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 5,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q05.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 4."
+        },
+        {
+          "order": 6,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q06.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 7,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q07.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 6."
+        },
+        {
+          "order": 8,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q08.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 6."
+        },
+        {
+          "order": 9,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q09.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 10,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q10.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 11,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q11.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "5",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 5."
+        },
+        {
+          "order": 12,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q12.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 13,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q13.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 6."
+        },
+        {
+          "order": 14,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q14.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "5",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 5."
+        },
+        {
+          "order": 15,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q15.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 16,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q16.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 17,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q17.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 1."
+        },
+        {
+          "order": 18,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q18.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 6."
+        },
+        {
+          "order": 19,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q19.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 4."
+        },
+        {
+          "order": 20,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q20.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "5",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 5."
+        },
+        {
+          "order": 21,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q21.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 1."
+        },
+        {
+          "order": 22,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q22.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 23,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q23.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "5",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 5."
+        },
+        {
+          "order": 24,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q24.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 25,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q25.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 1."
+        },
+        {
+          "order": 26,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q26.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 3."
+        },
+        {
+          "order": 27,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q27.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 4."
+        },
+        {
+          "order": 28,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q28.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "5",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 5."
+        },
+        {
+          "order": 29,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q29.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "1",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 1."
+        },
+        {
+          "order": 30,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q30.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 31,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q31.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 4."
+        },
+        {
+          "order": 32,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q32.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 6."
+        },
+        {
+          "order": 33,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q33.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "6",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 6."
+        },
+        {
+          "order": 34,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q34.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 35,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q35.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 36,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q36.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 4."
+        },
+        {
+          "order": 37,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q37.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 38,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q38.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 3."
+        },
+        {
+          "order": 39,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q39.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 4."
+        },
+        {
+          "order": 40,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q40.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 41,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q41.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 3."
+        },
+        {
+          "order": 42,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q42.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 43,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q43.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 3."
+        },
+        {
+          "order": 44,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q44.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 45,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–5) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q45.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 46,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q46.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 47,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q47.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "3",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 3."
+        },
+        {
+          "order": 48,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–6) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q48.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            },
+            {
+              "key": "5",
+              "text": "Answer Pattern 5"
+            },
+            {
+              "key": "6",
+              "text": "Answer Pattern 6"
+            }
+          ],
+          "correctAnswer": "5",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 5."
+        },
+        {
+          "order": 49,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–3) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q49.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            }
+          ],
+          "correctAnswer": "2",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 2."
+        },
+        {
+          "order": 50,
+          "questionText": "Observe the Problem Patterns carefully and select the matching Answer Pattern number (1–4) that completes the matrix or figure sequence.",
+          "imageUrl": "/images/iq/pdf-set2/s2-q50.jpg",
+          "options": [
+            {
+              "key": "1",
+              "text": "Answer Pattern 1"
+            },
+            {
+              "key": "2",
+              "text": "Answer Pattern 2"
+            },
+            {
+              "key": "3",
+              "text": "Answer Pattern 3"
+            },
+            {
+              "key": "4",
+              "text": "Answer Pattern 4"
+            }
+          ],
+          "correctAnswer": "4",
+          "explanation": "Official ISSB IQ Matrix Model Test 2 Answer Key: Pattern 4."
+        }
+      ]
+    }
+  ]
+}
