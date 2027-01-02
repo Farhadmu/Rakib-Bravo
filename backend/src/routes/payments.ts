@@ -1,16 +1,89 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
-import { extractAuthUser } from '../lib/auth';
-import { bkashAdapter, nagadAdapter } from '../lib/payment-adapters';
+import { validateAuthSession } from '../lib/auth';
 
 const router = Router();
 
-// POST /api/payments/manual-submit (Primary Manual bKash / Nagad Admission Flow)
+async function getCandidateRegistrationState(userId: string) {
+  const [user, enrollments, payments, quizGrantCount] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        isActive: true,
+        iqAccess: true,
+        ppdtAccess: true,
+        psychAccess: true,
+      },
+    }),
+    prisma.enrollment.findMany({
+      where: { userId },
+      include: { course: true },
+      orderBy: { enrolledAt: 'desc' },
+    }),
+    prisma.payment.findMany({
+      where: { userId },
+      include: { course: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.quizAccessGrant.count({ where: { userId } }),
+  ]);
+
+  const now = new Date();
+  const activeEnrollment = enrollments.find(
+    (e) => e.status === 'ACTIVE' && (!e.expiresAt || new Date(e.expiresAt) > now)
+  );
+  const completedPayment = payments.find((p) => p.status === 'COMPLETED');
+  const pendingPayment = payments.find((p) => p.status === 'PENDING_APPROVAL');
+  const pendingEnrollment = enrollments.find((e) => e.status === 'PENDING');
+  const hasAdminGrantedEnrollment = enrollments.some(
+    (e) => Boolean(e.grantedBy) || e.status === 'ACTIVE'
+  );
+
+  const hasAdminAccess = Boolean(
+    user &&
+      (user.role === 'ADMIN' ||
+        user.iqAccess ||
+        user.ppdtAccess ||
+        user.psychAccess ||
+        quizGrantCount > 0 ||
+        activeEnrollment ||
+        completedPayment ||
+        hasAdminGrantedEnrollment)
+  );
+
+  const hasPendingRegistration = Boolean(pendingPayment || pendingEnrollment);
+  const canRegisterCourse = !hasAdminAccess && !hasPendingRegistration;
+
+  const blockReason = hasAdminAccess
+    ? 'ADMIN_ACCESS_GRANTED'
+    : hasPendingRegistration
+    ? 'ALREADY_PENDING'
+    : null;
+
+  return {
+    user,
+    enrollments,
+    payments,
+    activeEnrollment: activeEnrollment || null,
+    pendingPayment: pendingPayment || null,
+    pendingEnrollment: pendingEnrollment || null,
+    hasAdminAccess,
+    hasPendingRegistration,
+    canRegisterCourse,
+    blockReason,
+  };
+}
+
+// POST /api/payments/manual-submit (Primary Manual bKash-Only Admission Flow)
 router.post('/manual-submit', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
+    const { auth } = await validateAuthSession(req);
     if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required. Please login first.' });
+      return res.status(401).json({ success: false, error: 'Authentication required. Please sign in first.' });
     }
 
     const {
@@ -26,10 +99,39 @@ router.post('/manual-submit', async (req: Request, res: Response) => {
       notes,
     } = req.body;
 
-    if (!courseId || !paymentMethod || !senderNumber || !transactionId) {
+    if (!courseId || !senderNumber || !transactionId) {
       return res.status(400).json({
         success: false,
-        error: 'Course, Payment Method, Sender Phone, and Transaction ID are required.'
+        error: 'Course, Sender bKash Number, and Transaction ID are required.'
+      });
+    }
+
+    const normalizedMethod = String(paymentMethod || 'BKASH').trim().toUpperCase();
+    if (normalizedMethod !== 'BKASH') {
+      return res.status(400).json({
+        success: false,
+        error: 'Only bKash payments are accepted for course registration.'
+      });
+    }
+
+    const regState = await getCandidateRegistrationState(auth.userId);
+    if (!regState.user) {
+      return res.status(404).json({ success: false, error: 'Candidate account not found.' });
+    }
+    if (regState.hasAdminAccess) {
+      return res.status(403).json({
+        success: false,
+        code: 'ADMIN_ACCESS_GRANTED',
+        error:
+          'You already have course or module access granted by Admin. Additional course registrations are not allowed.'
+      });
+    }
+    if (regState.hasPendingRegistration) {
+      return res.status(409).json({
+        success: false,
+        code: 'ALREADY_PENDING',
+        error:
+          'You have already submitted a course registration awaiting Admin verification. One student cannot register for multiple courses.'
       });
     }
 
@@ -43,7 +145,7 @@ router.post('/manual-submit', async (req: Request, res: Response) => {
 
     // Check if duplicate transactionId already used
     const existingTx = await prisma.payment.findUnique({
-      where: { transactionId: transactionId.trim() }
+      where: { transactionId: String(transactionId).trim() }
     });
     if (existingTx) {
       return res.status(400).json({
@@ -54,26 +156,26 @@ router.post('/manual-submit', async (req: Request, res: Response) => {
 
     const invoiceNumber = `INV-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
 
-    // Create payment in PENDING_APPROVAL status
+    // Create payment in PENDING_APPROVAL status (bKash only)
     const payment = await prisma.payment.create({
       data: {
         userId: auth.userId,
         courseId: course.id,
         amount: Number(amount) || course.discountPrice,
         currency: 'BDT',
-        paymentMethod: paymentMethod.toUpperCase(),
-        transactionId: transactionId.trim(),
+        paymentMethod: 'BKASH',
+        transactionId: String(transactionId).trim(),
         invoiceNumber,
         status: 'PENDING_APPROVAL',
-        senderNumber: senderNumber.trim(),
-        collegeOrUniversity: collegeOrUniversity ? collegeOrUniversity.trim() : null,
-        studentRoll: studentRoll ? studentRoll.trim() : null,
+        senderNumber: String(senderNumber).trim(),
+        collegeOrUniversity: collegeOrUniversity ? String(collegeOrUniversity).trim() : null,
+        studentRoll: studentRoll ? String(studentRoll).trim() : null,
         studentPhotoUrl: studentPhotoUrl || null,
-        notes: notes ? notes.trim() : null,
+        notes: notes ? String(notes).trim() : null,
       }
     });
 
-    // Create or find pending enrollment
+    // Create pending enrollment
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + course.validityDays);
 
@@ -118,20 +220,43 @@ router.post('/manual-submit', async (req: Request, res: Response) => {
     await prisma.notification.create({
       data: {
         userId: auth.userId,
-        title: `Payment Submitted: ${course.title}`,
-        message: `Your payment of ৳${payment.amount} (TrxID: ${payment.transactionId}) has been received and is awaiting Command HQ verification.`,
-        type: 'PAYMENT'
+        title: `bKash Registration Submitted: ${course.title}`,
+        message: `Your bKash payment of ৳${payment.amount} (TrxID: ${payment.transactionId}) has been received and is awaiting Admin verification.`,
+        type: 'PAYMENT',
+        level: 'info',
+        actionUrl: '/dashboard',
+        actionLabel: 'View Dashboard',
       }
     });
 
+    // Notify all active Admins in real time in Admin Dashboard
+    const admins = await prisma.user.findMany({
+      where: { role: 'ADMIN', isActive: true },
+      select: { id: true },
+    });
+    if (admins.length > 0) {
+      await prisma.notification.createMany({
+        data: admins.map((adm) => ({
+          userId: adm.id,
+          title: `New bKash Course Registration: ${course.title}`,
+          message: `${regState.user!.name} (${regState.user!.email}) submitted ৳${payment.amount} via bKash · Sender: ${payment.senderNumber} · TrxID: ${payment.transactionId}`,
+          type: 'PAYMENT',
+          level: 'warning',
+          actionUrl: '/admin?tab=access',
+          actionLabel: 'Review Payment',
+        })),
+      });
+    }
+
     return res.status(201).json({
       success: true,
-      message: 'Payment verification submitted successfully. Awaiting Command HQ review.',
+      message: 'bKash registration submitted successfully. Awaiting Admin approval.',
       payment: {
         id: payment.id,
         invoiceNumber: payment.invoiceNumber,
         amount: payment.amount,
         status: payment.status,
+        paymentMethod: payment.paymentMethod,
         courseTitle: course.title,
         transactionId: payment.transactionId
       }
@@ -141,53 +266,65 @@ router.post('/manual-submit', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/payments/my-status (Candidate Status Check)
+// GET /api/payments/my-status (Candidate Status & Eligibility Check)
 router.get('/my-status', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
+    const { auth } = await validateAuthSession(req);
     if (!auth) {
       return res.status(401).json({ success: false, error: 'Unauthorized' });
     }
 
-    const [payments, enrollments] = await Promise.all([
-      prisma.payment.findMany({
-        where: { userId: auth.userId },
-        include: { course: true },
-        orderBy: { createdAt: 'desc' }
-      }),
-      prisma.enrollment.findMany({
-        where: { userId: auth.userId },
-        include: { course: true }
-      })
-    ]);
-
-    const activeEnrollment = enrollments.find(e => e.status === 'ACTIVE' && (!e.expiresAt || new Date(e.expiresAt) > new Date()));
-    const pendingPayment = payments.find(p => p.status === 'PENDING_APPROVAL');
+    const regState = await getCandidateRegistrationState(auth.userId);
 
     return res.json({
       success: true,
-      hasActiveCourse: Boolean(activeEnrollment),
-      activeEnrollment: activeEnrollment || null,
-      pendingPayment: pendingPayment || null,
-      allPayments: payments,
-      allEnrollments: enrollments
+      hasActiveCourse: Boolean(regState.activeEnrollment),
+      hasAdminAccess: regState.hasAdminAccess,
+      hasPendingRegistration: regState.hasPendingRegistration,
+      canRegisterCourse: regState.canRegisterCourse,
+      blockReason: regState.blockReason,
+      activeEnrollment: regState.activeEnrollment,
+      pendingPayment: regState.pendingPayment,
+      pendingEnrollment: regState.pendingEnrollment,
+      allPayments: regState.payments,
+      allEnrollments: regState.enrollments
     });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// POST /api/payments/initiate (Legacy sandbox initiation if needed)
+// POST /api/payments/initiate (Legacy sandbox initiation - enforces bKash-only & single-course eligibility)
 router.post('/initiate', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
+    const { auth } = await validateAuthSession(req);
     if (!auth) {
       return res.status(401).json({ success: false, error: 'Please login to enroll in this course.' });
     }
 
     const { courseId, paymentMethod, customerPhone } = req.body;
-    if (!courseId || !paymentMethod) {
-      return res.status(400).json({ success: false, error: 'Course and payment method are required.' });
+    if (!courseId) {
+      return res.status(400).json({ success: false, error: 'Course is required.' });
+    }
+    const normalizedMethod = String(paymentMethod || 'BKASH').trim().toUpperCase();
+    if (normalizedMethod !== 'BKASH') {
+      return res.status(400).json({ success: false, error: 'Only bKash payment is supported.' });
+    }
+
+    const regState = await getCandidateRegistrationState(auth.userId);
+    if (regState.hasAdminAccess) {
+      return res.status(403).json({
+        success: false,
+        code: 'ADMIN_ACCESS_GRANTED',
+        error: 'You already have course or module access granted by Admin. Additional registrations are not allowed.'
+      });
+    }
+    if (regState.hasPendingRegistration) {
+      return res.status(409).json({
+        success: false,
+        code: 'ALREADY_PENDING',
+        error: 'You already have a pending course registration awaiting Admin approval.'
+      });
     }
 
     const course = await prisma.course.findUnique({
@@ -206,7 +343,7 @@ router.post('/initiate', async (req: Request, res: Response) => {
         courseId: course.id,
         amount: course.discountPrice,
         currency: 'BDT',
-        paymentMethod,
+        paymentMethod: 'BKASH',
         invoiceNumber,
         status: 'PENDING',
         senderNumber: customerPhone || null
@@ -219,7 +356,7 @@ router.post('/initiate', async (req: Request, res: Response) => {
       invoiceNumber,
       amount: course.discountPrice,
       courseTitle: course.title,
-      paymentMethod,
+      paymentMethod: 'BKASH',
       gatewayUrl: `/checkout?courseId=${course.id}`,
     });
   } catch (err: any) {

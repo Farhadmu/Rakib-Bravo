@@ -32,6 +32,8 @@ router.get('/stats', async (req: Request, res: Response) => {
       activeStudents,
       totalCourses,
       activeGrants,
+      pendingRegistrations,
+      unreadAdminNotifs,
       totalQuizzes,
       totalQuestions,
       openDoubts,
@@ -40,6 +42,7 @@ router.get('/stats', async (req: Request, res: Response) => {
       totalBranches,
       totalPastPapers,
       totalFeatures,
+      recentPayments,
       recentQuizzes,
       recentCourses,
       recentDoubts
@@ -53,6 +56,8 @@ router.get('/stats', async (req: Request, res: Response) => {
           OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }]
         }
       }),
+      prisma.payment.count({ where: { status: 'PENDING_APPROVAL' } }),
+      prisma.notification.count({ where: { userId: auth.userId, isRead: false } }),
       prisma.examCategory.count(),
       prisma.question.count(),
       prisma.questionDoubt.count({ where: { isResolved: false } }),
@@ -61,6 +66,15 @@ router.get('/stats', async (req: Request, res: Response) => {
       prisma.branch.count(),
       prisma.pastPaper.count(),
       prisma.feature.count(),
+      prisma.payment.findMany({
+        where: { status: 'PENDING_APPROVAL' },
+        include: {
+          user: { select: { name: true, email: true } },
+          course: { select: { title: true } }
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 5
+      }),
       prisma.examCategory.findMany({
         orderBy: [{ order: 'desc' }, { name: 'asc' }],
         take: 10,
@@ -85,6 +99,8 @@ router.get('/stats', async (req: Request, res: Response) => {
         activeStudents,
         totalCourses,
         activeGrants,
+        pendingRegistrations,
+        unreadAdminNotifs,
         totalQuizzes,
         totalQuestions,
         openDoubts,
@@ -95,6 +111,11 @@ router.get('/stats', async (req: Request, res: Response) => {
         totalFeatures
       },
       recentActions: [
+        ...recentPayments.map((p) => ({
+          type: 'Registration',
+          id: p.id,
+          label: `${p.user?.name || 'Candidate'} → ${p.course?.title || 'Course'} (bKash ৳${p.amount})`
+        })),
         ...recentQuizzes.map((q) => ({ type: 'Quiz', id: q.id, label: q.name })),
         ...recentCourses.map((c) => ({ type: 'Course', id: c.id, label: c.title })),
         ...recentDoubts.map((d) => ({ type: 'Doubt', id: d.id, label: d.message.slice(0, 48) }))
@@ -607,15 +628,202 @@ router.get('/course-access', async (req: Request, res: Response) => {
     const auth = requireAdmin(req, res);
     if (!auth) return;
 
-    const grants = await prisma.enrollment.findMany({
+    const [grants, registrations] = await Promise.all([
+      prisma.enrollment.findMany({
+        include: {
+          user: { select: { id: true, name: true, email: true, phone: true } },
+          course: { select: { id: true, title: true, slug: true } }
+        },
+        orderBy: { enrolledAt: 'desc' }
+      }),
+      prisma.payment.findMany({
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              phone: true,
+              iqAccess: true,
+              ppdtAccess: true,
+              psychAccess: true
+            }
+          },
+          course: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+              category: true,
+              discountPrice: true,
+              validityDays: true
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' }
+      })
+    ]);
+
+    return res.json({ success: true, grants, registrations });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/course-registrations/:paymentId/approve', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+
+    const payment = await prisma.payment.findUnique({
+      where: { id: req.params.paymentId },
       include: {
-        user: { select: { id: true, name: true, email: true, phone: true } },
-        course: { select: { id: true, title: true, slug: true } }
-      },
-      orderBy: { enrolledAt: 'desc' }
+        user: { select: { id: true, name: true, email: true } },
+        course: true
+      }
+    });
+    if (!payment) {
+      return res.status(404).json({ success: false, error: 'Course registration payment not found.' });
+    }
+
+    const { iqAccess, ppdtAccess, psychAccess, adminRemark } = req.body || {};
+    const unlockAllByDefault = payment.course?.category !== 'IQ_ONLY';
+    const nextIq = iqAccess !== undefined ? Boolean(iqAccess) : true;
+    const nextPpdt = ppdtAccess !== undefined ? Boolean(ppdtAccess) : unlockAllByDefault;
+    const nextPsych = psychAccess !== undefined ? Boolean(psychAccess) : unlockAllByDefault;
+
+    await prisma.payment.update({
+      where: { id: payment.id },
+      data: {
+        status: 'COMPLETED',
+        verifiedAt: new Date(),
+        adminRemark: adminRemark ? String(adminRemark) : `Approved by ${auth.name || auth.email}`
+      }
     });
 
-    return res.json({ success: true, grants });
+    const expiresAt =
+      payment.course?.validityDays && payment.course.validityDays > 0
+        ? new Date(Date.now() + payment.course.validityDays * 86400000)
+        : null;
+
+    const existingEnrollment = await prisma.enrollment.findFirst({
+      where: {
+        OR: [{ paymentId: payment.id }, { userId: payment.userId, courseId: payment.courseId }]
+      }
+    });
+
+    if (existingEnrollment) {
+      await prisma.enrollment.update({
+        where: { id: existingEnrollment.id },
+        data: {
+          status: 'ACTIVE',
+          revokedAt: null,
+          expiresAt,
+          grantedBy: auth.name || auth.email,
+          paymentId: payment.id,
+          note: `bKash Approved · TrxID: ${payment.transactionId || payment.invoiceNumber}`
+        }
+      });
+    } else {
+      await prisma.enrollment.create({
+        data: {
+          userId: payment.userId,
+          courseId: payment.courseId,
+          status: 'ACTIVE',
+          expiresAt,
+          grantedBy: auth.name || auth.email,
+          paymentId: payment.id,
+          note: `bKash Approved · TrxID: ${payment.transactionId || payment.invoiceNumber}`
+        }
+      });
+    }
+
+    await prisma.user.update({
+      where: { id: payment.userId },
+      data: {
+        iqAccess: nextIq || undefined,
+        ppdtAccess: nextPpdt || undefined,
+        psychAccess: nextPsych || undefined
+      }
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: payment.userId,
+        title: `Course Registration Approved: ${payment.course?.title || 'ISSB Course'}`,
+        message: `Your bKash payment (TrxID: ${payment.transactionId}) has been verified and your course modules are now unlocked in your Dashboard.`,
+        type: 'ENROLLMENT',
+        level: 'success',
+        actionUrl: '/dashboard',
+        actionLabel: 'Open Dashboard'
+      }
+    });
+
+    return res.json({
+      success: true,
+      message: `Approved bKash registration for ${payment.user?.name || 'candidate'}.`
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/course-registrations/:paymentId/reject', async (req: Request, res: Response) => {
+  try {
+    const auth = requireAdmin(req, res);
+    if (!auth) return;
+
+    const payment = await prisma.payment.findUnique({
+      where: { id: req.params.paymentId },
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        course: true
+      }
+    });
+    if (!payment) {
+      return res.status(404).json({ success: false, error: 'Course registration payment not found.' });
+    }
+
+    const { adminRemark } = req.body || {};
+
+    await prisma.payment.update({
+      where: { id: payment.id },
+      data: {
+        status: 'REJECTED',
+        adminRemark: adminRemark ? String(adminRemark) : `Rejected by ${auth.name || auth.email}`
+      }
+    });
+
+    await prisma.enrollment.updateMany({
+      where: {
+        userId: payment.userId,
+        status: 'PENDING',
+        OR: [{ paymentId: payment.id }, { courseId: payment.courseId }]
+      },
+      data: {
+        status: 'CANCELLED',
+        revokedAt: new Date()
+      }
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: payment.userId,
+        title: `Course Payment Needs Attention: ${payment.course?.title || 'ISSB Course'}`,
+        message: `Your bKash submission (TrxID: ${payment.transactionId}) could not be verified.${
+          adminRemark ? ` Reason: ${adminRemark}` : ''
+        } Contact Command Desk or resubmit accurate payment details.`,
+        type: 'PAYMENT',
+        level: 'warning',
+        actionUrl: `/checkout?courseId=${payment.courseId}`,
+        actionLabel: 'Check Registration'
+      }
+    });
+
+    return res.json({
+      success: true,
+      message: `Rejected bKash registration for ${payment.user?.name || 'candidate'}.`
+    });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }

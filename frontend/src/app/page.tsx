@@ -120,9 +120,9 @@ const FALLBACK_FAQS = [
   },
   {
     id: 'faq-3',
-    question: 'How do bKash and Nagad course enrollments unlock?',
+    question: 'How does bKash course enrollment unlock?',
     answer:
-      'After completing checkout via bKash or Nagad, submit your transaction reference and your enrolled course modules unlock in your portal once verified.',
+      'Create your account first, complete bKash Send Money checkout, and submit your transaction reference. Once Admin approves your request, your course modules unlock in your portal.',
   },
   {
     id: 'faq-4',
@@ -147,9 +147,9 @@ const FALLBACK_FAQS_BN = [
   },
   {
     id: 'faq-bn-3',
-    question: 'বিকাশ বা নগদের মাধ্যমে কোর্স কীভাবে আনলক হয়?',
+    question: 'বিকাশের মাধ্যমে কোর্স কীভাবে আনলক হয়?',
     answer:
-      'চেকআউটে বিকাশ বা নগদে পেমেন্ট সম্পন্ন করে ট্রানজেকশন নম্বর জমা দিলে যাচাইয়ের পর আপনার ড্যাশবোর্ডে কোর্সটি সক্রিয় হয়ে যাবে।',
+      'প্রথমে ওয়েবসাইটে অ্যাকাউন্ট তৈরি করে সাইন ইন করুন, এরপর চেকআউটে বিকাশে পেমেন্ট সম্পন্ন করে ট্রানজেকশন নম্বর জমা দিলে অ্যাডমিন অনুমোদনের পর আপনার ড্যাশবোর্ডে কোর্সটি সক্রিয় হয়ে যাবে।',
   },
   {
     id: 'faq-bn-4',

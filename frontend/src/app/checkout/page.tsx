@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Shield,
+  ShieldCheck,
   Lock,
   CheckCircle2,
   ArrowRight,
@@ -30,8 +31,9 @@ function CheckoutContent() {
 
   const [course, setCourse] = useState<any | null>(null);
   const [currentUser, setCurrentUser] = useState<any | null>(null);
+  const [regEligibility, setRegEligibility] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
-  const [paymentMethod, setPaymentMethod] = useState<'BKASH' | 'NAGAD'>('BKASH');
+  const paymentMethod = 'BKASH' as const;
   const [copiedNumber, setCopiedNumber] = useState(false);
 
   const [senderNumber, setSenderNumber] = useState('');
@@ -47,10 +49,7 @@ function CheckoutContent() {
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [submittedData, setSubmittedData] = useState<any | null>(null);
 
-  const OFFICIAL_NUMBERS = {
-    BKASH: '01979-486096',
-    NAGAD: '01979-486096',
-  };
+  const OFFICIAL_BKASH_NUMBER = '01979-486096';
 
   useEffect(() => {
     fetch('/api/auth/me', { credentials: 'include' })
@@ -67,6 +66,12 @@ function CheckoutContent() {
               setStudentRoll(data.user.studentProfile.studentRoll);
             }
           }
+          fetch('/api/payments/my-status', { credentials: 'include' })
+            .then((r) => r.json())
+            .then((st) => {
+              if (st.success) setRegEligibility(st);
+            })
+            .catch(() => {});
         }
       })
       .catch(() => {});
@@ -86,8 +91,7 @@ function CheckoutContent() {
   }, [courseId, router]);
 
   const handleCopyNumber = () => {
-    const num = OFFICIAL_NUMBERS[paymentMethod];
-    navigator.clipboard.writeText(num.replace(/[^0-9]/g, ''));
+    navigator.clipboard.writeText(OFFICIAL_BKASH_NUMBER.replace(/[^0-9]/g, ''));
     setCopiedNumber(true);
     tacticalAudio.playInterfaceClick();
     setTimeout(() => setCopiedNumber(false), 2000);
@@ -292,34 +296,23 @@ function CheckoutContent() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                {(['BKASH', 'NAGAD'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => {
-                      tacticalAudio.playInterfaceClick();
-                      setPaymentMethod(m);
-                    }}
-                    className={`p-3 rounded-lg border text-center transition ${
-                      paymentMethod === m
-                        ? 'bg-forest text-white border-forest font-bold'
-                        : 'bg-canvas border-line text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    <div className="text-sm font-bold">{m === 'BKASH' ? 'bKash' : 'Nagad'}</div>
-                    <div className="text-[10px] font-mono opacity-80">Send Money</div>
-                  </button>
-                ))}
+              <div className="p-3.5 rounded-lg border bg-forest text-white border-forest flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-bold">bKash Only</div>
+                  <div className="text-[11px] font-mono opacity-85">Send Money · Official Academy Number</div>
+                </div>
+                <span className="px-2.5 py-1 rounded bg-white/15 text-[10px] font-mono uppercase tracking-wider font-bold">
+                  Verified Channel
+                </span>
               </div>
 
               <div className="p-4 rounded-lg bg-elevated border border-line space-y-2">
                 <div className="text-[11px] font-mono text-ink-muted uppercase">
-                  {t('checkout.sendMoneyTo')} ({paymentMethod})
+                  {t('checkout.sendMoneyTo')} (bKash)
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xl font-mono font-black text-accent-gold tracking-wider">
-                    {OFFICIAL_NUMBERS[paymentMethod]}
+                    {OFFICIAL_BKASH_NUMBER}
                   </span>
                   <button
                     type="button"
@@ -360,6 +353,47 @@ function CheckoutContent() {
                     className="py-3 px-4 rounded-lg bg-elevated border border-line text-ink font-bold text-xs uppercase flex items-center justify-center gap-2"
                   >
                     <span>{t('common.register')}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            ) : regEligibility && !regEligibility.canRegisterCourse ? (
+              <div className="rounded-xl p-8 bg-surface border border-line-strong space-y-5 text-center shadow-sm">
+                <div className="w-14 h-14 rounded-full bg-elevated border border-line mx-auto flex items-center justify-center text-accent-gold">
+                  {regEligibility.blockReason === 'ADMIN_ACCESS_GRANTED' ? (
+                    <ShieldCheck className="w-7 h-7" />
+                  ) : (
+                    <AlertCircle className="w-7 h-7" />
+                  )}
+                </div>
+                <h3 className="text-xl font-black uppercase text-ink font-military">
+                  {regEligibility.blockReason === 'ADMIN_ACCESS_GRANTED'
+                    ? 'Admin Access Already Active'
+                    : 'Course Registration Already Submitted'}
+                </h3>
+                <p className="text-xs sm:text-sm text-ink-secondary max-w-md mx-auto leading-relaxed">
+                  {regEligibility.blockReason === 'ADMIN_ACCESS_GRANTED'
+                    ? `Admin has already granted you portal access${
+                        regEligibility.activeEnrollment?.course?.title
+                          ? ` (${regEligibility.activeEnrollment.course.title})`
+                          : ''
+                      }. Students with Admin access cannot register for another course.`
+                    : `You have already submitted a bKash course registration${
+                        regEligibility.pendingPayment?.course?.title
+                          ? ` for "${regEligibility.pendingPayment.course.title}"`
+                          : ''
+                      }${
+                        regEligibility.pendingPayment?.transactionId
+                          ? ` (TrxID: ${regEligibility.pendingPayment.transactionId})`
+                          : ''
+                      } awaiting Admin approval. Only one course registration is allowed per student.`}
+                </p>
+                <div className="pt-2">
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center justify-center gap-2 py-3 px-6 rounded-lg bg-forest text-white font-bold text-xs uppercase"
+                  >
+                    <span>Open Candidate Dashboard</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>

@@ -386,7 +386,7 @@ export const en = {
     detail: {
       notFound: 'Course not found.',
       returnCatalog: '← Return to Course Catalog',
-      proceedCheckout: 'Enroll via bKash / Nagad',
+      proceedCheckout: 'Enroll via bKash',
       syllabusTitle: 'Detailed Curriculum Breakdown',
       defaultSyllabus:
         'Includes Day 1 Screening (IQ & PPDT), Day 2 Psychology Battery, Day 3 GTO & MPE Planning, and Day 4 Interview Preparation.',
@@ -857,14 +857,14 @@ export const en = {
   },
   checkout: {
     title: 'Course Admission Checkout',
-    subtitle: 'Complete payment via bKash or Nagad and submit your verification proof.',
+    subtitle: 'Complete payment via bKash and submit your verification proof.',
     backCourses: '← Back to Courses',
-    loginNeeded: 'Please sign in or register an account before submitting enrollment payment.',
-    payWith: 'Select Payment Method',
+    loginNeeded: 'Please create an account or sign in first before registering for a course.',
+    payWith: 'Official Payment Channel',
     sendMoneyTo: 'Send Fee To Official Account',
     copyNumber: 'Copy Number',
     copied: 'Copied',
-    senderNumber: 'Sender bKash / Nagad Number',
+    senderNumber: 'Sender bKash Number',
     trxId: 'Transaction ID (TrxID)',
     phone: 'Candidate Contact Phone',
     college: 'College / University',

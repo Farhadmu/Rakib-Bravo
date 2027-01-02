@@ -108,9 +108,11 @@ export default function AdminDashboardPage() {
     memberIds: [] as string[]
   });
 
-  // Course Access Grants
+  // Course Access Grants & bKash Registrations
   const [grants, setGrants] = useState<any[]>([]);
+  const [registrations, setRegistrations] = useState<any[]>([]);
   const [grantFilter, setGrantFilter] = useState<'ALL' | 'ACTIVE' | 'SUSPENDED'>('ALL');
+  const [regActionBusyId, setRegActionBusyId] = useState<string | null>(null);
   const [newGrantOpen, setNewGrantOpen] = useState(false);
   const [newGrantUserId, setNewGrantUserId] = useState('');
 
@@ -312,8 +314,13 @@ export default function AdminDashboardPage() {
     isBlocked: false
   });
 
-  // Auth Check
+  // Auth Check + URL ?tab=... sync
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const tabParam = sp.get('tab') as AdminTab | null;
+      if (tabParam) setActiveTab(tabParam);
+    }
     fetch('/api/auth/me', { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -385,8 +392,37 @@ export default function AdminDashboardPage() {
   const loadGrants = useCallback(async () => {
     const res = await fetch('/api/admin/course-access', { credentials: 'include' });
     const data = await res.json();
-    if (data.success) setGrants(data.grants || []);
+    if (data.success) {
+      setGrants(data.grants || []);
+      setRegistrations(data.registrations || []);
+    }
   }, []);
+
+  const handleRegistrationDecision = async (paymentId: string, decision: 'approve' | 'reject') => {
+    setRegActionBusyId(paymentId);
+    try {
+      const res = await fetch(`/api/admin/course-registrations/${paymentId}/${decision}`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('success', data.message || `Registration ${decision}d.`);
+        loadGrants();
+        loadStats();
+        loadStudents();
+        loadNotifications();
+      } else {
+        showToast('error', data.error || 'Failed to process registration.');
+      }
+    } catch {
+      showToast('error', 'Network error processing registration.');
+    } finally {
+      setRegActionBusyId(null);
+    }
+  };
 
   const loadQuizzes = useCallback(async () => {
     const res = await fetch('/api/admin/quizzes', { credentials: 'include' });
@@ -1188,7 +1224,12 @@ export default function AdminDashboardPage() {
   const navItems: { key: AdminTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { key: 'overview', label: 'Overview & Recent', icon: <LayoutDashboard className="w-4 h-4" /> },
     { key: 'students', label: 'Users & Groups', icon: <Users className="w-4 h-4" /> },
-    { key: 'access', label: 'Course Access Grants', icon: <KeyRound className="w-4 h-4" /> },
+    {
+      key: 'access',
+      label: 'Course Registrations & Grants',
+      icon: <KeyRound className="w-4 h-4" />,
+      badge: stats.pendingRegistrations > 0 ? stats.pendingRegistrations : undefined
+    },
     { key: 'courses', label: 'Courses & Lessons', icon: <BookOpen className="w-4 h-4" /> },
     { key: 'quizzes', label: 'Quizzes & Questions', icon: <ClipboardList className="w-4 h-4" /> },
     {
@@ -1208,7 +1249,12 @@ export default function AdminDashboardPage() {
     },
     { key: 'notices', label: 'Notice Board (Broadcast)', icon: <FileText className="w-4 h-4" /> },
     { key: 'gallery', label: 'Gallery Manager', icon: <Camera className="w-4 h-4" /> },
-    { key: 'notifications', label: 'Notifications & Receipts', icon: <Bell className="w-4 h-4" /> }
+    {
+      key: 'notifications',
+      label: 'Notifications & Receipts',
+      icon: <Bell className="w-4 h-4" />,
+      badge: stats.unreadAdminNotifs > 0 ? stats.unreadAdminNotifs : undefined
+    }
   ];
 
   const filteredGrants = grants.filter((g) => grantFilter === 'ALL' || g.status === grantFilter);
@@ -1355,17 +1401,18 @@ export default function AdminDashboardPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {[
                     { label: 'Students / Users', value: stats.totalStudents ?? 0, sub: `${stats.activeStudents ?? 0} active` },
-                    { label: 'Courses & Grants', value: stats.totalCourses ?? 0, sub: `${stats.activeGrants ?? 0} active grants` },
+                    { label: 'Pending bKash Regs', value: stats.pendingRegistrations ?? 0, sub: `${stats.activeGrants ?? 0} active grants`, alert: (stats.pendingRegistrations ?? 0) > 0, tab: 'access' as AdminTab },
                     { label: 'Quizzes / Banks', value: stats.totalQuizzes ?? 0, sub: `${stats.totalQuestions ?? 0} questions` },
-                    { label: 'Quiz Attempts', value: stats.totalAttempts ?? 0, sub: 'Submitted tests' },
-                    { label: 'Open Doubts', value: stats.openDoubts ?? 0, sub: 'Pending reply', alert: (stats.openDoubts ?? 0) > 0 },
-                    { label: 'Security Alerts', value: stats.unresolvedAlerts ?? 0, sub: 'Device alerts', alert: (stats.unresolvedAlerts ?? 0) > 0 }
+                    { label: 'Unread Notifications', value: stats.unreadAdminNotifs ?? 0, sub: 'Admin inbox', alert: (stats.unreadAdminNotifs ?? 0) > 0, tab: 'notifications' as AdminTab },
+                    { label: 'Open Doubts', value: stats.openDoubts ?? 0, sub: 'Pending reply', alert: (stats.openDoubts ?? 0) > 0, tab: 'doubts' as AdminTab },
+                    { label: 'Security Alerts', value: stats.unresolvedAlerts ?? 0, sub: 'Device alerts', alert: (stats.unresolvedAlerts ?? 0) > 0, tab: 'security' as AdminTab }
                   ].map((card, i) => (
                     <div
                       key={i}
-                      className={`bg-slate-900 border rounded-xl p-4 ${
-                        card.alert ? 'border-amber-500/40' : 'border-slate-800'
-                      }`}
+                      onClick={() => card.tab && setActiveTab(card.tab)}
+                      className={`bg-slate-900 border rounded-xl p-4 transition ${
+                        card.tab ? 'cursor-pointer hover:border-emerald-500/50' : ''
+                      } ${card.alert ? 'border-amber-500/40' : 'border-slate-800'}`}
                     >
                       <p className="text-xs font-medium text-slate-400">{card.label}</p>
                       <p className="text-2xl font-bold text-white mt-1">{card.value}</p>
@@ -1425,7 +1472,13 @@ export default function AdminDashboardPage() {
                       <button
                         onClick={() =>
                           setActiveTab(
-                            act.type === 'Quiz' ? 'quizzes' : act.type === 'Course' ? 'courses' : 'doubts'
+                            act.type === 'Registration'
+                              ? 'access'
+                              : act.type === 'Quiz'
+                              ? 'quizzes'
+                              : act.type === 'Course'
+                              ? 'courses'
+                              : 'doubts'
                           )
                         }
                         className="text-emerald-400 hover:underline shrink-0 ml-2"
@@ -1813,10 +1866,130 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* COURSE ACCESS GRANTS */}
+        {/* COURSE ACCESS GRANTS & BKASH REGISTRATIONS */}
         {activeTab === 'access' && (
-          <div className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="space-y-6">
+            {/* Incoming bKash Course Registrations */}
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <h2 className="text-xl font-bold text-white">Submitted Course Registrations (bKash)</h2>
+                  <p className="text-sm text-slate-400">
+                    Candidates who submitted bKash course registration proofs. Approving unlocks their course &amp; portal access and prevents duplicate registrations.
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    loadGrants();
+                    loadStats();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-200 hover:bg-slate-800 w-fit"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Refresh</span>
+                </button>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th className="px-4 py-3">Candidate</th>
+                      <th className="px-4 py-3">Course</th>
+                      <th className="px-4 py-3">bKash Sender &amp; TrxID</th>
+                      <th className="px-4 py-3">College / Roll</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800">
+                    {registrations.map((reg) => (
+                      <tr key={reg.id} className="hover:bg-slate-800/40">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2.5">
+                            {reg.studentPhotoUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={reg.studentPhotoUrl}
+                                alt={reg.user?.name || 'Candidate'}
+                                className="w-9 h-9 rounded-lg object-cover border border-slate-700 shrink-0"
+                              />
+                            ) : null}
+                            <div>
+                              <p className="font-semibold text-white">{reg.user?.name || 'Candidate'}</p>
+                              <p className="text-xs text-slate-400">{reg.user?.email}</p>
+                              {reg.user?.phone && (
+                                <p className="text-[11px] text-emerald-400 font-mono">{reg.user.phone}</p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="font-medium text-slate-200">{reg.course?.title || 'Course'}</p>
+                          <p className="text-xs font-mono text-amber-400">৳{Number(reg.amount || 0).toLocaleString()} BDT · {reg.paymentMethod}</p>
+                        </td>
+                        <td className="px-4 py-3 text-xs font-mono">
+                          <p className="text-white">Sender: {reg.senderNumber || '-'}</p>
+                          <p className="text-amber-300">TrxID: {reg.transactionId || '-'}</p>
+                          <p className="text-slate-500">{reg.invoiceNumber}</p>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-300">
+                          <p>{reg.collegeOrUniversity || '-'}</p>
+                          {reg.studentRoll && <p className="text-slate-500">Roll: {reg.studentRoll}</p>}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                              reg.status === 'PENDING_APPROVAL'
+                                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                                : reg.status === 'COMPLETED'
+                                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                : 'bg-red-500/15 text-red-400 border border-red-500/30'
+                            }`}
+                          >
+                            {reg.status}
+                          </span>
+                          <p className="text-[10px] text-slate-500 mt-1">
+                            {new Date(reg.createdAt).toLocaleString()}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          {reg.status === 'PENDING_APPROVAL' ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                disabled={regActionBusyId === reg.id}
+                                onClick={() => handleRegistrationDecision(reg.id, 'approve')}
+                                className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                disabled={regActionBusyId === reg.id}
+                                onClick={() => handleRegistrationDecision(reg.id, 'reject')}
+                                className="px-3 py-1 rounded bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 text-xs font-semibold disabled:opacity-50"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-500">{reg.adminRemark || 'Processed'}</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                    {registrations.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-6 text-center text-slate-400 text-xs">
+                          No bKash course registrations submitted yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-800">
               <div>
                 <h2 className="text-xl font-bold text-white">Course Access Grants</h2>
                 <p className="text-sm text-slate-400">
@@ -3664,14 +3837,21 @@ export default function AdminDashboardPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-800">
                     {adminNotifs.map((n) => (
-                      <tr key={n.id}>
+                      <tr key={n.id} className={n.user?.role === 'ADMIN' && !n.isRead ? 'bg-amber-500/5' : ''}>
                         <td className="px-4 py-3 text-xs">
-                          <p className="font-semibold text-white">{n.user?.name}</p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-semibold text-white">{n.user?.name}</p>
+                            {n.user?.role === 'ADMIN' && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">
+                                Admin
+                              </span>
+                            )}
+                          </div>
                           <p className="text-slate-400">{n.user?.email}</p>
                         </td>
                         <td className="px-4 py-3 text-xs">
                           <p className="font-semibold text-white">{n.title}</p>
-                          <p className="text-slate-400 line-clamp-1">{n.message}</p>
+                          <p className="text-slate-400">{n.message}</p>
                         </td>
                         <td className="px-4 py-3">
                           <span
@@ -3684,7 +3864,15 @@ export default function AdminDashboardPage() {
                             {n.isRead ? 'Read' : 'Unread'}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          {n.actionUrl?.includes('tab=access') && (
+                            <button
+                              onClick={() => setActiveTab('access')}
+                              className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white mr-1.5"
+                            >
+                              Review
+                            </button>
+                          )}
                           <button
                             onClick={async () => {
                               await fetch(`/api/admin/notifications/${n.id}/toggle-read`, {
@@ -3692,6 +3880,7 @@ export default function AdminDashboardPage() {
                                 credentials: 'include'
                               });
                               loadNotifications();
+                              loadStats();
                             }}
                             className="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-200 mr-1.5"
                           >
@@ -3704,6 +3893,7 @@ export default function AdminDashboardPage() {
                                 credentials: 'include'
                               });
                               loadNotifications();
+                              loadStats();
                             }}
                             className="p-1.5 rounded bg-slate-800 text-red-400"
                           >
