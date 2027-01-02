@@ -1,14 +1,34 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
-import { extractAuthUser, validateAuthSession } from '../lib/auth';
+import { validateAuthSession, TokenPayload } from '../lib/auth';
 
 const router = Router();
 
-const MAX_ACTIVE_DEVICES = 2;
-const VERBAL_DURATION_CHOICES = [15, 22];
-const NONVERBAL_DURATION_CHOICES = [20, 25];
-const DEFAULT_VERBAL_DURATION = 15;
-const DEFAULT_NONVERBAL_DURATION = 20;
+const MAX_ACTIVE_DEVICES = 1;
+const VERBAL_DURATION_CHOICES = [25, 20];
+const NONVERBAL_DURATION_CHOICES = [15, 22];
+const DEFAULT_VERBAL_DURATION = 25;
+const DEFAULT_NONVERBAL_DURATION = 15;
+
+async function requireValidSession(req: Request, res: Response, customErr?: string): Promise<TokenPayload | null> {
+  const sessionCheck = await validateAuthSession(req);
+  if (!sessionCheck.auth) {
+    if (sessionCheck.reason === 'SESSION_REVOKED') {
+      res.clearCookie('bravo_token', { path: '/' });
+    }
+    res.status(401).json({
+      success: false,
+      locked: Boolean(customErr),
+      code: sessionCheck.reason,
+      error:
+        sessionCheck.reason === 'SESSION_REVOKED'
+          ? 'You were logged out because your account signed in on another device or browser.'
+          : customErr || 'Authentication required.'
+    });
+    return null;
+  }
+  return sessionCheck.auth;
+}
 
 // Helper: calculate sequential progression rows for a list of ExamCategory quizzes
 async function buildProgressionRows(userId: string | null, isAdmin: boolean, hasIqAccess: boolean) {
@@ -429,7 +449,16 @@ router.get('/dashboard', async (req: Request, res: Response) => {
 // GET /api/student/practice (Question Banks with sequential + admin permission status)
 router.get('/practice', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
+    const sessionCheck = await validateAuthSession(req);
+    const auth = sessionCheck.auth;
+    if (!auth && sessionCheck.reason === 'SESSION_REVOKED') {
+      res.clearCookie('bravo_token', { path: '/' });
+      return res.status(401).json({
+        success: false,
+        code: 'SESSION_REVOKED',
+        error: 'You were logged out because your account signed in on another device or browser.'
+      });
+    }
     const isAdmin = auth?.role === 'ADMIN';
     let hasIqAccess = isAdmin;
     if (auth && !isAdmin) {
@@ -458,10 +487,12 @@ router.get('/practice', async (req: Request, res: Response) => {
 // POST /api/student/quizzes/:categoryId/start (Start or resume an exam sitting)
 router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, locked: true, error: 'Please sign in and get Admin approval to access ISSB IQ sets.' });
-    }
+    const auth = await requireValidSession(
+      req,
+      res,
+      'Please sign in and get Admin approval to access ISSB IQ sets.'
+    );
+    if (!auth) return;
 
     const { categoryId } = req.params;
     const requestedDuration = Number(req.body?.duration);
@@ -568,10 +599,8 @@ router.post('/quizzes/:categoryId/start', async (req: Request, res: Response) =>
 // GET /api/student/attempts/:attemptId (Load active exam sitting)
 router.get('/attempts/:attemptId', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const attempt = await prisma.examAttempt.findUnique({
       where: { id: req.params.attemptId },
@@ -650,10 +679,8 @@ router.get('/attempts/:attemptId', async (req: Request, res: Response) => {
 // POST /api/student/attempts/:attemptId/answer (Autosave single question answer / flag)
 router.post('/attempts/:attemptId/answer', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const attempt = await prisma.examAttempt.findUnique({
       where: { id: req.params.attemptId }
@@ -718,10 +745,8 @@ router.post('/attempts/:attemptId/answer', async (req: Request, res: Response) =
 // POST /api/student/attempts/:attemptId/doubt (Raise question doubt during exam)
 router.post('/attempts/:attemptId/doubt', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const { questionId, message } = req.body;
     const trimmed = String(message || '').trim();
@@ -776,10 +801,8 @@ router.post('/attempts/:attemptId/doubt', async (req: Request, res: Response) =>
 // POST /api/student/attempts/:attemptId/submit (Finalize & score exam)
 router.post('/attempts/:attemptId/submit', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const existing = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId } });
     if (!existing || existing.userId !== auth.userId) {
@@ -796,10 +819,8 @@ router.post('/attempts/:attemptId/submit', async (req: Request, res: Response) =
 // GET /api/student/attempts/:attemptId/result (Result + Breakdown + Merit List)
 router.get('/attempts/:attemptId/result', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     let attempt = await prisma.examAttempt.findUnique({
       where: { id: req.params.attemptId },
@@ -924,10 +945,8 @@ router.get('/attempts/:attemptId/result', async (req: Request, res: Response) =>
 // GET /api/student/attempts/:attemptId/review (Question-by-question answer review)
 router.get('/attempts/:attemptId/review', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const attempt = await prisma.examAttempt.findUnique({
       where: { id: req.params.attemptId },
@@ -976,10 +995,8 @@ router.get('/attempts/:attemptId/review', async (req: Request, res: Response) =>
 // POST /api/student/doubts (Standalone doubt submitted from Candidate Dashboard)
 router.post('/doubts', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const category = String(req.body?.category || 'GENERAL').trim().slice(0, 60) || 'GENERAL';
     const subject = String(req.body?.subject || '').trim().slice(0, 160);
@@ -1015,10 +1032,8 @@ router.post('/doubts', async (req: Request, res: Response) => {
 // GET /api/student/doubts
 router.get('/doubts', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const doubts = await prisma.questionDoubt.findMany({
       where: { userId: auth.userId },
@@ -1039,10 +1054,8 @@ router.get('/doubts', async (req: Request, res: Response) => {
 // GET /api/student/notifications
 router.get('/notifications', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const [notifications, unreadCount] = await Promise.all([
       prisma.notification.findMany({
@@ -1064,10 +1077,8 @@ router.get('/notifications', async (req: Request, res: Response) => {
 // POST /api/student/notifications/read-all
 router.post('/notifications/read-all', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     await prisma.notification.updateMany({
       where: { userId: auth.userId, isRead: false },
@@ -1083,10 +1094,8 @@ router.post('/notifications/read-all', async (req: Request, res: Response) => {
 // POST /api/student/notifications/:id/read
 router.post('/notifications/:id/read', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     await prisma.notification.updateMany({
       where: { id: req.params.id, userId: auth.userId },
@@ -1102,10 +1111,8 @@ router.post('/notifications/:id/read', async (req: Request, res: Response) => {
 // GET /api/student/learn/:slug (Secure Course Learning Space + Device Protection)
 router.get('/learn/:slug', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const course = await prisma.course.findUnique({
       where: { slug: req.params.slug },
@@ -1229,10 +1236,8 @@ router.get('/learn/:slug', async (req: Request, res: Response) => {
 // GET /api/student/practice-sessions (History of PPDT, WAT, TAT, SRT, SCT sessions)
 router.get('/practice-sessions', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
     const { moduleType } = req.query;
     const where: any = { userId: auth.userId };
     if (moduleType && String(moduleType).toUpperCase() !== 'ALL') {
@@ -1252,10 +1257,8 @@ router.get('/practice-sessions', async (req: Request, res: Response) => {
 // POST /api/student/practice-sessions (Save completed PPDT / WAT / TAT / SRT / SCT drill)
 router.post('/practice-sessions', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
     const {
       moduleType,
       sessionTitle,
@@ -1321,10 +1324,8 @@ router.post('/practice-sessions', async (req: Request, res: Response) => {
 // GET /api/student/profile
 router.get('/profile', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const user = await prisma.user.findUnique({
       where: { id: auth.userId },
@@ -1364,10 +1365,8 @@ router.get('/profile', async (req: Request, res: Response) => {
 // PUT /api/student/profile (Update candidate name, phone, targetForce, college/university & avatar photo)
 router.put('/profile', async (req: Request, res: Response) => {
   try {
-    const auth = extractAuthUser(req);
-    if (!auth) {
-      return res.status(401).json({ success: false, error: 'Authentication required.' });
-    }
+    const auth = await requireValidSession(req, res);
+    if (!auth) return;
 
     const {
       name,
@@ -1507,7 +1506,7 @@ router.get('/sessions', async (req: Request, res: Response) => {
     });
     return res.json({
       success: true,
-      maxDevices: 2,
+      maxDevices: MAX_ACTIVE_DEVICES,
       currentSessionId: sessionCheck.auth.sessionId || null,
       sessions
     });

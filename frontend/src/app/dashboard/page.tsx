@@ -1659,7 +1659,7 @@ export default function StudentDashboardPage() {
               </div>
             </form>
 
-            {/* Active Logged-In Devices (Max 2 Enforcement) */}
+            {/* Active Logged-In Device (Strict 1-Device Enforcement) */}
             <div className="bg-surface border border-line rounded-xl p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -1670,7 +1670,7 @@ export default function StudentDashboardPage() {
                   <p className="text-xs text-ink-muted mt-0.5">{t('dashboard.profile.devicesSub')}</p>
                 </div>
                 <span className="px-2.5 py-1 rounded bg-elevated border border-line text-xs font-mono font-bold text-accent-emerald">
-                  {activeSessions.length} / 2
+                  {activeSessions.length} / 1
                 </span>
               </div>
 

@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Phone,
   X,
+  LogOut,
 } from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
 import { getClientDeviceInfo } from '@/lib/device';
@@ -33,6 +34,7 @@ function LoginContent() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [forceLogoutLoading, setForceLogoutLoading] = useState(false);
   const [error, setError] = useState('');
   const [deviceBlockedList, setDeviceBlockedList] = useState<any[] | null>(null);
   const [existingUser, setExistingUser] = useState<{ name: string; role: string } | null>(null);
@@ -64,17 +66,17 @@ function LoginContent() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [forgotOpen]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performLogin = async (forceLogoutOthers: boolean) => {
     setError('');
-    setDeviceBlockedList(null);
+    if (!forceLogoutOthers) setDeviceBlockedList(null);
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
       setError(t('auth.missingFields'));
       return;
     }
 
-    setLoading(true);
+    if (forceLogoutOthers) setForceLogoutLoading(true);
+    else setLoading(true);
     tacticalAudio.playInterfaceClick();
     const { deviceId, deviceName } = getClientDeviceInfo();
 
@@ -83,13 +85,20 @@ function LoginContent() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email: trimmedEmail, password, deviceId, deviceName }),
+        body: JSON.stringify({
+          email: trimmedEmail,
+          password,
+          deviceId,
+          deviceName,
+          forceLogoutOthers,
+        }),
       });
 
       const data = await res.json();
 
       if (data.success) {
         tacticalAudio.playRadarPing();
+        setDeviceBlockedList(null);
         localStorage.setItem('bravo_user', JSON.stringify(data.user));
         const destination = safeRedirect || (data.user.role === 'ADMIN' ? '/admin' : '/dashboard');
         router.push(destination);
@@ -97,6 +106,8 @@ function LoginContent() {
       } else {
         if (data.code === 'DEVICE_LIMIT_REACHED' && Array.isArray(data.activeSessions)) {
           setDeviceBlockedList(data.activeSessions);
+        } else {
+          setDeviceBlockedList(null);
         }
         setError(data.error || t('auth.authFailed'));
       }
@@ -104,7 +115,13 @@ function LoginContent() {
       setError(t('auth.connError'));
     } finally {
       setLoading(false);
+      setForceLogoutLoading(false);
     }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performLogin(false);
   };
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP || '8801979486096';
@@ -156,26 +173,37 @@ function LoginContent() {
             {deviceBlockedList ? (
               <div
                 role="alert"
-                className="p-4 rounded-lg bg-accent-crimson/10 border border-accent-crimson/40 space-y-2.5 text-xs"
+                className="p-4 rounded-lg bg-accent-crimson/10 border border-accent-crimson/40 space-y-3 text-xs"
               >
-                <div className="font-bold text-accent-crimson">{t('auth.deviceLimitTitle')}</div>
+                <div className="font-bold text-accent-crimson text-sm">{t('auth.deviceLimitTitle')}</div>
                 <p className="text-ink-secondary leading-relaxed">{t('auth.deviceLimitSub')}</p>
                 <div className="pt-1 space-y-1.5">
                   <div className="text-[10px] font-mono uppercase tracking-wider text-accent-gold font-bold">
-                    {t('auth.deviceActiveListLabel')} ({deviceBlockedList.length}/2):
+                    {t('auth.deviceActiveListLabel')} ({deviceBlockedList.length}/1):
                   </div>
                   {deviceBlockedList.map((s) => (
                     <div
                       key={s.id}
-                      className="p-2 rounded bg-surface border border-line flex items-center justify-between gap-2 text-[11px] text-ink"
+                      className="p-2.5 rounded bg-surface border border-line flex items-center justify-between gap-2 text-[11px] text-ink"
                     >
                       <span className="font-semibold truncate">{s.deviceName}</span>
                       <span className="font-mono text-ink-muted shrink-0">
-                        {new Date(s.lastSeenAt).toLocaleDateString()}
+                        {new Date(s.lastSeenAt).toLocaleString()}
                       </span>
                     </div>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  disabled={forceLogoutLoading || loading}
+                  onClick={() => performLogin(true)}
+                  className="w-full py-2.5 px-4 rounded-lg bg-accent-crimson hover:brightness-110 text-white font-bold uppercase tracking-wider text-[11px] flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>
+                    {forceLogoutLoading ? t('auth.loggingOutOthersBtn') : t('auth.logoutOtherDevicesBtn')}
+                  </span>
+                </button>
               </div>
             ) : (
               error && <AuthAlert variant="error" message={error} />

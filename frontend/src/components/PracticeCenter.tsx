@@ -277,7 +277,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
 
   const handleOpenQuizStart = (row: any) => {
     setSelectedQuiz(row);
-    const defaultMins = row?.quizType === 'IQ_NONVERBAL' ? 20 : 15;
+    const defaultMins = row?.quizType === 'IQ_NONVERBAL' ? 15 : 25;
     setDurationChoice(defaultMins);
     setStage('START');
   };
@@ -508,7 +508,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
 
           <form onSubmit={handleBeginSitting} className="space-y-6">
             <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
-              {(selectedQuiz.quizType === 'IQ_NONVERBAL' ? [20, 25] : [15, 22]).map((mins) => (
+              {(selectedQuiz.quizType === 'IQ_NONVERBAL' ? [15, 22] : [25, 20]).map((mins) => (
                 <button
                   key={mins}
                   type="button"
@@ -1282,7 +1282,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
               </span>
               <span>·</span>
               <span>
-                {row.quizType === 'IQ_NONVERBAL' ? '20 / 25' : '15 / 22'} {t('common.minutes')}
+                {row.quizType === 'IQ_NONVERBAL' ? '15 / 22' : '25 / 20'} {t('common.minutes')}
               </span>
               {row.isCompleted && (
                 <>

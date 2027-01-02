@@ -159,6 +159,7 @@ router.post('/login', async (req: Request, res: Response) => {
 
     let sessionId: string | undefined;
     if (role !== 'ADMIN') {
+      const forceLogoutOthers = Boolean(req.body?.forceLogoutOthers);
       const existingSessions = await prisma.activeSession.findMany({
         where: { userId: user.id },
         orderBy: { lastSeenAt: 'desc' }
@@ -168,7 +169,32 @@ router.post('/login', async (req: Request, res: Response) => {
         ? existingSessions.find((s) => s.deviceKey && s.deviceKey === deviceKey)
         : undefined;
 
-      if (matching) {
+      if (forceLogoutOthers) {
+        await prisma.activeSession.deleteMany({
+          where: { userId: user.id }
+        });
+        if (existingSessions.length > 0) {
+          await prisma.securityAlert
+            .create({
+              data: {
+                userId: user.id,
+                alertType: 'device_takeover',
+                detail: `Signed out ${existingSessions.length} previous session(s) and signed in from ${deviceName} (${ipAddress}).`
+              }
+            })
+            .catch(() => {});
+        }
+        const createdSession = await prisma.activeSession.create({
+          data: {
+            userId: user.id,
+            deviceKey,
+            deviceName,
+            userAgent: String(req.headers['user-agent'] || '').slice(0, 250) || null,
+            ipAddress
+          }
+        });
+        sessionId = createdSession.id;
+      } else if (matching) {
         await prisma.activeSession.update({
           where: { id: matching.id },
           data: {
@@ -179,13 +205,13 @@ router.post('/login', async (req: Request, res: Response) => {
           }
         });
         sessionId = matching.id;
-      } else if (existingSessions.length >= 2) {
+      } else if (existingSessions.length >= 1) {
         await prisma.securityAlert
           .create({
             data: {
               userId: user.id,
               alertType: 'device_limit',
-              detail: `Blocked 3rd simultaneous login from ${deviceName} (${ipAddress}). Currently signed in on ${existingSessions.length} devices.`
+              detail: `Blocked simultaneous login from ${deviceName} (${ipAddress}). Currently signed in on ${existingSessions.length} device/browser.`
             }
           })
           .catch(() => {});
@@ -193,16 +219,16 @@ router.post('/login', async (req: Request, res: Response) => {
         return res.status(409).json({
           success: false,
           code: 'DEVICE_LIMIT_REACHED',
-          maxDevices: 2,
+          maxDevices: 1,
           activeSessions: existingSessions.map((s) => ({
             id: s.id,
-            deviceName: s.deviceName || 'Registered Device',
+            deviceName: s.deviceName || 'Registered Browser',
             ipAddress: s.ipAddress || 'Unknown IP',
             lastSeenAt: s.lastSeenAt,
             createdAt: s.createdAt
           })),
           error:
-            'Maximum 2 devices allowed at once. You are already signed in on 2 devices—please log out from an earlier device before signing in here.'
+            'You are already logged in on another device or browser. Please log out from that device first, or choose "Logout from other device & Sign In".'
         });
       } else {
         const createdSession = await prisma.activeSession.create({
