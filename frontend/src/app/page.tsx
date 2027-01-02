@@ -1261,12 +1261,12 @@ export default function HomePage() {
             className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-line-strong bg-surface shadow-xl"
           >
             {/* Left Portrait */}
-            <div className="lg:col-span-5 relative min-h-[380px] sm:min-h-[440px] bg-[#0B0D0F] overflow-hidden">
+            <div className="lg:col-span-5 relative aspect-square lg:aspect-auto lg:min-h-[460px] bg-[#0B0D0F] overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={cms.founderPhoto || '/images/founder-tarekul.jpg'}
                 alt={cms.founderName || 'Tarekul Islam Rakib'}
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-cover object-[50%_18%]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#090B0D] via-[#090B0D]/20 to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 p-4 rounded-lg bg-black/75 backdrop-blur-sm border border-white/15 text-white">
