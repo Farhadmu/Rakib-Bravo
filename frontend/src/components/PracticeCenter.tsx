@@ -552,38 +552,38 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
     const isDanger = secondsLeft <= 120;
 
     return (
-      <div className="max-w-7xl mx-auto py-1 px-1 sm:px-2">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* LEFT 9 COLS: QUESTION NAVIGATOR FIRST + QUESTION BELOW (FITS SINGLE SCREEN) */}
-          <div className="lg:col-span-9 space-y-3 order-2 lg:order-1">
-            {/* 1. Compact Question Navigator (Top) */}
-            <div className="bg-surface border border-line rounded-xl p-3 space-y-2 shadow-sm">
+      <div className="max-w-7xl mx-auto py-0.5 px-1 sm:px-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+          {/* LEFT 9 COLS: COMPACT NAVIGATOR + SINGLE-SCREEN QUESTION WORKSPACE */}
+          <div className="lg:col-span-9 space-y-2.5 order-2 lg:order-1">
+            {/* 1. Ultra-Compact Question Navigator (2 rows for 50 Qs on desktop) */}
+            <div className="bg-surface border border-line rounded-xl px-3 py-2 space-y-1.5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-ink uppercase tracking-wider font-mono text-xs">
+                  <span className="font-bold text-ink uppercase tracking-wider font-mono text-[11px]">
                     {t('iq.navigator')}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-elevated border border-line text-accent-emerald font-semibold">
+                  <span className="px-1.5 py-0.5 rounded bg-elevated border border-line text-accent-emerald font-semibold text-[10px]">
                     {answeredCount}/{examQuestions.length} {t('iq.answered')}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-ink-muted">
+                <div className="flex flex-wrap items-center gap-2.5 text-ink-muted text-[10px]">
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-forest" />
+                    <span className="w-2 h-2 rounded bg-forest" />
                     {t('iq.answered')}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-canvas border border-line" />
+                    <span className="w-2 h-2 rounded bg-canvas border border-line" />
                     {t('iq.unanswered')}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-full bg-accent-crimson" />
+                    <span className="w-2 h-2 rounded-full bg-accent-crimson" />
                     {t('iq.flagged')}
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-10 sm:grid-cols-[repeat(15,minmax(0,1fr))] lg:grid-cols-[repeat(20,minmax(0,1fr))] gap-1">
+              <div className="grid grid-cols-10 sm:grid-cols-[repeat(17,minmax(0,1fr))] lg:grid-cols-[repeat(25,minmax(0,1fr))] gap-1">
                 {examQuestions.map((q, idx) => {
                   const isCurrent = idx === currentIdx;
                   const isAnswered = Boolean(q.pickedKey);
@@ -595,7 +595,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                         setCurrentIdx(idx);
                         setDoubtOpen(false);
                       }}
-                      className={`relative h-6 sm:h-6.5 rounded text-[11px] font-semibold transition ${
+                      className={`relative h-5.5 sm:h-6 rounded text-[10px] font-semibold transition ${
                         isCurrent
                           ? 'ring-2 ring-accent-gold bg-elevated text-ink font-bold'
                           : isAnswered
@@ -613,9 +613,9 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
               </div>
             </div>
 
-            {/* 2. Active Question Card (Directly Below Navigator) */}
-            <div className="bg-surface border border-line rounded-xl p-4 sm:p-5 space-y-3.5 shadow-sm">
-              <div className="flex items-center justify-between border-b border-line pb-2.5">
+            {/* 2. Active Question Card (Fits in 1 Screen — Side-by-side when diagram image exists) */}
+            <div className="bg-surface border border-line rounded-xl p-3 sm:p-4 space-y-2.5 shadow-sm">
+              <div className="flex items-center justify-between border-b border-line pb-2">
                 <span className="text-xs sm:text-sm font-bold text-ink">
                   {t('iq.questionOf', { current: currentQ.number, total: examQuestions.length })}
                 </span>
@@ -627,7 +627,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                         setDoubtOpen(!doubtOpen);
                         setDoubtFeedback('');
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border border-line bg-canvas text-ink-muted hover:text-accent-gold transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border border-line bg-canvas text-ink-muted hover:text-accent-gold transition-colors"
                     >
                       <AlertCircle className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">{t('iq.reportProblem')}</span>
@@ -636,7 +636,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                   <button
                     type="button"
                     onClick={handleToggleFlag}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border transition ${
                       currentQ.flagged
                         ? 'bg-accent-gold/15 border-accent-gold text-accent-gold'
                         : 'bg-elevated border-line text-ink-muted hover:text-ink'
@@ -648,49 +648,135 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-2.5">
-                <p className="text-sm sm:text-base font-medium text-ink leading-relaxed">
-                  {currentQ.questionText}
-                </p>
-                {currentQ.imageUrl && (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={currentQ.imageUrl}
-                    alt="Question diagram"
-                    className="max-h-[420px] sm:max-h-[480px] w-full max-w-xl rounded-lg border border-line-strong object-contain bg-white p-1.5"
-                  />
-                )}
-              </div>
+              {currentQ.imageUrl ? (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+                  {/* Left: Diagram fitted cleanly within single screen */}
+                  <div className="md:col-span-7 flex flex-col gap-1.5">
+                    <p className="text-xs font-medium text-ink-secondary leading-snug">
+                      {currentQ.questionText}
+                    </p>
+                    <div className="flex-1 flex items-center justify-center bg-white rounded-lg border border-line-strong p-1.5 min-h-[200px]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={currentQ.imageUrl}
+                        alt="Question diagram"
+                        className="max-h-[42vh] md:max-h-[50vh] w-full object-contain"
+                      />
+                    </div>
+                  </div>
 
-              {/* Compact 2x2 Options Grid so everything stays visible without scrolling */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {(currentQ.options || []).map((opt: any) => {
-                  const isSelected = currentQ.pickedKey === opt.key;
-                  return (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() => handleSelectOption(opt.key)}
-                      className={`w-full p-2.5 sm:p-3 rounded-lg border text-left flex items-center gap-3 transition ${
-                        isSelected
-                          ? 'bg-forest text-white border-forest shadow-sm'
-                          : 'bg-canvas border-line text-ink hover:border-line-strong hover:bg-elevated/60'
-                      }`}
-                    >
-                      <span
-                        className={`w-6.5 h-6.5 min-w-[26px] min-h-[26px] rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
-                          isSelected
-                            ? 'bg-gold-400 text-navy-950'
-                            : 'bg-elevated text-ink-secondary border border-line'
-                        }`}
-                      >
-                        {opt.key}
+                  {/* Right: Options + Prev/Next right beside image (zero scroll to tick!) */}
+                  <div className="md:col-span-5 flex flex-col justify-between gap-2.5">
+                    <div className="space-y-1.5">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">
+                        Select Answer Pattern
                       </span>
-                      <span className="text-xs sm:text-sm leading-snug">{opt.text}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                      <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
+                        {(currentQ.options || []).map((opt: any) => {
+                          const isSelected = currentQ.pickedKey === opt.key;
+                          return (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() => handleSelectOption(opt.key)}
+                              className={`w-full px-2.5 py-2 rounded-lg border text-left flex items-center gap-2.5 transition ${
+                                isSelected
+                                  ? 'bg-forest text-white border-forest shadow-sm'
+                                  : 'bg-canvas border-line text-ink hover:border-line-strong hover:bg-elevated/60'
+                              }`}
+                            >
+                              <span
+                                className={`w-6 h-6 min-w-[24px] min-h-[24px] rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+                                  isSelected
+                                    ? 'bg-gold-400 text-navy-950'
+                                    : 'bg-elevated text-ink-secondary border border-line'
+                                }`}
+                              >
+                                {opt.key}
+                              </span>
+                              <span className="text-xs font-medium leading-tight truncate">{opt.text}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Prev / Next Controls inside right panel for immediate zero-scroll clicking */}
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-line">
+                      <button
+                        type="button"
+                        disabled={currentIdx === 0}
+                        onClick={() => {
+                          setCurrentIdx((i) => Math.max(0, i - 1));
+                          setDoubtOpen(false);
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span>{t('common.previous')}</span>
+                      </button>
+
+                      {currentIdx < examQuestions.length - 1 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCurrentIdx((i) => Math.min(examQuestions.length - 1, i + 1));
+                            setDoubtOpen(false);
+                          }}
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-forest text-white text-xs font-semibold"
+                        >
+                          <span>{t('common.next')}</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setSubmitModalOpen(true)}
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-forest text-white font-bold text-xs uppercase"
+                        >
+                          <span>{t('iq.finishSubmit')}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm sm:text-base font-medium text-ink leading-snug">
+                    {currentQ.questionText}
+                  </p>
+
+                  {/* Compact 2x2 Options Grid so everything stays visible without scrolling */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(currentQ.options || []).map((opt: any) => {
+                      const isSelected = currentQ.pickedKey === opt.key;
+                      return (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          onClick={() => handleSelectOption(opt.key)}
+                          className={`w-full p-2.5 rounded-lg border text-left flex items-center gap-3 transition ${
+                            isSelected
+                              ? 'bg-forest text-white border-forest shadow-sm'
+                              : 'bg-canvas border-line text-ink hover:border-line-strong hover:bg-elevated/60'
+                          }`}
+                        >
+                          <span
+                            className={`w-6.5 h-6.5 min-w-[26px] min-h-[26px] rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+                              isSelected
+                                ? 'bg-gold-400 text-navy-950'
+                                : 'bg-elevated text-ink-secondary border border-line'
+                            }`}
+                          >
+                            {opt.key}
+                          </span>
+                          <span className="text-xs sm:text-sm leading-snug">{opt.text}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
 
               {/* Collapsible Doubt Box */}
               {!guestMode && (doubtOpen || doubtFeedback || (currentQ.doubts && currentQ.doubts.length > 0)) && (
@@ -698,7 +784,7 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                   {doubtFeedback && <p className="text-xs text-accent-emerald">{doubtFeedback}</p>}
 
                   {doubtOpen && (
-                    <div className="p-3 rounded-lg bg-elevated border border-line space-y-2">
+                    <div className="p-2.5 rounded-lg bg-elevated border border-line space-y-2">
                       <textarea
                         rows={2}
                         value={doubtText}
@@ -747,48 +833,50 @@ export const PracticeCenter: React.FC<PracticeCenterProps> = ({
                 </div>
               )}
 
-              {/* Prev / Next Controls */}
-              <div className="flex items-center justify-between pt-2 border-t border-line">
-                <button
-                  type="button"
-                  disabled={currentIdx === 0}
-                  onClick={() => {
-                    setCurrentIdx((i) => Math.max(0, i - 1));
-                    setDoubtOpen(false);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>{t('common.previous')}</span>
-                </button>
-
-                {currentIdx < examQuestions.length - 1 ? (
+              {/* Prev / Next Controls (for text-only questions) */}
+              {!currentQ.imageUrl && (
+                <div className="flex items-center justify-between pt-2 border-t border-line">
                   <button
                     type="button"
+                    disabled={currentIdx === 0}
                     onClick={() => {
-                      setCurrentIdx((i) => Math.min(examQuestions.length - 1, i + 1));
+                      setCurrentIdx((i) => Math.max(0, i - 1));
                       setDoubtOpen(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
                   >
-                    <span>{t('common.next')}</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>{t('common.previous')}</span>
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setSubmitModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest text-white font-bold text-xs uppercase"
-                  >
-                    <span>{t('iq.finishSubmit')}</span>
-                  </button>
-                )}
-              </div>
+
+                  {currentIdx < examQuestions.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentIdx((i) => Math.min(examQuestions.length - 1, i + 1));
+                        setDoubtOpen(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest text-white text-xs font-semibold"
+                    >
+                      <span>{t('common.next')}</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSubmitModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-forest text-white font-bold text-xs uppercase"
+                    >
+                      <span>{t('iq.finishSubmit')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
           {/* RIGHT 3 COLS: STICKY COUNTDOWN PANEL (STAYS STILL WHEN SCROLLING) */}
-          <aside className="lg:col-span-3 order-1 lg:order-2 sticky top-16 lg:top-20 self-start z-30">
+          <aside className="lg:col-span-3 order-1 lg:order-2 sticky top-4 lg:top-6 self-start z-30">
             <div className="bg-surface/95 backdrop-blur-md border border-line-strong rounded-xl p-3.5 sm:p-4 shadow-md space-y-3">
               <div className="flex lg:flex-col items-center lg:items-stretch justify-between gap-3">
                 <div className="space-y-0.5 min-w-0">

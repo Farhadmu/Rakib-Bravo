@@ -641,43 +641,7 @@ export default function StudentDashboardPage() {
             <ThemeLangControls fullWidth />
           </div>
 
-          {/* Primary Nav */}
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const isActive = activeTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  onClick={() => {
-                    setReviewAttemptId(null);
-                    setActiveTab(item.key);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                    isActive
-                      ? 'bg-forest text-white shadow-sm'
-                      : 'text-ink-secondary hover:bg-elevated hover:text-ink'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </span>
-                  {item.badge !== undefined && (
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-elevated text-ink-secondary'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* ISSB COURSE LEFT SIDEBAR MENU */}
+          {/* ISSB COURSE LEFT SIDEBAR MENU (TOP SECTION) */}
           <div className="pt-3 border-t border-line space-y-1.5">
             <button
               type="button"
@@ -772,7 +736,7 @@ export default function StudentDashboardPage() {
                               <Layers className="w-3.5 h-3.5" />
                               <span>{t('dashboard.nav.nonVerbal')}</span>
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/15">2</span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/15">8</span>
                           </button>
                         </motion.div>
                       )}
@@ -882,6 +846,42 @@ export default function StudentDashboardPage() {
               )}
             </AnimatePresence>
           </div>
+
+          {/* Primary Nav (Below ISSB Course) */}
+          <nav className="pt-3 border-t border-line space-y-1">
+            {navItems.map((item) => {
+              const isActive = activeTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => {
+                    setReviewAttemptId(null);
+                    setActiveTab(item.key);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                    isActive
+                      ? 'bg-forest text-white shadow-sm'
+                      : 'text-ink-secondary hover:bg-elevated hover:text-ink'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-elevated text-ink-secondary'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
           {/* Secondary Links */}
           <div className="pt-4 border-t border-line space-y-1">

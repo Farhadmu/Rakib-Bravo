@@ -376,8 +376,8 @@ async function main() {
     console.log(`✅ Successfully seeded ${level2Sets.length} Level 2 banks (${l2QuestionRows.length} verified questions).`);
   }
 
-  // 5C. Seed Non-Verbal IQ Practice Sets 1 & 2 (100 Official PDF Matrix Questions)
-  const nvSeedPath = path.join(__dirname, 'nonverbal-pdf-2sets.json');
+  // 5C. Seed Non-Verbal IQ Model Tests 4–11 (400 Official PDF Matrix Questions)
+  const nvSeedPath = path.join(__dirname, 'nonverbal-pdf-8sets.json');
   if (fs.existsSync(nvSeedPath)) {
     const nvPayload = JSON.parse(fs.readFileSync(nvSeedPath, 'utf8'));
     const nvSets = nvPayload.sets || [];
