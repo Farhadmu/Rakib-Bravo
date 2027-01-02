@@ -476,7 +476,12 @@ async function main() {
       secondaryCtaLink: '/courses',
       announcementText: '🔥 New Batch for 93 BMA Long Course & 84 BAFA Course is Now Open!',
       whatsappNumber: '+880 1979-486096',
-      facebookLink: 'https://www.facebook.com/share/1bsgnmdu2m/'
+      facebookLink: 'https://www.facebook.com/share/1bsgnmdu2m/',
+      founderName: 'Tarekul Islam Rakib',
+      founderTitle: 'Founder & Main Instructor',
+      founderPhoto: '/images/founder-tarekul.jpg',
+      founderBio:
+        'Founder & Main Instructor at Bravo Academy, mentoring officer aspirants for Bangladesh Army (BMA), Navy (BNA), and Air Force (BAFA) with disciplined ISSB methodology.'
     }
   });
 

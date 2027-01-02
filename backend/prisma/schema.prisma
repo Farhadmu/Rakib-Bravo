@@ -501,12 +501,14 @@ model ExamAnswer {
 
 model QuestionDoubt {
   id         String       @id @default(uuid())
-  questionId String
-  question   Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId String?
+  question   Question?    @relation(fields: [questionId], references: [id], onDelete: Cascade)
   userId     String
   user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   attemptId  String?
   attempt    ExamAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  category   String?      @default("GENERAL")
+  subject    String?
   message    String
   adminReply String?
   repliedBy  String?

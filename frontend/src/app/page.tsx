@@ -21,6 +21,9 @@ import {
   Zap,
   Layers,
   Facebook,
+  MapPin,
+  Phone,
+  Navigation,
 } from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
 import { useI18n } from '@/lib/i18n';
@@ -42,7 +45,7 @@ const FALLBACK_COURSES = [
     regularPrice: 7500,
     discountPrice: 4499,
     validityDays: 120,
-    features: ['17 Verbal IQ Sets (Level 1 & 2)', '25 Blurred PPDT Slides', '10×80 WAT, 20 TAT, 60 SRT & SCT'],
+    features: ['17 Verbal IQ Sets (Level 1 & 2)', '40 Blurred PPDT Slides', '10×80 WAT, 20 TAT, 60 SRT & SCT'],
   },
   {
     id: 'course-navy-bna',
@@ -107,7 +110,7 @@ const FALLBACK_FAQS = [
     id: 'faq-1',
     question: 'What is included inside the Candidate ISSB Dashboard?',
     answer:
-      'Inside your dashboard under ISSB Course, you get 17 Verbal IQ sets across Level 1 and Level 2 (1,699+ questions), 25 blurred PPDT perception slides with 30s + 4m timers, and the complete Psychology Test suite (10×80 WAT, 20 TAT pictures, 60 mixed EN/বাংলা SRT, and SCT).',
+      'Inside your dashboard under ISSB Course, you get 17 Verbal IQ sets across Level 1 and Level 2 (1,699+ questions), 40 blurred PPDT perception slides with 30s + 4m timers, and the complete Psychology Test suite (10×80 WAT, 20 TAT pictures, 60 mixed EN/বাংলা SRT, and SCT).',
   },
   {
     id: 'faq-2',
@@ -134,7 +137,7 @@ const FALLBACK_FAQS_BN = [
     id: 'faq-bn-1',
     question: 'প্রার্থীর আইএসএসবি ড্যাশবোর্ডে কী কী অন্তর্ভুক্ত রয়েছে?',
     answer:
-      'আপনার ড্যাশবোর্ডের আইএসএসবি কোর্সের অধীনে রয়েছে লেভেল ১ ও লেভেল ২ সহ ১৭টি ভার্বাল আইকিউ সেট (১,৬৯৯+ প্রশ্ন), ২৫টি ঝাপসা পিপিডিটি স্লাইড (৩০ সেকেন্ড + ৪ মিনিট টাইমারসহ) এবং পূর্ণাঙ্গ সাইকোলজি স্যুইট (১০×৮০ WAT, ২০টি TAT, ৬০টি মিশ্র SRT ও Incomplete Sentence)।',
+      'আপনার ড্যাশবোর্ডের আইএসএসবি কোর্সের অধীনে রয়েছে লেভেল ১ ও লেভেল ২ সহ ১৭টি ভার্বাল আইকিউ সেট (১,৬৯৯+ প্রশ্ন), ৪০টি ঝাপসা পিপিডিটি স্লাইড (৩০ সেকেন্ড + ৪ মিনিট টাইমারসহ) এবং পূর্ণাঙ্গ সাইকোলজি স্যুইট (১০×৮০ WAT, ২০টি TAT, ৬০টি মিশ্র SRT ও Incomplete Sentence)।',
   },
   {
     id: 'faq-bn-2',
@@ -868,7 +871,7 @@ export default function HomePage() {
                   </span>
                   <div className="text-xs font-mono text-ink-muted mt-0.5">
                     {studioTab === 'ppdt'
-                      ? `${lang === 'bn' ? 'স্লাইড' : 'SLIDE'} #0${ppdtPreviewIdx + 1} / 25 · 30S`
+                      ? `${lang === 'bn' ? 'স্লাইড' : 'SLIDE'} #0${ppdtPreviewIdx + 1} / 40 · 30S`
                       : studioTab === 'wat'
                         ? t('home.workbench.watTag')
                         : t('home.workbench.psychDeckTitle')}
@@ -931,7 +934,7 @@ export default function HomePage() {
                       {/* Top Projection Telemetry */}
                       <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-white">
                         <span className="px-2 py-1 rounded bg-black/65 backdrop-blur-sm border border-white/15 text-[#F2BA1D] font-bold">
-                          SLIDE #0{ppdtPreviewIdx + 1} / 25
+                          SLIDE #0{ppdtPreviewIdx + 1} / 40
                         </span>
                         <span className="px-2 py-1 rounded bg-black/65 backdrop-blur-sm border border-white/15 text-gray-200 font-bold">
                           BLUR {ppdtBlur}PX
@@ -1249,6 +1252,90 @@ export default function HomePage() {
       </section>
 
       {/* ========================================================================
+          5.5 FOUNDER & MAIN INSTRUCTOR EDITORIAL SECTION
+          ======================================================================== */}
+      <section id="founder" className="py-12 sm:py-16 lg:py-20 bg-canvas border-b border-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            {...revealUp}
+            className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-line-strong bg-surface shadow-xl"
+          >
+            {/* Left Portrait */}
+            <div className="lg:col-span-5 relative min-h-[380px] sm:min-h-[440px] bg-[#0B0D0F] overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cms.founderPhoto || '/images/founder-tarekul.jpg'}
+                alt={cms.founderName || 'Tarekul Islam Rakib'}
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#090B0D] via-[#090B0D]/20 to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 p-4 rounded-lg bg-black/75 backdrop-blur-sm border border-white/15 text-white">
+                <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#F2BA1D] font-bold">
+                  {cms.founderTitle || t('home.founderSection.badge')}
+                </div>
+                <div className="font-military text-xl font-bold uppercase tracking-wide mt-0.5">
+                  {cms.founderName || 'Tarekul Islam Rakib'}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Editorial Bio */}
+            <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between space-y-6 bg-surface">
+              <div className="space-y-4">
+                <span className="inline-block text-[11px] font-mono uppercase tracking-[0.22em] text-accent-gold font-bold">
+                  {t('home.founderSection.kicker')}
+                </span>
+                <div>
+                  <h2 className="font-military text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-ink leading-none">
+                    {cms.founderName || 'Tarekul Islam Rakib'}
+                  </h2>
+                  <p className="text-sm font-mono font-semibold text-accent-emerald mt-2 uppercase tracking-wider">
+                    {t('home.founderSection.badge')} · {t('home.founderSection.roleLabel')}
+                  </p>
+                </div>
+
+                <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+                  {lang === 'en'
+                    ? cms.founderBio || t('home.founderSection.bioFallback')
+                    : t('home.founderSection.bioFallback')}
+                </p>
+
+                <div className="pt-2 space-y-2.5 border-t border-line">
+                  {dict.home.founderSection.highlights.map((item: string) => (
+                    <div key={item} className="flex items-start gap-2.5 text-sm text-ink">
+                      <Check className="w-4 h-4 text-accent-gold shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line">
+                <Link
+                  href="/courses"
+                  onClick={handleSound}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition"
+                >
+                  <span>{t('home.founderSection.ctaPrimary')}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="https://wa.me/8801979486096"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleSound}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-elevated border border-line-strong hover:border-accent-gold text-ink font-bold text-xs uppercase tracking-wider transition"
+                >
+                  <Phone className="w-4 h-4 text-accent-emerald" />
+                  <span>{t('home.founderSection.ctaSecondary')}</span>
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ========================================================================
           6. ALUMNI RESULTS & SPLIT CADET ENLISTMENT + FAQ (matches 00:14-00:16)
           ======================================================================== */}
       <section id="testimonials" className="py-12 sm:py-16 lg:py-20 bg-canvas">
@@ -1384,6 +1471,136 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ========================================================================
+          7. ACADEMY MAIN OFFICE LOCATION — FARMGATE, DHAKA
+          ======================================================================== */}
+      <section id="location" className="py-12 sm:py-16 lg:py-20 bg-surface border-t border-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-line pb-5">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent-gold font-bold">
+                {t('home.locationSection.kicker')}
+              </span>
+              <h2 className="font-military text-3xl sm:text-4xl font-bold uppercase tracking-tight text-ink mt-1">
+                {t('home.locationSection.title')}
+              </h2>
+              <p className="text-sm text-ink-secondary mt-2 max-w-2xl">
+                {t('home.locationSection.subtitle')}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-elevated border border-line-strong text-[11px] font-mono font-bold text-accent-gold shrink-0 self-start sm:self-auto">
+              <MapPin className="w-3.5 h-3.5" />
+              <span>{t('home.locationSection.campusBadge')}</span>
+            </span>
+          </div>
+
+          <motion.div
+            {...revealUp}
+            className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-line-strong bg-canvas shadow-xl"
+          >
+            {/* Address & Campus Details */}
+            <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6">
+              <div className="space-y-5">
+                <div className="p-4 rounded-xl bg-surface border border-line flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-lg bg-forest-soft border border-accent-emerald/30 flex items-center justify-center text-accent-emerald shrink-0">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-accent-gold font-bold">
+                      {t('home.locationSection.addressLabel')}
+                    </div>
+                    <p className="text-sm sm:text-base font-semibold text-ink mt-1 leading-relaxed">
+                      {t('home.locationSection.addressFull')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-surface border border-line flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-lg bg-elevated border border-line-strong flex items-center justify-center text-accent-gold shrink-0">
+                    <Navigation className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-accent-gold font-bold">
+                      {t('home.locationSection.landmarkLabel')}
+                    </div>
+                    <p className="text-xs sm:text-sm text-ink-secondary mt-1 leading-relaxed">
+                      {t('home.locationSection.landmarkValue')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-xl bg-surface border border-line space-y-1">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5 text-accent-emerald" />
+                      <span>{t('home.locationSection.phoneLabel')}</span>
+                    </div>
+                    <a
+                      href="tel:+8801979486096"
+                      className="block text-sm font-mono font-bold text-ink hover:text-accent-gold transition-colors"
+                    >
+                      +880 1979-486096
+                    </a>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-surface border border-line space-y-1">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-accent-gold" />
+                      <span>{t('home.locationSection.hoursLabel')}</span>
+                    </div>
+                    <p className="text-xs font-semibold text-ink-secondary leading-snug">
+                      {t('home.locationSection.hoursValue')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line">
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=85+Green+Road+Beside+Ananda+Cinema+Hall+Farmgate+Dhaka+1230"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleSound}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-accent-goldBg text-accent-goldInk font-bold uppercase tracking-wider text-xs hover:brightness-105 transition"
+                >
+                  <Navigation className="w-4 h-4" />
+                  <span>{t('home.locationSection.directionsBtn')}</span>
+                </a>
+                <a
+                  href="https://wa.me/8801979486096"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleSound}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-forest hover:opacity-95 text-white font-bold uppercase tracking-wider text-xs transition"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>{t('home.locationSection.whatsappBtn')}</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Map Embed */}
+            <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-[420px] bg-[#0B0D0F] border-t lg:border-t-0 lg:border-l border-line">
+              <div className="absolute top-3 left-3 right-3 z-10 pointer-events-none flex items-center justify-between gap-2">
+                <span className="px-3 py-1 rounded bg-black/80 backdrop-blur-sm border border-white/15 text-[10px] font-mono font-bold text-[#F2BA1D]">
+                  BRAVO ACADEMY · 85 GREEN ROAD, FARMGATE
+                </span>
+                <span className="px-2.5 py-1 rounded bg-black/80 backdrop-blur-sm border border-white/15 text-[10px] font-mono text-gray-200">
+                  23.7561° N · 90.3872° E
+                </span>
+              </div>
+              <iframe
+                title="Bravo Academy Farmgate Dhaka Main Office Location"
+                src="https://www.google.com/maps?q=85+Green+Road,+Farmgate,+Dhaka+1230,+Bangladesh&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-full min-h-[340px] lg:min-h-[420px] border-0"
+              />
+            </div>
+          </motion.div>
         </div>
       </section>
     </div>

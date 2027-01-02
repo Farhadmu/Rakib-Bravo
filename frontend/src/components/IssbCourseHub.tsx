@@ -131,7 +131,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   );
 
   /* ========================================================
-     PPDT STATE (25 SLIDES + INSTRUCTIONS FIRST + SIDE TIMER)
+     PPDT STATE (40 SLIDES + INSTRUCTIONS FIRST + SIDE TIMER)
      ======================================================== */
   const [ppdtList, setPpdtList] = useState<PpdtScenario[]>([]);
   const [ppdtLoading, setPpdtLoading] = useState(false);
@@ -210,7 +210,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
     } catch {}
   }, []);
 
-  /* Load 25 PPDT Scenarios (only if Admin granted ppdtAccess) */
+  /* Load 40 PPDT Scenarios (only if Admin granted ppdtAccess) */
   const hasIqAccess = Boolean(user && (user.role === 'ADMIN' || user.iqAccess));
   const hasPpdtAccess = Boolean(user && (user.role === 'ADMIN' || user.ppdtAccess));
   const hasPsychAccess = Boolean(user && (user.role === 'ADMIN' || user.psychAccess));
@@ -222,7 +222,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.success && Array.isArray(data.scenarios)) {
-          setPpdtList(data.scenarios.slice(0, 25));
+          setPpdtList(data.scenarios);
         }
       })
       .catch((err) => console.error('Failed to load PPDT scenarios', err))
@@ -867,7 +867,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                   <span className="text-xs font-mono text-accent-emerald font-semibold">
                     {t('ppdt.practicedCount', {
                       done: practicedPpdtIds.size,
-                      total: ppdtList.length || 25,
+                      total: ppdtList.length || 40,
                     })}
                   </span>
                   <button
@@ -918,7 +918,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                     <span className="text-xs font-mono text-accent-emerald font-semibold">
                       {t('ppdt.practicedCount', {
                         done: practicedPpdtIds.size,
-                        total: ppdtList.length || 25,
+                        total: ppdtList.length || 40,
                       })}
                     </span>
                     <button

@@ -43,6 +43,7 @@ import {
   Upload,
   Smartphone,
   Video,
+  Send,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IssbCourseHub, IssbCourseView } from '@/components/IssbCourseHub';
@@ -88,6 +89,13 @@ export default function StudentDashboardPage() {
   const [doubts, setDoubts] = useState<any[]>([]);
   const [doubtsLoading, setDoubtsLoading] = useState(false);
   const [doubtFilter, setDoubtFilter] = useState<'all' | 'pending' | 'resolved'>('all');
+  const [doubtForm, setDoubtForm] = useState({
+    category: 'IQ',
+    subject: '',
+    message: '',
+  });
+  const [doubtSubmitting, setDoubtSubmitting] = useState(false);
+  const [doubtNotice, setDoubtNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const [notifications, setNotifications] = useState<any[]>([]);
   const [notifLoading, setNotifLoading] = useState(false);
@@ -221,10 +229,61 @@ export default function StudentDashboardPage() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (
+      tabParam === 'overview' ||
+      tabParam === 'issb' ||
+      tabParam === 'profile' ||
+      tabParam === 'stories' ||
+      tabParam === 'doubts' ||
+      tabParam === 'notifications'
+    ) {
+      setActiveTab(tabParam);
+    }
+  }, []);
+
+  useEffect(() => {
     if (activeTab === 'doubts') fetchDoubts();
     else if (activeTab === 'notifications') fetchNotifications();
     else if (activeTab === 'stories') fetchMyStories();
   }, [activeTab, fetchDoubts, fetchNotifications, fetchMyStories]);
+
+  const handleSubmitDoubt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDoubtNotice(null);
+    if (!doubtForm.subject.trim() || !doubtForm.message.trim()) {
+      setDoubtNotice({ type: 'error', text: t('dashboard.doubtForm.errorMsg') });
+      return;
+    }
+    setDoubtSubmitting(true);
+    try {
+      const res = await fetch('/api/student/doubts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          category: doubtForm.category,
+          subject: doubtForm.subject.trim(),
+          message: doubtForm.message.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.doubt) {
+        setDoubts((prev) => [data.doubt, ...prev]);
+        setStats((prev) => ({ ...prev, doubtsCount: (prev.doubtsCount || 0) + 1 }));
+        setDoubtForm((prev) => ({ ...prev, subject: '', message: '' }));
+        setDoubtNotice({ type: 'success', text: t('dashboard.doubtForm.successMsg') });
+      } else {
+        setDoubtNotice({ type: 'error', text: data.error || t('dashboard.doubtForm.errorMsg') });
+      }
+    } catch {
+      setDoubtNotice({ type: 'error', text: t('dashboard.doubtForm.errorMsg') });
+    } finally {
+      setDoubtSubmitting(false);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -1888,6 +1947,90 @@ export default function StudentDashboardPage() {
               </div>
             </div>
 
+            {/* Submit New Doubt Composer */}
+            <form
+              onSubmit={handleSubmitDoubt}
+              className="bg-surface border border-line-strong rounded-xl p-5 sm:p-6 space-y-4 shadow-sm"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-ink">{t('dashboard.doubtForm.title')}</h3>
+                  <p className="text-xs text-ink-muted mt-0.5">{t('dashboard.doubtForm.subtitle')}</p>
+                </div>
+                <span className="px-2.5 py-1 rounded bg-elevated border border-line text-[10px] font-mono font-bold uppercase tracking-wider text-accent-gold shrink-0">
+                  Mentor Desk
+                </span>
+              </div>
+
+              {doubtNotice && (
+                <div
+                  className={`p-3 rounded-lg text-xs font-medium border ${
+                    doubtNotice.type === 'success'
+                      ? 'bg-forest-soft border-accent-emerald/40 text-accent-emerald'
+                      : 'bg-accent-crimson/10 border-accent-crimson/40 text-accent-crimson'
+                  }`}
+                >
+                  {doubtNotice.text}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] font-mono uppercase tracking-wider text-ink-muted mb-1">
+                    {t('dashboard.doubtForm.categoryLabel')}
+                  </label>
+                  <select
+                    value={doubtForm.category}
+                    onChange={(e) => setDoubtForm((prev) => ({ ...prev, category: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-lg bg-canvas border border-line text-sm text-ink focus:border-accent-gold focus:outline-none"
+                  >
+                    <option value="IQ">IQ (Verbal & Non-Verbal)</option>
+                    <option value="PPDT">PPDT Perception</option>
+                    <option value="PSYCHOLOGY">Psychology (WAT / TAT / SRT / SCT)</option>
+                    <option value="GENERAL">General ISSB & GTO</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-mono uppercase tracking-wider text-ink-muted mb-1">
+                    {t('dashboard.doubtForm.subjectLabel')} *
+                  </label>
+                  <input
+                    type="text"
+                    value={doubtForm.subject}
+                    onChange={(e) => setDoubtForm((prev) => ({ ...prev, subject: e.target.value }))}
+                    placeholder={t('dashboard.doubtForm.subjectPlaceholder')}
+                    className="w-full px-3 py-2.5 rounded-lg bg-canvas border border-line text-sm text-ink focus:border-accent-gold focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-mono uppercase tracking-wider text-ink-muted mb-1">
+                  {t('dashboard.doubtForm.messageLabel')} *
+                </label>
+                <textarea
+                  rows={3}
+                  value={doubtForm.message}
+                  onChange={(e) => setDoubtForm((prev) => ({ ...prev, message: e.target.value }))}
+                  placeholder={t('dashboard.doubtForm.messagePlaceholder')}
+                  className="w-full px-3 py-2.5 rounded-lg bg-canvas border border-line text-sm text-ink focus:border-accent-gold focus:outline-none"
+                />
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={doubtSubmitting}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50 transition cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>
+                    {doubtSubmitting ? t('dashboard.doubtForm.submittingBtn') : t('dashboard.doubtForm.submitBtn')}
+                  </span>
+                </button>
+              </div>
+            </form>
+
             {doubtsLoading ? (
               <div className="bg-surface border border-line rounded-xl p-8 text-center text-sm text-ink-muted">
                 {t('common.loading')}
@@ -1903,7 +2046,7 @@ export default function StudentDashboardPage() {
                   <div key={d.id} className="bg-surface border border-line rounded-xl p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="px-2.5 py-0.5 rounded bg-elevated text-ink-secondary text-xs font-semibold">
-                        {d.question?.category?.name || 'Practice Question'}
+                        {d.question?.category?.name || d.category || 'General ISSB'}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
@@ -1927,7 +2070,7 @@ export default function StudentDashboardPage() {
                     </div>
 
                     <div className="p-3 rounded-lg bg-canvas border border-line text-sm text-ink-secondary">
-                      {d.question?.questionText || 'Question text unavailable'}
+                      {d.question?.questionText || d.subject || 'General Candidate Question'}
                     </div>
 
                     <div className="space-y-1">

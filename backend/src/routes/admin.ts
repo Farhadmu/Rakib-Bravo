@@ -981,10 +981,33 @@ router.post('/doubts/:id/resolve', async (req: Request, res: Response) => {
     const auth = requireAdmin(req, res);
     if (!auth) return;
 
+    const optionalReply = String(req.body?.adminReply || '').trim();
     const doubt = await prisma.questionDoubt.update({
       where: { id: req.params.id },
-      data: { isResolved: true }
+      data: {
+        isResolved: true,
+        ...(optionalReply
+          ? {
+              adminReply: optionalReply,
+              repliedBy: auth.name || auth.email,
+              repliedAt: new Date()
+            }
+          : {})
+      }
     });
+
+    await prisma.notification.create({
+      data: {
+        userId: doubt.userId,
+        title: 'Your doubt has been marked resolved',
+        message: optionalReply || doubt.adminReply || 'An instructor has reviewed and resolved your doubt.',
+        type: 'INFO',
+        level: 'info',
+        actionUrl: '/dashboard?tab=doubts',
+        actionLabel: 'View Doubts'
+      }
+    });
+
     return res.json({ success: true, doubt });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });

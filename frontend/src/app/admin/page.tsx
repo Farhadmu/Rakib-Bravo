@@ -2539,7 +2539,7 @@ export default function AdminDashboardPage() {
                           <span className="text-xs font-normal text-slate-400">({d.user?.email})</span>
                         </p>
                         <p className="text-xs text-slate-400">
-                          {d.question?.category?.name || 'Question Bank'} •{' '}
+                          {d.question?.category?.name || d.category || 'General ISSB'} •{' '}
                           {new Date(d.createdAt).toLocaleString()}
                         </p>
                       </div>
@@ -2554,12 +2554,21 @@ export default function AdminDashboardPage() {
                       </span>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-300">
-                      <p className="font-medium text-white mb-1">{d.question?.questionText}</p>
-                      <p className="text-xs text-emerald-400">
-                        Correct Answer: {d.question?.correctAnswer}
-                      </p>
-                    </div>
+                    {d.question ? (
+                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-300">
+                        <p className="font-medium text-white mb-1">{d.question.questionText}</p>
+                        <p className="text-xs text-emerald-400">
+                          Correct Answer: {d.question.correctAnswer}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-300">
+                        <p className="text-xs uppercase font-mono text-gold-400 mb-0.5">
+                          {d.category || 'GENERAL'} TOPIC
+                        </p>
+                        <p className="font-medium text-white">{d.subject || 'Candidate General Inquiry'}</p>
+                      </div>
+                    )}
 
                     <div className="p-3 rounded-lg bg-slate-800/50 border border-slate-700">
                       <p className="text-xs font-semibold text-slate-400 uppercase">Student Doubt</p>

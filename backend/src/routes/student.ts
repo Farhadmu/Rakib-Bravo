@@ -601,6 +601,7 @@ router.get('/attempts/:attemptId', async (req: Request, res: Response) => {
     const savedMap = new Map(attempt.answers.map((a) => [a.questionId, a]));
     const doubtsByQ = new Map<string, any[]>();
     for (const d of attempt.doubts) {
+      if (!d.questionId) continue;
       const list = doubtsByQ.get(d.questionId) || [];
       list.push(d);
       doubtsByQ.set(d.questionId, list);
@@ -961,6 +962,45 @@ router.get('/attempts/:attemptId/review', async (req: Request, res: Response) =>
       },
       review
     });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// POST /api/student/doubts (Standalone doubt submitted from Candidate Dashboard)
+router.post('/doubts', async (req: Request, res: Response) => {
+  try {
+    const auth = extractAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, error: 'Authentication required.' });
+    }
+
+    const category = String(req.body?.category || 'GENERAL').trim().slice(0, 60) || 'GENERAL';
+    const subject = String(req.body?.subject || '').trim().slice(0, 160);
+    const message = String(req.body?.message || '').trim();
+
+    if (!subject || !message) {
+      return res.status(400).json({
+        success: false,
+        error: 'Topic/subject and doubt description are required.'
+      });
+    }
+
+    const doubt = await prisma.questionDoubt.create({
+      data: {
+        userId: auth.userId,
+        category,
+        subject,
+        message
+      },
+      include: {
+        question: {
+          include: { category: { select: { name: true } } }
+        }
+      }
+    });
+
+    return res.status(201).json({ success: true, doubt });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }

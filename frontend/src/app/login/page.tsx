@@ -8,9 +8,7 @@ import {
   Lock,
   Mail,
   ArrowRight,
-  KeyRound,
   CheckCircle2,
-  Shield,
   MessageSquare,
   Phone,
   X,
@@ -109,13 +107,6 @@ function LoginContent() {
     }
   };
 
-  const quickFill = (demoEmail: string, demoPass: string) => {
-    tacticalAudio.playInterfaceClick();
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError('');
-  };
-
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP || '8801979486096';
   const recoveryEmailParam = email.trim() ? ` (${email.trim()})` : '';
   const recoveryWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -159,39 +150,6 @@ function LoginContent() {
               </button>
             </div>
           )}
-
-          {/* Quick Demo Credentials */}
-          <div className="p-3.5 rounded-lg bg-surface border border-line-strong">
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent-gold font-bold mb-2.5 flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5" /> {t('auth.quickDemoTitle')}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-              <button
-                type="button"
-                onClick={() => quickFill('cadet@bravoacademy.com', 'Cadet@Bravo2026!')}
-                className="text-left p-2.5 rounded-md bg-elevated hover:border-accent-emerald/60 border border-line transition-colors"
-              >
-                <div className="text-accent-emerald font-bold flex items-center gap-1 text-[11px]">
-                  <Shield className="w-3 h-3" /> {t('auth.demoCadet')}
-                </div>
-                <div className="text-[11px] text-ink-muted truncate mt-0.5">
-                  cadet@bravoacademy.com
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => quickFill('admin@bravoacademy.com', 'Admin@Bravo2026!')}
-                className="text-left p-2.5 rounded-md bg-elevated hover:border-accent-gold/60 border border-line transition-colors"
-              >
-                <div className="text-accent-gold font-bold text-[11px]">
-                  ★ {t('auth.demoAdmin')}
-                </div>
-                <div className="text-[11px] text-ink-muted truncate mt-0.5">
-                  admin@bravoacademy.com
-                </div>
-              </button>
-            </div>
-          </div>
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4">

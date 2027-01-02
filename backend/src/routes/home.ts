@@ -116,12 +116,13 @@ router.get('/', async (req: Request, res: Response) => {
       whatsappGroup2Name: 'Bravo Academy ISSB Community',
       whatsappGroup2Link: null,
       whatsappGroup2MembersOnly: false,
-      facebookLink: null,
+      facebookLink: 'https://www.facebook.com/share/1bsgnmdu2m/',
       youtubeLink: null,
-      founderName: null,
+      founderName: 'Tarekul Islam Rakib',
       founderTitle: 'Founder & Main Instructor',
-      founderPhoto: null,
-      founderBio: null
+      founderPhoto: '/images/founder-tarekul.jpg',
+      founderBio:
+        'Dedicated ISSB preparation mentor guiding Bangladesh Army, Navy, and Air Force officer candidates through structured IQ, PPDT, Psychological Tests, and GTO command readiness.'
     };
 
     const whatsappGroups = [
