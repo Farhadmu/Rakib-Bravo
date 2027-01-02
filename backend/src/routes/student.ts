@@ -5,9 +5,9 @@ import { extractAuthUser, validateAuthSession } from '../lib/auth';
 const router = Router();
 
 const MAX_ACTIVE_DEVICES = 2;
-const VERBAL_DURATION_CHOICES = [22, 15];
+const VERBAL_DURATION_CHOICES = [15, 22];
 const NONVERBAL_DURATION_CHOICES = [20, 25];
-const DEFAULT_VERBAL_DURATION = 22;
+const DEFAULT_VERBAL_DURATION = 15;
 const DEFAULT_NONVERBAL_DURATION = 20;
 
 // Helper: calculate sequential progression rows for a list of ExamCategory quizzes

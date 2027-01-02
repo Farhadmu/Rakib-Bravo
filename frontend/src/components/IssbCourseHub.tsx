@@ -151,12 +151,11 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   const [watTotalFlashed, setWatTotalFlashed] = useState(0);
   const watStartedAtRef = useRef<number>(Date.now());
 
-  /* TAT: 20 Real Pictures, Clear Image Only, Strict 2.5 min (150s) per Picture -> Auto Advance */
-  const [tatPhase, setTatPhase] = useState<'INSTRUCTIONS' | 'ACTIVE' | 'DONE'>('INSTRUCTIONS');
+  /* TAT: 20 Real Clear Pictures in Serial Order · Instructions First · NO Timer */
+  const [tatPhase, setTatPhase] = useState<'INSTRUCTIONS' | 'GALLERY' | 'VIEW'>('INSTRUCTIONS');
   const [tatIdx, setTatIdx] = useState(0);
-  const [tatSec, setTatSec] = useState(150);
+  const [practicedTatIds, setPracticedTatIds] = useState<Set<string>>(new Set());
   const [tatLoggedToast, setTatLoggedToast] = useState(false);
-  const tatStartedAtRef = useRef<number>(Date.now());
 
   /* SRT: 60 Mixed Situations (30 EN + 30 BN), NO Timer, NO Typing, NO Sample Answers */
   const [srtStage, setSrtStage] = useState<'INSTRUCTIONS' | 'ACTIVE'>('INSTRUCTIONS');
@@ -340,67 +339,43 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
   };
 
   /* ========================================================
-     TAT LOGIC: 20 REAL PICTURES, 2.5 MIN (150s) EACH -> AUTO ADVANCE
+     TAT LOGIC: 20 CLEAR PICTURES IN SERIAL ORDER (LIKE PPDT · NO TIMER)
      ======================================================== */
   const tatList = psychItems.TAT || [];
-  const currentTat = tatList[tatIdx];
+  const currentTat = tatList[tatIdx] || tatList[0];
 
-  const logTatSession = useCallback(
-    async (slidesSeen: number) => {
-      const total = tatList.length || 20;
-      const durationSec = Math.max(5, Math.round((Date.now() - tatStartedAtRef.current) / 1000));
-      const ok = await savePracticeSession({
-        moduleType: 'TAT',
-        sessionTitle: `TAT (${slidesSeen}/${total} Pictures · 2.5m Each)`,
-        setNumber: slidesSeen,
-        completedCount: slidesSeen,
-        totalItems: total,
-        scorePercent: Math.round((slidesSeen / total) * 100),
-        resultLabel: `${slidesSeen}/${total} Pictures Completed`,
-        durationSec,
-      });
-      if (ok) {
-        setTatLoggedToast(true);
-        setTimeout(() => setTatLoggedToast(false), 3500);
-      }
-    },
-    [tatList.length, savePracticeSession]
-  );
-
-  useEffect(() => {
-    if (activeView !== 'psych-tat' || tatPhase !== 'ACTIVE' || tatList.length === 0) return;
-
-    const id = setInterval(() => {
-      setTatSec((prev) => {
-        if (prev <= 1) {
-          if (tatIdx < tatList.length - 1) {
-            tacticalAudio.playWordTransitionBeep();
-            setTatIdx((i) => i + 1);
-            return 150;
-          } else {
-            clearInterval(id);
-            tacticalAudio.playWordTransitionBeep();
-            setTatPhase('DONE');
-            logTatSession(tatList.length);
-            return 0;
-          }
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(id);
-  }, [activeView, tatPhase, tatIdx, tatList.length, logTatSession]);
-
-  const startTatSequence = () => {
-    tacticalAudio.unlock();
+  const openTatSlide = (index: number) => {
     tacticalAudio.playInterfaceClick();
-    tatStartedAtRef.current = Date.now();
-    setTatIdx(0);
-    setTatSec(150);
-    setTatLoggedToast(false);
-    setTatPhase('ACTIVE');
+    const clamped = Math.max(0, Math.min(tatList.length - 1, index));
+    setTatIdx(clamped);
+    setTatPhase('VIEW');
+    const slide = tatList[clamped];
+    if (slide?.id) {
+      const next = new Set(practicedTatIds);
+      next.add(slide.id);
+      setPracticedTatIds(next);
+    }
   };
+
+  const logTatSession = useCallback(async () => {
+    const total = tatList.length || 20;
+    const viewedCount = Math.max(1, practicedTatIds.size || 1);
+    const ok = await savePracticeSession({
+      moduleType: 'TAT',
+      sessionTitle: `TAT (${viewedCount}/${total} Clear Pictures)`,
+      setNumber: viewedCount,
+      completedCount: viewedCount,
+      totalItems: total,
+      scorePercent: Math.round((viewedCount / total) * 100),
+      resultLabel: `${viewedCount}/${total} Pictures Viewed`,
+      durationSec: viewedCount * 150,
+    });
+    if (ok) {
+      setTatLoggedToast(true);
+      tacticalAudio.playRadarPing();
+      setTimeout(() => setTatLoggedToast(false), 3500);
+    }
+  }, [tatList.length, practicedTatIds.size, savePracticeSession]);
 
   /* ========================================================
      SRT LOGIC: 60 MIXED (30 EN + 30 BN), NO TIMER, NO INPUT, NO SAMPLE ANSWERS
@@ -1181,7 +1156,7 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
               </div>
             )}
 
-            {/* 3B. TAT: INSTRUCTIONS FIRST + 20 CLEAR PICTURES + 2.5 MIN (150s) PER PICTURE AUTO ADVANCE */}
+            {/* 3B. TAT: INSTRUCTIONS FIRST + 20 CLEAR PICTURES IN SERIAL ORDER (LIKE PPDT · NO TIMER) */}
             {activeView === 'psych-tat' && (
               <div>
                 {psychLoading && tatList.length === 0 ? (
@@ -1220,117 +1195,130 @@ export const IssbCourseHub: React.FC<IssbCourseHubProps> = ({
                       <button
                         type="button"
                         disabled={tatList.length === 0}
-                        onClick={startTatSequence}
+                        onClick={() => {
+                          tacticalAudio.playInterfaceClick();
+                          setTatPhase('GALLERY');
+                        }}
                         className="px-6 py-3 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider"
                       >
                         {t('psych.tat.startTatBtn')}
                       </button>
                     </div>
                   </div>
-                ) : tatPhase === 'DONE' ? (
-                  <div className="rounded-xl bg-surface border border-line-strong p-8 text-center space-y-5 max-w-xl mx-auto">
-                    <div className="w-12 h-12 rounded-2xl bg-forest-soft border border-accent-emerald/40 text-accent-emerald flex items-center justify-center mx-auto">
-                      <CheckCircle2 className="w-6 h-6" />
-                    </div>
-                    <div className="space-y-1">
-                      <span className="text-xs font-mono font-bold text-accent-emerald uppercase block">
-                        TAT · {tatList.length || 20} Pictures Completed
+                ) : tatPhase === 'GALLERY' ? (
+                  <div className="space-y-5">
+                    <div className="rounded-xl bg-surface border border-line p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-xs font-mono text-accent-emerald font-semibold">
+                        {t('psych.tat.viewedCount', {
+                          done: practicedTatIds.size,
+                          total: tatList.length || 20,
+                        })}
                       </span>
-                      <h3 className="text-2xl font-bold text-ink font-military">{t('psych.tat.title')}</h3>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={logTatSession}
+                          className="px-3.5 py-2 rounded-lg border border-line text-xs font-semibold text-accent-emerald hover:border-accent-emerald inline-flex items-center gap-1.5"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          <span>{t('psych.tat.finishLogBtn')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTatPhase('INSTRUCTIONS')}
+                          className="px-3 py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink"
+                        >
+                          {t('psych.tat.instructionsBtn')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={tatList.length === 0}
+                          onClick={() => openTatSlide(Math.floor(Math.random() * tatList.length))}
+                          className="px-4 py-2 rounded-lg bg-forest hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition"
+                        >
+                          {t('psych.tat.randomBtn')}
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => setTatPhase('INSTRUCTIONS')}
-                        className="px-4 py-2.5 rounded-lg border border-line text-xs font-bold text-ink-secondary hover:text-ink"
-                      >
-                        {t('psych.tat.instructionsBtn')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={startTatSequence}
-                        className="px-5 py-2.5 rounded-lg bg-forest text-white font-bold text-xs inline-flex items-center gap-1.5"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" /> Restart TAT
-                      </button>
+
+                    {tatLoggedToast && (
+                      <div className="p-3 rounded-lg bg-forest-soft border border-accent-emerald/40 text-xs text-accent-emerald font-semibold">
+                        {t('psych.tat.loggedNotice')}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {tatList.map((item, realIdx) => {
+                        const isDone = practicedTatIds.has(item.id);
+                        return (
+                          <button
+                            type="button"
+                            key={item.id}
+                            onClick={() => openTatSlide(realIdx)}
+                            className={`group text-left cursor-pointer rounded-xl bg-surface border overflow-hidden transition ${
+                              isDone ? 'border-accent-emerald/50' : 'border-line hover:border-accent-gold'
+                            }`}
+                          >
+                            <div className="relative aspect-[16/10] bg-black overflow-hidden">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.imageUrl || `/images/tat/tat-${String(realIdx + 1).padStart(2, '0')}.jpg`}
+                                alt={`TAT Picture #${realIdx + 1}`}
+                                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                              />
+                              <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono text-white font-bold">
+                                {t('psych.tat.slideLabel', { num: String(realIdx + 1).padStart(2, '0') })}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : currentTat ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    {/* LEFT 9 COLS: CLEAN CLEAR TAT PICTURE ONLY */}
-                    <div className="lg:col-span-9 order-2 lg:order-1 rounded-xl bg-surface border border-line-strong p-5 sm:p-6 space-y-4">
-                      <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-                        <span className="text-xs font-mono font-bold text-accent-emerald uppercase">
-                          {t('psych.tat.slideOf', { current: tatIdx + 1, total: tatList.length })}
-                        </span>
-                        <span className="text-[11px] font-mono text-ink-muted">2:30 AUTO ADVANCE</span>
+                  <div className="rounded-xl bg-surface border border-line-strong p-5 sm:p-7 space-y-5 shadow-md">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+                      <div className="flex items-center gap-2 text-xs font-mono font-bold text-accent-gold uppercase">
+                        <Eye className="w-4 h-4" />
+                        <span>{t('psych.tat.slideOf', { current: tatIdx + 1, total: tatList.length })}</span>
                       </div>
 
-                      <div className="relative max-w-4xl mx-auto aspect-[16/10] rounded-xl overflow-hidden border border-line bg-black">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={currentTat.imageUrl || `/images/tat/tat-${String(tatIdx + 1).padStart(2, '0')}.jpg`}
-                          alt={`TAT Slide ${tatIdx + 1}`}
-                          className="w-full h-full object-cover"
-                        />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={tatIdx <= 0}
+                          onClick={() => openTatSlide(tatIdx - 1)}
+                          className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
+                        >
+                          <ChevronLeft className="w-4 h-4 inline" /> {t('common.previous')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={tatIdx >= tatList.length - 1}
+                          onClick={() => openTatSlide(tatIdx + 1)}
+                          className="px-3 py-1.5 rounded-lg bg-forest text-white text-xs font-semibold disabled:opacity-40"
+                        >
+                          {t('psych.tat.nextSlideBtn')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTatPhase('GALLERY')}
+                          className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold text-ink-muted hover:text-ink"
+                        >
+                          {t('psych.tat.allSlidesBtn')}
+                        </button>
                       </div>
                     </div>
 
-                    {/* RIGHT 3 COLS: STICKY 2.5 MINUTE COUNTDOWN PANEL */}
-                    <aside className="lg:col-span-3 order-1 lg:order-2 lg:sticky lg:top-20 self-start z-20">
-                      <div className="rounded-xl bg-surface/95 backdrop-blur-md border border-line-strong p-4 space-y-3 shadow-md">
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">
-                          {t('psych.tat.observePrefix')}
-                        </span>
-                        <div
-                          className={`px-3 py-2.5 rounded-lg border font-mono text-2xl sm:text-3xl font-black flex items-center justify-center gap-2 ${
-                            tatSec <= 15
-                              ? 'bg-accent-crimson/15 border-accent-crimson text-accent-crimson animate-pulse'
-                              : 'bg-elevated border-line text-accent-gold'
-                          }`}
-                        >
-                          <Clock className="w-5 h-5" />
-                          <span>{formatMMSS(tatSec)}</span>
-                        </div>
-                        <div className="text-xs text-ink-muted flex items-center justify-between pt-1 border-t border-line">
-                          <span>Picture</span>
-                          <span className="font-mono font-bold text-ink">
-                            {tatIdx + 1} / {tatList.length}
-                          </span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
-                          <div
-                            className="h-full bg-accent-emerald transition-all duration-300"
-                            style={{ width: `${Math.round(((tatIdx + 1) / Math.max(1, tatList.length)) * 100)}%` }}
-                          />
-                        </div>
-                        {tatLoggedToast && (
-                          <div className="p-2.5 rounded-lg bg-forest-soft border border-accent-emerald/40 text-[11px] text-accent-emerald font-semibold">
-                            {t('psych.tat.loggedNotice')}
-                          </div>
-                        )}
-                        <div className="flex flex-col gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              logTatSession(tatIdx + 1);
-                              setTatPhase('DONE');
-                            }}
-                            className="w-full py-2.5 rounded-lg bg-forest hover:opacity-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                          >
-                            <Save className="w-3.5 h-3.5" />
-                            <span>{t('psych.tat.finishLogBtn')}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setTatPhase('INSTRUCTIONS')}
-                            className="w-full py-2 rounded-lg border border-line text-xs font-semibold text-ink-secondary hover:text-ink"
-                          >
-                            {t('psych.tat.instructionsBtn')}
-                          </button>
-                        </div>
-                      </div>
-                    </aside>
+                    <div className="relative max-w-4xl mx-auto aspect-[16/10] rounded-xl overflow-hidden border border-line bg-black">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={currentTat.imageUrl || `/images/tat/tat-${String(tatIdx + 1).padStart(2, '0')}.jpg`}
+                        alt={`TAT Picture #${tatIdx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                   </div>
                 ) : null}
               </div>
