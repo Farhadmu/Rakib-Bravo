@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -27,11 +26,6 @@ import {
 } from 'lucide-react';
 import { tacticalAudio } from '@/lib/audio';
 import { useI18n } from '@/lib/i18n';
-
-const HeroSkyCanvas = dynamic(
-  () => import('@/components/world/HeroSkyCanvas').then((m) => m.HeroSkyCanvas),
-  { ssr: false }
-);
 
 const FALLBACK_COURSES = [
   {
@@ -298,30 +292,35 @@ export default function HomePage() {
           1. FULL-BLEED CINEMATIC HERO STAGE (Call of Duty Editorial Architecture)
           ======================================================================== */}
       <section className="relative min-h-[78vh] lg:min-h-[84vh] flex items-center pt-24 pb-16 sm:pt-28 sm:pb-20 overflow-hidden border-b border-line">
-        {/* Background Visual Plate */}
+        {/* Daylight Hero Campus Background */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/world/plates/army-highlands.jpg"
-          alt="Bangladesh Defence Forces Mountain Highlands"
-          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02]"
+          src="/images/hero-campus-day.png"
+          alt="Bravo Academy Campus Daylight View"
+          className="absolute inset-0 w-full h-full object-cover object-[65%_center] sm:object-center scale-[1.01] opacity-100 dark:opacity-0 transition-opacity duration-500 pointer-events-none"
         />
 
-        {/* Subtle Real-Time HDRI + NASA Aircraft Sky Pass */}
-        <HeroSkyCanvas />
+        {/* Night Mode Moonlit Hero Campus Background */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-campus-night.png"
+          alt="Bravo Academy Campus Moonlit Night View"
+          className="absolute inset-0 w-full h-full object-cover object-[65%_center] sm:object-center scale-[1.01] opacity-0 dark:opacity-100 transition-opacity duration-500 pointer-events-none"
+        />
 
-        {/* Controlled Readability Vignette (Dark vignette on Dark mode, Crisp Ivory left-fade on Daylight mode) */}
+        {/* Controlled Readability Vignette (Dark vignette on Night mode, Crisp Ivory left-fade on Daylight mode) */}
         <div
           aria-hidden="true"
           className="
             absolute inset-0 z-[3] pointer-events-none
-            bg-gradient-to-r from-canvas/[0.97] via-canvas/[0.88] to-canvas/60 sm:to-canvas/25
-            dark:from-[#090B0D]/95 dark:via-[#090B0D]/80 dark:to-[#090B0D]/45 sm:dark:to-[#090B0D]/20
+            bg-gradient-to-r from-canvas/[0.94] via-canvas/[0.76] to-canvas/20 sm:to-transparent
+            dark:from-[#070B12]/[0.94] dark:via-[#070B12]/72 dark:to-[#070B12]/20 sm:dark:to-transparent
           "
         />
         <div
           aria-hidden="true"
           className="
-            absolute inset-x-0 bottom-0 h-32 z-[3] pointer-events-none
+            absolute inset-x-0 bottom-0 h-28 z-[3] pointer-events-none
             bg-gradient-to-t from-canvas to-transparent
           "
         />
