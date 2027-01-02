@@ -91,21 +91,21 @@ export default function EngineersPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: idx * 0.06 }}
-                className="rounded-xl bg-surface border border-line-strong overflow-hidden shadow-md hover:border-accent-gold transition-colors flex flex-col sm:flex-row"
+                className="rounded-xl bg-surface border border-line-strong p-4 sm:p-5 shadow-md hover:border-accent-gold transition-colors flex flex-col justify-between gap-4"
               >
-                {/* Left: Compact Portrait */}
-                <div className="w-full sm:w-44 md:w-48 h-56 sm:h-auto shrink-0 bg-[#0B0D0F] relative overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={eng.photo}
-                    alt={eng.name}
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
+                <div className="flex items-start gap-4">
+                  {/* Small Crisp Portrait Beside Details */}
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl shrink-0 bg-[#0B0D0F] border-2 border-accent-gold/50 overflow-hidden shadow-sm">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={eng.photo}
+                      alt={eng.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
 
-                {/* Right: Details Next to Image */}
-                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-                  <div className="space-y-1.5">
+                  {/* Engineer Details Right Next to Portrait */}
+                  <div className="min-w-0 flex-1 space-y-1.5">
                     <span className="inline-block px-2 py-0.5 rounded bg-[#F2BA1D] text-[#090B0D] text-[10px] font-mono font-bold uppercase tracking-wider">
                       {eng.role}
                     </span>
@@ -116,29 +116,29 @@ export default function EngineersPage() {
                       {eng.bio}
                     </p>
                   </div>
+                </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-line">
-                    <a
-                      href={eng.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A66C2] hover:brightness-110 text-white text-[11px] font-bold transition"
-                    >
-                      <Linkedin className="w-3.5 h-3.5" />
-                      <span>LinkedIn</span>
-                      <ExternalLink className="w-2.5 h-2.5 opacity-80" />
-                    </a>
-                    <a
-                      href={eng.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-[11px] font-bold transition"
-                    >
-                      <Facebook className="w-3.5 h-3.5" />
-                      <span>Facebook</span>
-                      <ExternalLink className="w-2.5 h-2.5 opacity-80" />
-                    </a>
-                  </div>
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-line">
+                  <a
+                    href={eng.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A66C2] hover:brightness-110 text-white text-[11px] font-bold transition"
+                  >
+                    <Linkedin className="w-3.5 h-3.5" />
+                    <span>LinkedIn</span>
+                    <ExternalLink className="w-2.5 h-2.5 opacity-80" />
+                  </a>
+                  <a
+                    href={eng.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-[11px] font-bold transition"
+                  >
+                    <Facebook className="w-3.5 h-3.5" />
+                    <span>Facebook</span>
+                    <ExternalLink className="w-2.5 h-2.5 opacity-80" />
+                  </a>
                 </div>
               </motion.article>
             ))}
@@ -156,42 +156,42 @@ export default function EngineersPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.1 }}
-            className="rounded-xl bg-surface border border-line-strong overflow-hidden shadow-md flex flex-col sm:flex-row"
+            className="rounded-xl bg-surface border border-line-strong p-4 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            <div className="w-full sm:w-44 md:w-48 bg-white p-5 flex items-center justify-center shrink-0 border-b sm:border-b-0 sm:border-r border-line">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/team/itflor.jpg"
-                alt="ItFlor Software Company"
-                className="w-28 h-28 object-contain"
-              />
-            </div>
+            <div className="flex items-start gap-4 flex-1 min-w-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white p-2 flex items-center justify-center shrink-0 border border-line shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/team/itflor.jpg"
+                  alt="ItFlor Software Company"
+                  className="w-full h-full object-contain"
+                />
+              </div>
 
-            <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-3">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <span className="inline-block px-2 py-0.5 rounded bg-forest-soft border border-accent-emerald/40 text-accent-emerald text-[10px] font-mono font-bold uppercase tracking-wider">
                   {t('engineersPage.partnerBadge')}
                 </span>
                 <h2 className="font-military text-2xl sm:text-3xl font-black uppercase text-ink leading-tight">
                   ItFlor
                 </h2>
-                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed max-w-2xl">
                   {t('engineersPage.itflorDesc')}
                 </p>
               </div>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-2.5 border-t border-line">
-                <a
-                  href="https://www.facebook.com/share/1HymM3bUMo/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider transition"
-                >
-                  <Facebook className="w-3.5 h-3.5" />
-                  <span>{t('engineersPage.visitItflorFb')}</span>
-                  <ExternalLink className="w-3 h-3 opacity-80" />
-                </a>
-              </div>
+            <div className="shrink-0">
+              <a
+                href="https://www.facebook.com/share/1HymM3bUMo/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#1877F2] hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider transition"
+              >
+                <Facebook className="w-3.5 h-3.5" />
+                <span>{t('engineersPage.visitItflorFb')}</span>
+                <ExternalLink className="w-3 h-3 opacity-80" />
+              </a>
             </div>
           </motion.div>
         </section>
